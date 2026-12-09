@@ -16,6 +16,7 @@ import {
   projectsEyebrow,
   projectsHeading,
   projectsSubtitle,
+  sortProjectsForBrowse,
   type Project,
   type ProjectCategory,
 } from '../../../data/projects'
@@ -78,12 +79,17 @@ function ProjectCard({
       <div className="projects-card-body">
         <div className="projects-card-top">
           <span className="projects-card-category">{project.category}</span>
-          {project.verified ? (
-            <span className="projects-verified">
-              <FontAwesomeIcon icon={faCheck} />
-              Verified
-            </span>
-          ) : null}
+          <span className="projects-card-badges">
+            {project.featured ? (
+              <span className="projects-featured">Featured</span>
+            ) : null}
+            {project.verified ? (
+              <span className="projects-verified">
+                <FontAwesomeIcon icon={faCheck} />
+                Verified
+              </span>
+            ) : null}
+          </span>
         </div>
         <h3 className="projects-card-title">{project.name}</h3>
         <p className="projects-card-desc">{project.shortDescription}</p>
@@ -112,7 +118,8 @@ function ProjectDetail({
 }) {
   const thumb = project.details.screenshots[0]
   const accent = PROJECT_ACCENT_CSS[project.accentTone]
-  const { overview, problem, solution, role, features, result } = project.details
+  const { overview, problem, solution, role, challenges, features, result } =
+    project.details
 
   return (
     <div
@@ -137,12 +144,17 @@ function ProjectDetail({
         <div className="projects-detail-meta">
           <div className="projects-card-top">
             <span className="projects-card-category">{project.category}</span>
-            {project.verified ? (
-              <span className="projects-verified">
-                <FontAwesomeIcon icon={faCheck} />
-                Verified
-              </span>
-            ) : null}
+            <span className="projects-card-badges">
+              {project.featured ? (
+                <span className="projects-featured">Featured</span>
+              ) : null}
+              {project.verified ? (
+                <span className="projects-verified">
+                  <FontAwesomeIcon icon={faCheck} />
+                  Verified
+                </span>
+              ) : null}
+            </span>
           </div>
           <h3 className="projects-detail-title">{project.name}</h3>
           <p className="projects-detail-role">{project.role}</p>
@@ -212,6 +224,13 @@ function ProjectDetail({
         <p className="projects-detail-body">{role}</p>
       </section>
 
+      {challenges ? (
+        <section className="projects-detail-section">
+          <h4 className="projects-detail-heading">Technical challenges</h4>
+          <p className="projects-detail-body">{challenges}</p>
+        </section>
+      ) : null}
+
       <section className="projects-detail-section">
         <h4 className="projects-detail-heading">Result</h4>
         <p className="projects-detail-body">{result}</p>
@@ -221,7 +240,8 @@ function ProjectDetail({
 }
 
 export default function ProjectsApp() {
-  const { projectsDeepLink, clearProjectsDeepLink } = useWindowManager()
+  const { openApp, projectsDeepLink, clearProjectsDeepLink } =
+    useWindowManager()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryFilter>(ALL)
   const [technology, setTechnology] = useState<string>(ALL)
@@ -253,7 +273,7 @@ export default function ProjectsApp() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return projects.filter((project) => {
+    const matched = projects.filter((project) => {
       if (category !== ALL && project.category !== category) return false
       if (technology !== ALL && !project.technologies.includes(technology)) {
         return false
@@ -262,6 +282,7 @@ export default function ProjectsApp() {
       const haystack = `${project.name} ${project.shortDescription} ${project.technologies.join(' ')}`.toLowerCase()
       return haystack.includes(q)
     })
+    return sortProjectsForBrowse(matched)
   }, [category, technology, query])
 
   const selected = selectedId ? (getProjectById(selectedId) ?? null) : null
@@ -284,11 +305,21 @@ export default function ProjectsApp() {
             <h2 className="projects-title">{projectsHeading}</h2>
             <p className="projects-subtitle">{projectsSubtitle}</p>
           </div>
-          <span className="projects-count">
-            {selected
-              ? '1 selected'
-              : `${filtered.length} of ${projects.length}`}
-          </span>
+          <div className="projects-header-aside">
+            <span className="projects-count">
+              {selected
+                ? '1 selected'
+                : `${filtered.length} of ${projects.length}`}
+            </span>
+            <button
+              type="button"
+              className="projects-jump"
+              onClick={() => openApp('contact')}
+            >
+              Contact
+              <FontAwesomeIcon icon={faArrowRight} />
+            </button>
+          </div>
         </header>
 
         {!selected ? (

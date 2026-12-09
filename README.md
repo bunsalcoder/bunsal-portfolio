@@ -2,7 +2,7 @@
 
 Personal developer portfolio presented as an interactive desktop operating system simulation.
 
-Open apps from the dock or side navigation, manage windows (focus, minimize, maximize, resize, show desktop), switch themes and accents in System Settings / Control Center, and use desktop interactions such as the context menu, App Switcher, and keyboard shortcuts.
+Open apps from the dock or side navigation, manage windows (focus, minimize, maximize, resize, show desktop), switch themes and accents in System Settings / Control Center, and use desktop interactions such as the context menu, App Switcher, Spotlight search (`Ctrl+K`), and keyboard shortcuts.
 
 **Session vs persisted state:** Theme, accent, wallpaper, dock/widget visibility, motion prefs, brightness, weather location/cache, world-clock cities, calendar events, and Focus Timer preferences/session state persist in `localStorage`. Window positions, sizes, open/minimized/maximized state, and stacking order are session-only — a reload opens a clean desktop. Within a visit, move/resize/minimize/maximize still behave normally and stay clamped to the usable stage.
 
@@ -195,22 +195,28 @@ Edit data modules under `src/data/`:
 
 ## Keyboard shortcuts
 
-Source of truth: `src/os/keyboard.ts` (`OS_SHORTCUTS`), wired by `src/hooks/useOsKeyboardShortcuts.ts` and the App Switcher. Do not treat this README as ahead of that registry.
+Source of truth: `src/os/keyboard.ts` (`OS_SHORTCUTS`), wired by `src/hooks/useOsKeyboardShortcuts.ts`, Spotlight (`useSpotlightSearch`), and the App Switcher. Do not treat this README as ahead of that registry.
 
-Desktop keyboard chords apply only at **viewport width ≥ 1024px** (tablet/mobile stay touch-first). Behavior can vary by **host OS**, **browser**, **keyboard layout**, **browser extensions**, and whether the **browser tab has focus**. A web app **cannot** reliably override native OS shortcuts or reserved browser commands even when it calls `preventDefault`.
+Desktop window-management chords apply only at **viewport width ≥ 1024px** (tablet/mobile stay touch-first). Spotlight (`Ctrl+K`) works on all viewports. Behavior can vary by **host OS**, **browser**, **keyboard layout**, **browser extensions**, and whether the **browser tab has focus**. A web app **cannot** reliably override native OS shortcuts or reserved browser commands even when it calls `preventDefault`.
 
-**Shared conditions (window-management chords):** ignored while focus is in an editable field (`input` / `textarea` / `select` / contenteditable), while a shell overlay (menubar panel, popover, dialog) is open, or while the App Switcher is open — except App Switcher Tab chords, which are handled before those checks. `Ctrl` is the primary modifier on non-Apple platforms; `Cmd` (Meta) on Apple.
+**Shared conditions (window-management chords):** ignored while focus is in an editable field (`input` / `textarea` / `select` / contenteditable), while a shell overlay (menubar panel, popover, dialog, Spotlight) is open, or while the App Switcher is open — except App Switcher Tab chords, which are handled before those checks. `Ctrl` is the primary modifier on non-Apple platforms; `Cmd` (Meta) on Apple.
 
 | Shortcut | Action | Context | Limitations & alternatives |
 |---|---|---|---|
 | **Alt + Tab** / **Shift + Alt + Tab** / **Ctrl + Alt + Tab** | Open or cycle the App Switcher among open apps (including minimized). Release **Alt** to confirm, or click an item. While open: **Enter** / **Space** confirm; arrow keys move selection; **Escape** dismisses. | Desktop ≥1024px; ≥1 open app. Tab chords still work in editable fields. Plain **Ctrl+Tab** / **Cmd+Tab** are left to the browser. | **Host OS often steals Alt+Tab** (sometimes Ctrl+Alt+Tab) before the page sees it — cannot be overridden in-browser. When keys reach the page, Alt+Tab cycles forward, Shift+Alt+Tab backward, and **Ctrl+Alt+Tab** is the in-app fallback. Window blur mid-hold cancels without activating. **Alternatives:** bottom Dock, desktop side-nav icons, click a window. |
-| **Escape** | Dismiss App Switcher, desktop context menu, or menubar popovers. Does **not** close app windows. | Shell overlays / App Switcher. | Rarely intercepted. Close/switch apps via traffic lights or Dock instead. |
+| **Ctrl + K** / **Super + Space** | Open or close Spotlight universal search (apps, projects, navigation, actions). While open: arrow keys move selection; **Enter** opens; **Escape** closes. | All viewports. Ignored while typing in editable fields outside Spotlight. | **Super/Meta+Space is often stolen** by the host OS (system Spotlight / launcher / input source). Prefer **Ctrl+K**, Dock → Search, or the mobile dock Search button. |
+| **Escape** | Dismiss Spotlight, App Switcher, desktop context menu, or menubar popovers. Does **not** close app windows. | Shell overlays / Spotlight / App Switcher. | Rarely intercepted. Close/switch apps via traffic lights or Dock instead. |
 | **Ctrl/Cmd + W** | Close the frontmost visible app window. | Desktop ≥1024px; frontmost app; not in editable / overlay / switcher. | Browsers often close the **browser tab** instead; extensions may bind this too. **Alternatives:** traffic-light close; reopen from Dock. |
 | **Ctrl/Cmd + M** | Minimize the frontmost visible app window. | Same as close. | On macOS, **Cmd+M** commonly minimizes the **browser window**. **Alternatives:** traffic-light minimize; Dock icon toggle on the frontmost app. |
 | **Ctrl/Cmd + Shift + M** | Restore minimized app windows. | Desktop ≥1024px; not in editable / overlay / switcher. | Less often reserved, still subject to focus/extensions. **Alternatives:** Dock or App Switcher. |
 | **Ctrl/Cmd + Shift + F** | Toggle maximize / restore for the frontmost app. | Same as close. | May conflict with browser/extension find or fullscreen-style chords. **Alternative:** traffic-light maximize. |
 | **Ctrl/Cmd + Alt + D** | Toggle Show Desktop (hide / restore windows). | Desktop ≥1024px; not in editable / overlay / switcher. | Some OS/browser/extension chords may still intercept Alt+D-style bindings. **Alternatives:** Dock → Show Desktop; empty-desktop context menu → Show Desktop / Restore Windows. |
 | **Ctrl/Cmd + ,** | Open System Settings (Appearance). | Desktop ≥1024px; not in editable / overlay / switcher. | Often reserved for the **browser’s own Settings**. **Alternatives:** Dock → System Settings; side-nav Settings icon; context menu → System Settings. |
+| **Ctrl + Alt + →** | Switch to the next virtual desktop (wraps). | All viewports; ignored in editable fields. | Uses **Ctrl+Alt** (not Cmd) to reduce macOS Spaces collisions. **Alternatives:** menubar desktop indicator; Mission Control strip. |
+| **Ctrl + Alt + ←** | Switch to the previous virtual desktop (wraps). | Same as next desktop. | Same limitations as next desktop. |
+| **Ctrl + Shift + Alt + N** | Create a new virtual desktop and switch to it. | All viewports; ignored in editable fields; soft max of 9 desktops. | Prefer Mission Control **New** or the menubar workspace menu when the chord is unavailable. |
+
+Virtual desktops persist under `localStorage` key `os-virtual-desktops` (versioned). Window geometry remains session-only; desktop membership is restored on reload. Mission Control lists windows from **all** desktops; the normal desktop stage shows only the active desktop’s windows.
 
 ---
 
@@ -225,4 +231,5 @@ Desktop keyboard chords apply only at **viewport width ≥ 1024px** (tablet/mobi
 | Missing resume PDF | Place the real file at `docs/HUL Bunsal - Full-Stack Application.pdf`. Dev serves it via middleware; production build copies it into `dist/docs/`. |
 | Production build failures | Confirm Node 20+, a clean `npm install`, and that `tsc -b` / Vite errors are resolved. A missing PDF warns but does not fail the build. |
 | Alt+Tab opens the host OS switcher, not BUNSAL OS | Expected on many systems — the OS intercepts the chord first. Try **Ctrl+Alt+Tab** when the page has focus, or use the Dock / side-nav. See [Keyboard shortcuts](#keyboard-shortcuts). |
+| Super/Meta+Space does nothing in the browser | Expected — the OS often intercepts it. Use **Ctrl+K** or Dock → Search instead. |
 | Ctrl/Cmd+W closes the browser tab | Expected browser reservation. Use the window traffic-light close control instead. |

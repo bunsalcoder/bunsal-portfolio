@@ -1,6 +1,7 @@
 import Desktop from './components/os/Desktop'
 import { NotificationProvider } from './os/NotificationContext'
 import { OsSettingsProvider } from './os/OsSettingsContext'
+import { ShellPanelsProvider } from './os/ShellPanelsContext'
 import { WindowManagerProvider } from './os/WindowManagerContext'
 
 export default function App() {
@@ -8,7 +9,9 @@ export default function App() {
     <OsSettingsProvider>
       <WindowManagerProvider>
         <NotificationProvider>
-          <Desktop />
+          <ShellPanelsProvider>
+            <Desktop />
+          </ShellPanelsProvider>
         </NotificationProvider>
       </WindowManagerProvider>
     </OsSettingsProvider>

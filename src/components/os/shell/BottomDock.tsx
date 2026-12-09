@@ -13,11 +13,25 @@ type DockEntry = {
   appId?: (typeof DOCK_ITEMS)[number]['appId']
   isTrash?: boolean
   isShowDesktop?: boolean
+  isSpotlight?: boolean
+  isLaunchpad?: boolean
 }
 
 const APP_ENTRIES: DockEntry[] = [...DOCK_ITEMS]
 
 const UTILITY_ENTRIES: DockEntry[] = [
+  {
+    id: 'launchpad',
+    label: 'Launchpad',
+    macIcon: 'launchpad',
+    isLaunchpad: true,
+  },
+  {
+    id: 'spotlight',
+    label: 'Search',
+    macIcon: 'search',
+    isSpotlight: true,
+  },
   {
     id: 'show-desktop',
     label: 'Show Desktop',
@@ -79,7 +93,15 @@ function DockButton({
   )
 }
 
-export default function BottomDock() {
+export default function BottomDock({
+  onOpenSpotlight,
+  onToggleLaunchpad,
+  launchpadOpen = false,
+}: {
+  onOpenSpotlight: () => void
+  onToggleLaunchpad: () => void
+  launchpadOpen?: boolean
+}) {
   const {
     windows,
     toggleApp,
@@ -135,7 +157,10 @@ export default function BottomDock() {
 
         {UTILITY_ENTRIES.map((item, index) => {
           const absoluteIndex = APP_ENTRIES.length + index
-          const active = Boolean(item.isShowDesktop && isShowDesktopActive)
+          const active = Boolean(
+            (item.isShowDesktop && isShowDesktopActive) ||
+              (item.isLaunchpad && launchpadOpen),
+          )
           const scale = magnify ? (scales[absoluteIndex] ?? 1) : 1
           const lift = (scale - 1) * 18
           const label = item.isShowDesktop
@@ -150,13 +175,21 @@ export default function BottomDock() {
               base={base}
               scale={scale}
               lift={lift}
-              running={false}
+              running={Boolean(item.isLaunchpad && launchpadOpen)}
               active={active}
               label={label}
-              pressed={item.isShowDesktop ? isShowDesktopActive : undefined}
+              pressed={
+                item.isShowDesktop
+                  ? isShowDesktopActive
+                  : item.isLaunchpad
+                    ? launchpadOpen
+                    : undefined
+              }
               onClick={() => {
                 if (item.isTrash) closeAll()
                 else if (item.isShowDesktop) toggleShowDesktop()
+                else if (item.isLaunchpad) onToggleLaunchpad()
+                else if (item.isSpotlight) onOpenSpotlight()
               }}
             />
           )

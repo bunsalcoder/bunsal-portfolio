@@ -1,4 +1,5 @@
 import {
+  faArrowRight,
   faChevronDown,
   faCircleCheck,
 } from '@fortawesome/free-solid-svg-icons'
@@ -17,6 +18,7 @@ import {
   roleTouchesYear,
   type ExperienceItem,
 } from '../../../data/experience'
+import { useWindowManager } from '../../../os/WindowManagerContext'
 import Window from '../shell/Window'
 
 function CompanyBrand({ item }: { item: ExperienceItem }) {
@@ -202,6 +204,7 @@ function RoleEntry({
 }
 
 export default function ExperienceApp() {
+  const { openApp } = useWindowManager()
   const reducedMotion = useReducedMotion()
   const mainRef = useRef<HTMLDivElement>(null)
   const scrollingRef = useRef(false)
@@ -306,6 +309,22 @@ export default function ExperienceApp() {
               <span className="experience-summary-label">Roles</span>
               <span className="experience-summary-value">{experience.length}</span>
             </span>
+            <button
+              type="button"
+              className="experience-jump"
+              onClick={() => openApp('projects')}
+            >
+              Projects
+              <FontAwesomeIcon icon={faArrowRight} />
+            </button>
+            <button
+              type="button"
+              className="experience-jump"
+              onClick={() => openApp('resume')}
+            >
+              Resume
+              <FontAwesomeIcon icon={faArrowRight} />
+            </button>
           </div>
         </header>
 

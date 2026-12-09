@@ -12,6 +12,8 @@ export type MacIconKind =
   | 'layers'
   | 'user'
   | 'desktop'
+  | 'search'
+  | 'launchpad'
 
 const GRADIENTS: Record<
   MacIconKind,
@@ -28,6 +30,8 @@ const GRADIENTS: Record<
   layers: { from: '#8B9FE8', mid: '#5E74D4', to: '#4256B0', depth: '#4256B033' },
   user: { from: '#8AA8F0', mid: '#5B7FE0', to: '#3A5AB8', depth: '#3A5AB833' },
   desktop: { from: '#9BB6E8', mid: '#6A8FD4', to: '#4A6BB0', depth: '#4A6BB033' },
+  search: { from: '#9BB8F0', mid: '#6F90E0', to: '#4A6BC4', depth: '#4A6BC433' },
+  launchpad: { from: '#A8C4F5', mid: '#6E96E8', to: '#3F6BC8', depth: '#3F6BC833' },
 }
 
 type MacDockIconProps = {
@@ -117,6 +121,27 @@ function Glyph({ kind }: { kind: MacIconKind }) {
           <rect x="7" y="8.5" width="18" height="12.5" rx="1.8" />
           <path d="M11 24.5h10" strokeLinecap="round" />
           <path d="M16 21v3.5" strokeLinecap="round" />
+        </g>
+      )
+    case 'search':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.7" strokeLinecap="round">
+          <circle cx="14.5" cy="14.5" r="5.2" />
+          <path d="M18.4 18.4 23 23" />
+        </g>
+      )
+    case 'launchpad':
+      return (
+        <g fill="white">
+          <circle cx="11" cy="11" r="1.55" />
+          <circle cx="16" cy="11" r="1.55" />
+          <circle cx="21" cy="11" r="1.55" />
+          <circle cx="11" cy="16" r="1.55" />
+          <circle cx="16" cy="16" r="1.55" />
+          <circle cx="21" cy="16" r="1.55" />
+          <circle cx="11" cy="21" r="1.55" />
+          <circle cx="16" cy="21" r="1.55" />
+          <circle cx="21" cy="21" r="1.55" />
         </g>
       )
     default: {

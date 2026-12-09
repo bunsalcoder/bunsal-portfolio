@@ -31,6 +31,11 @@ export type WindowState = {
   rect: WindowRect
   /** Frame restored when leaving maximized mode. */
   restoreRect: WindowRect | null
+  /**
+   * Virtual desktop that owns this window.
+   * One-window-per-AppId: the app lives on exactly one desktop at a time.
+   */
+  desktopId: string
 }
 
 export type AccentId = 'violet' | 'blue' | 'cyan' | 'pink' | 'orange' | 'green'

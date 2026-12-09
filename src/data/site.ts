@@ -22,24 +22,22 @@ export const site = {
   },
 } as const
 
+/** Focus areas shown in About — open Projects when selected. */
 export const focusAreas = [
   {
     id: 'realtime',
     title: 'Real-time systems',
     note: 'WebSocket multiplayer, live state, turn-based sync',
-    href: '#projects',
   },
   {
     id: 'platforms',
     title: 'Product platforms',
     note: 'Admin tools, fundraising flows, e-commerce features',
-    href: '#projects',
   },
   {
     id: 'interactive',
     title: 'Interactive products',
     note: 'Mini-apps, games, and constrained entertainment UIs',
-    href: '#projects',
   },
 ] as const
 

@@ -12,6 +12,23 @@ import {
 import { APP_BY_ID, APPS } from './apps'
 import type { AppId, WindowState } from './types'
 import {
+  canCreateDesktop,
+  canRemoveDesktop,
+  createDesktopInStore,
+  findDesktop,
+  loadVirtualDesktopsStore,
+  neighboringDesktopId,
+  removeDesktopInStore,
+  renameDesktopInStore,
+  resolveAssignment,
+  saveVirtualDesktopsStore,
+  sortDesktops,
+  withAssignment,
+  type DesktopId,
+  type VirtualDesktop,
+  type VirtualDesktopsStore,
+} from './virtualDesktops'
+import {
   clampWindowRect,
   createDefaultRect,
   createMaximizedRect,
@@ -35,12 +52,13 @@ export type ProjectsDeepLinkRequest = {
   requestId: number
 }
 
+export type DesktopSwitchDirection = 'left' | 'right'
+
 /**
- * Window-manager runtime state is intentionally session-only.
- * Position, size, open/minimized/maximized flags, z-order, and Show Desktop
- * reveal are kept in memory and rebuilt on each page load. User preferences
- * (theme, accent, wallpaper, dock, brightness) live in OsSettingsContext /
- * localStorage instead — do not mix session geometry into that store.
+ * Window-manager runtime state is intentionally session-only for geometry.
+ * Virtual desktop IDs, names, ordering, active desktop, and window→desktop
+ * assignments persist in `os-virtual-desktops`. Theme / wallpaper / dock prefs
+ * stay in OsSettingsContext — do not mix those stores.
  */
 type State = {
   windows: Record<AppId, WindowState>
@@ -50,6 +68,12 @@ type State = {
    * and a second toggle restores these windows.
    */
   desktopReveal: AppId[] | null
+  desktops: VirtualDesktop[]
+  activeDesktopId: DesktopId
+  assignments: Partial<Record<AppId, DesktopId>>
+  /** Bumps on each desktop switch so the stage can replay a slide. */
+  switchNonce: number
+  switchDirection: DesktopSwitchDirection | null
 }
 
 type Action =
@@ -64,6 +88,11 @@ type Action =
   | { type: 'closeAll' }
   | { type: 'toggleShowDesktop' }
   | { type: 'restoreMinimized' }
+  | { type: 'switchDesktop'; id: DesktopId }
+  | { type: 'createDesktop'; name?: string }
+  | { type: 'renameDesktop'; id: DesktopId; name: string }
+  | { type: 'removeDesktop'; id: DesktopId }
+  | { type: 'moveWindowToDesktop'; appId: AppId; desktopId: DesktopId }
 
 function getStageElement() {
   if (typeof document === 'undefined') return null
@@ -74,11 +103,46 @@ function initialRectFor(id: AppId, stage?: HTMLElement | null): WindowRect {
   return createDefaultRect(APP_BY_ID[id].preferredSize, stage ?? getStageElement())
 }
 
+function persistFromState(state: State) {
+  const store: VirtualDesktopsStore = {
+    version: 1,
+    desktops: state.desktops,
+    activeDesktopId: state.activeDesktopId,
+    assignments: state.assignments,
+  }
+  saveVirtualDesktopsStore(store)
+}
+
+function directionForSwitch(
+  desktops: VirtualDesktop[],
+  fromId: DesktopId,
+  toId: DesktopId,
+): DesktopSwitchDirection {
+  const ordered = sortDesktops(desktops)
+  const from = ordered.findIndex((desk) => desk.id === fromId)
+  const to = ordered.findIndex((desk) => desk.id === toId)
+  if (from < 0 || to < 0) return 'left'
+  // Content slides opposite the destination (Spaces-like).
+  if (to > from) return 'left'
+  if (to < from) return 'right'
+  return 'left'
+}
+
 function buildInitial(): State {
+  const store = loadVirtualDesktopsStore()
   let z = WINDOW_Z_BASE
   const stage = getStageElement()
   const windows = {} as Record<AppId, WindowState>
+  const assignments: Partial<Record<AppId, DesktopId>> = { ...store.assignments }
+
   for (const app of APPS) {
+    const desktopId = resolveAssignment(
+      assignments,
+      app.id,
+      store.desktops,
+      store.activeDesktopId,
+    )
+    assignments[app.id] = desktopId
     const rect = initialRectFor(app.id, stage)
     windows[app.id] = {
       id: app.id,
@@ -88,9 +152,22 @@ function buildInitial(): State {
       zIndex: app.defaultOpen ? ++z : WINDOW_Z_BASE,
       rect,
       restoreRect: null,
+      desktopId,
     }
   }
-  return { windows, topZ: z, desktopReveal: null }
+
+  const state: State = {
+    windows,
+    topZ: z,
+    desktopReveal: null,
+    desktops: store.desktops,
+    activeDesktopId: store.activeDesktopId,
+    assignments,
+    switchNonce: 0,
+    switchDirection: null,
+  }
+  persistFromState(state)
+  return state
 }
 
 function bringToFront(
@@ -99,17 +176,26 @@ function bringToFront(
   patch: Partial<WindowState> = {},
 ): State {
   const nextZ = state.topZ + 1
+  const nextWin: WindowState = {
+    ...state.windows[id],
+    ...patch,
+    zIndex: nextZ,
+  }
+  const assignments =
+    patch.desktopId && patch.desktopId !== state.assignments[id]
+      ? { ...state.assignments, [id]: patch.desktopId }
+      : nextWin.desktopId !== state.assignments[id]
+        ? { ...state.assignments, [id]: nextWin.desktopId }
+        : state.assignments
+
   return {
     ...state,
     topZ: nextZ,
     desktopReveal: null,
+    assignments,
     windows: {
       ...state.windows,
-      [id]: {
-        ...state.windows[id],
-        ...patch,
-        zIndex: nextZ,
-      },
+      [id]: nextWin,
     },
   }
 }
@@ -145,14 +231,25 @@ function sortByZDesc(
   return [...ids].sort((a, b) => windows[b].zIndex - windows[a].zIndex)
 }
 
+function isOnDesktop(win: WindowState, desktopId: DesktopId) {
+  return win.desktopId === desktopId
+}
+
+/** Frontmost visible window on the active virtual desktop. */
 function frontmostVisibleId(
   windows: Record<AppId, WindowState>,
+  activeDesktopId: DesktopId,
 ): AppId | null {
   let topId: AppId | null = null
   let topZ = -1
   for (const id of Object.keys(windows) as AppId[]) {
     const win = windows[id]
-    if (win.open && !win.minimized && win.zIndex > topZ) {
+    if (
+      win.open &&
+      !win.minimized &&
+      isOnDesktop(win, activeDesktopId) &&
+      win.zIndex > topZ
+    ) {
       topZ = win.zIndex
       topId = id
     }
@@ -163,10 +260,27 @@ function frontmostVisibleId(
 /** After hide/close, point topZ at the next visible window so focus stays coherent. */
 function topZAfterHiding(
   windows: Record<AppId, WindowState>,
+  activeDesktopId: DesktopId,
   fallbackTopZ: number,
 ): number {
-  const next = frontmostVisibleId(windows)
+  const next = frontmostVisibleId(windows, activeDesktopId)
   return next ? windows[next].zIndex : fallbackTopZ
+}
+
+function applyDesktopSwitch(state: State, nextId: DesktopId): State {
+  if (state.activeDesktopId === nextId) return state
+  if (!findDesktop(state.desktops, nextId)) return state
+  return {
+    ...state,
+    activeDesktopId: nextId,
+    desktopReveal: null,
+    switchNonce: state.switchNonce + 1,
+    switchDirection: directionForSwitch(
+      state.desktops,
+      state.activeDesktopId,
+      nextId,
+    ),
+  }
 }
 
 function reducer(state: State, action: Action): State {
@@ -175,17 +289,28 @@ function reducer(state: State, action: Action): State {
       const win = state.windows[action.id]
       const stage = getStageElement()
       const preferred = APP_BY_ID[action.id].preferredSize
-      const rect =
-        win.open && !win.minimized
-          ? win.rect
-          : clampWindowRect(
-              win.rect.width > 0 ? win.rect : initialRectFor(action.id, stage),
-              preferred,
-              stage,
-            )
+
+      if (win.open) {
+        // Already open elsewhere: switch to its desktop and focus — no duplicate.
+        let next = state
+        if (win.desktopId !== state.activeDesktopId) {
+          next = applyDesktopSwitch(state, win.desktopId)
+        }
+        return bringToFront(next, action.id, {
+          open: true,
+          minimized: false,
+        })
+      }
+
+      const rect = clampWindowRect(
+        win.rect.width > 0 ? win.rect : initialRectFor(action.id, stage),
+        preferred,
+        stage,
+      )
       return bringToFront(state, action.id, {
         open: true,
         minimized: false,
+        desktopId: state.activeDesktopId,
         rect,
       })
     }
@@ -207,7 +332,7 @@ function reducer(state: State, action: Action): State {
           : null,
         windows,
         // Keep focus/z-owner aligned with the next visible window.
-        topZ: topZAfterHiding(windows, state.topZ),
+        topZ: topZAfterHiding(windows, state.activeDesktopId, state.topZ),
       }
     }
     case 'minimize': {
@@ -224,29 +349,56 @@ function reducer(state: State, action: Action): State {
         ...state,
         windows,
         // Minimized windows must not keep topZ or isActive/dock toggle break.
-        topZ: topZAfterHiding(windows, state.topZ),
+        topZ: topZAfterHiding(windows, state.activeDesktopId, state.topZ),
       }
     }
     case 'focus': {
       const win = state.windows[action.id]
       if (!win.open || win.minimized) return state
+      if (!isOnDesktop(win, state.activeDesktopId)) {
+        // Focusing a window on another desktop switches there.
+        const switched = applyDesktopSwitch(state, win.desktopId)
+        return bringToFront(switched, action.id)
+      }
       if (win.zIndex === state.topZ && !state.desktopReveal) return state
       return bringToFront(state, action.id)
     }
     case 'toggle': {
       const win = state.windows[action.id]
       if (!win.open || win.minimized) {
+        if (win.open && win.minimized) {
+          // Restore minimized — stay on owning desktop.
+          let next = state
+          if (win.desktopId !== state.activeDesktopId) {
+            next = applyDesktopSwitch(state, win.desktopId)
+          }
+          const stage = getStageElement()
+          const preferred = APP_BY_ID[action.id].preferredSize
+          return bringToFront(next, action.id, {
+            open: true,
+            minimized: false,
+            rect: clampWindowRect(win.rect, preferred, stage),
+          })
+        }
         const stage = getStageElement()
         const preferred = APP_BY_ID[action.id].preferredSize
         return bringToFront(state, action.id, {
           open: true,
           minimized: false,
+          desktopId: state.activeDesktopId,
           rect: clampWindowRect(win.rect, preferred, stage),
         })
       }
+
+      // Open on another desktop → switch + focus (do not minimize remotely).
+      if (win.desktopId !== state.activeDesktopId) {
+        const switched = applyDesktopSwitch(state, win.desktopId)
+        return bringToFront(switched, action.id)
+      }
+
       // Compare against the visible frontmost window, not a stale topZ that may
       // still point at a previously minimized/closed window.
-      if (frontmostVisibleId(state.windows) === action.id) {
+      if (frontmostVisibleId(state.windows, state.activeDesktopId) === action.id) {
         const windows = {
           ...state.windows,
           [action.id]: { ...win, minimized: true },
@@ -254,7 +406,7 @@ function reducer(state: State, action: Action): State {
         return {
           ...state,
           windows,
-          topZ: topZAfterHiding(windows, state.topZ),
+          topZ: topZAfterHiding(windows, state.activeDesktopId, state.topZ),
         }
       }
       return bringToFront(state, action.id)
@@ -347,6 +499,7 @@ function reducer(state: State, action: Action): State {
         for (const id of state.desktopReveal) {
           const win = windows[id]
           if (!win?.open) continue
+          if (!isOnDesktop(win, state.activeDesktopId)) continue
           topZ += 1
           windows[id] = {
             ...win,
@@ -366,7 +519,11 @@ function reducer(state: State, action: Action): State {
       const windows = { ...state.windows }
       for (const id of sortByZDesc(listOpenAppIds(windows), windows)) {
         const win = windows[id]
-        if (win.open && !win.minimized) {
+        if (
+          win.open &&
+          !win.minimized &&
+          isOnDesktop(win, state.activeDesktopId)
+        ) {
           hidden.push(id)
           windows[id] = { ...win, minimized: true }
         }
@@ -377,7 +534,10 @@ function reducer(state: State, action: Action): State {
     }
     case 'restoreMinimized': {
       const minimized = (Object.keys(state.windows) as AppId[]).filter(
-        (id) => state.windows[id].open && state.windows[id].minimized,
+        (id) =>
+          state.windows[id].open &&
+          state.windows[id].minimized &&
+          isOnDesktop(state.windows[id], state.activeDesktopId),
       )
       if (minimized.length === 0) return state
 
@@ -396,6 +556,131 @@ function reducer(state: State, action: Action): State {
         windows,
         topZ,
         desktopReveal: null,
+      }
+    }
+    case 'switchDesktop': {
+      return applyDesktopSwitch(state, action.id)
+    }
+    case 'createDesktop': {
+      const nextStore = createDesktopInStore(
+        {
+          version: 1,
+          desktops: state.desktops,
+          activeDesktopId: state.activeDesktopId,
+          assignments: state.assignments,
+        },
+        action.name,
+      )
+      if (!nextStore) return state
+      const created = sortDesktops(nextStore.desktops).at(-1)
+      if (!created) return state
+      return applyDesktopSwitch(
+        {
+          ...state,
+          desktops: nextStore.desktops,
+          assignments: nextStore.assignments,
+        },
+        created.id,
+      )
+    }
+    case 'renameDesktop': {
+      const nextStore = renameDesktopInStore(
+        {
+          version: 1,
+          desktops: state.desktops,
+          activeDesktopId: state.activeDesktopId,
+          assignments: state.assignments,
+        },
+        action.id,
+        action.name,
+      )
+      return {
+        ...state,
+        desktops: nextStore.desktops,
+      }
+    }
+    case 'removeDesktop': {
+      const result = removeDesktopInStore(
+        {
+          version: 1,
+          desktops: state.desktops,
+          activeDesktopId: state.activeDesktopId,
+          assignments: state.assignments,
+        },
+        action.id,
+      )
+      if (!result) return state
+
+      const windows = { ...state.windows }
+      for (const id of Object.keys(windows) as AppId[]) {
+        if (windows[id].desktopId === action.id) {
+          windows[id] = {
+            ...windows[id],
+            desktopId: result.destinationId,
+          }
+        }
+      }
+
+      const switched =
+        state.activeDesktopId === action.id
+          ? {
+              ...state,
+              desktops: result.store.desktops,
+              activeDesktopId: result.store.activeDesktopId,
+              assignments: result.store.assignments,
+              windows,
+              desktopReveal: null,
+              switchNonce: state.switchNonce + 1,
+              switchDirection: directionForSwitch(
+                state.desktops,
+                state.activeDesktopId,
+                result.store.activeDesktopId,
+              ),
+            }
+          : {
+              ...state,
+              desktops: result.store.desktops,
+              activeDesktopId: result.store.activeDesktopId,
+              assignments: result.store.assignments,
+              windows,
+              desktopReveal: null,
+            }
+
+      return switched
+    }
+    case 'moveWindowToDesktop': {
+      const win = state.windows[action.appId]
+      if (!win.open) return state
+      if (!findDesktop(state.desktops, action.desktopId)) return state
+      if (win.desktopId === action.desktopId) return state
+
+      const windows = {
+        ...state.windows,
+        [action.appId]: {
+          ...win,
+          desktopId: action.desktopId,
+        },
+      }
+      const assignments = withAssignment(
+        {
+          version: 1,
+          desktops: state.desktops,
+          activeDesktopId: state.activeDesktopId,
+          assignments: state.assignments,
+        },
+        action.appId,
+        action.desktopId,
+      ).assignments
+
+      // Moving the frontmost window off the active desktop updates focus.
+      return {
+        ...state,
+        windows,
+        assignments,
+        topZ: topZAfterHiding(windows, state.activeDesktopId, state.topZ),
+        desktopReveal: state.desktopReveal
+          ? state.desktopReveal.filter((id) => id !== action.appId)
+          : null,
       }
     }
     default: {
@@ -419,10 +704,27 @@ type WindowManagerValue = {
   restoreMinimizedApps: () => void
   isActive: (id: AppId) => boolean
   isRunning: (id: AppId) => boolean
+  /** True when the window is open on the currently active virtual desktop. */
+  isOnActiveDesktop: (id: AppId) => boolean
   isShowDesktopActive: boolean
   frontmostAppId: AppId | null
   /** Open apps (including minimized), frontmost / highest z first. */
   openAppIds: AppId[]
+  /** Open apps on the active desktop only (including minimized). */
+  activeDesktopOpenAppIds: AppId[]
+  desktops: VirtualDesktop[]
+  activeDesktopId: DesktopId
+  activeDesktop: VirtualDesktop | null
+  switchDesktop: (id: DesktopId) => void
+  switchDesktopByDelta: (delta: number) => void
+  createDesktop: (name?: string) => void
+  renameDesktop: (id: DesktopId, name: string) => void
+  removeDesktop: (id: DesktopId) => boolean
+  moveWindowToDesktop: (appId: AppId, desktopId: DesktopId) => void
+  canCreateDesktop: boolean
+  canRemoveDesktop: boolean
+  switchNonce: number
+  switchDirection: DesktopSwitchDirection | null
   /**
    * Pending Skills → Projects deep link. ProjectsApp consumes and clears.
    * Null when no selection request is outstanding.
@@ -438,6 +740,22 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
   const [projectsDeepLink, setProjectsDeepLink] =
     useState<ProjectsDeepLinkRequest | null>(null)
   const projectsDeepLinkSeq = useRef(0)
+  const persistReady = useRef(false)
+  const { desktops, activeDesktopId, assignments } = state
+
+  useEffect(() => {
+    // Skip the initial hydrate write (buildInitial already persisted once).
+    if (!persistReady.current) {
+      persistReady.current = true
+      return
+    }
+    saveVirtualDesktopsStore({
+      version: 1,
+      desktops,
+      activeDesktopId,
+      assignments,
+    })
+  }, [assignments, activeDesktopId, desktops])
 
   const openApp = useCallback((id: AppId, options?: OpenAppOptions) => {
     if (id === 'projects') {
@@ -454,6 +772,12 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       }
     }
     dispatch({ type: 'open', id })
+    // Decoupled from launchpad/recent imports (avoids main-chunk minify collisions).
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('bunsal:app-open', { detail: { appId: id } }),
+      )
+    }
   }, [])
   const clearProjectsDeepLink = useCallback(() => {
     setProjectsDeepLink(null)
@@ -486,9 +810,53 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const switchDesktop = useCallback((id: DesktopId) => {
+    dispatch({ type: 'switchDesktop', id })
+  }, [])
+
+  const switchDesktopByDelta = useCallback(
+    (delta: number) => {
+      const nextId = neighboringDesktopId(
+        state.desktops,
+        state.activeDesktopId,
+        delta,
+        true,
+      )
+      if (!nextId) return
+      dispatch({ type: 'switchDesktop', id: nextId })
+    },
+    [state.activeDesktopId, state.desktops],
+  )
+
+  const createDesktop = useCallback((name?: string) => {
+    dispatch({ type: 'createDesktop', name })
+  }, [])
+
+  const renameDesktop = useCallback((id: DesktopId, name: string) => {
+    dispatch({ type: 'renameDesktop', id, name })
+  }, [])
+
+  const removeDesktop = useCallback(
+    (id: DesktopId) => {
+      if (!canRemoveDesktop(state.desktops)) return false
+      if (!findDesktop(state.desktops, id)) return false
+      dispatch({ type: 'removeDesktop', id })
+      return true
+    },
+    [state.desktops],
+  )
+
+  const moveWindowToDesktop = useCallback(
+    (appId: AppId, desktopId: DesktopId) => {
+      dispatch({ type: 'moveWindowToDesktop', appId, desktopId })
+    },
+    [],
+  )
+
   const isActive = useCallback(
-    (id: AppId) => frontmostVisibleId(state.windows) === id,
-    [state.windows],
+    (id: AppId) =>
+      frontmostVisibleId(state.windows, state.activeDesktopId) === id,
+    [state.activeDesktopId, state.windows],
   )
 
   const isRunning = useCallback(
@@ -496,14 +864,40 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
     [state.windows],
   )
 
+  const isOnActiveDesktop = useCallback(
+    (id: AppId) => state.windows[id].desktopId === state.activeDesktopId,
+    [state.activeDesktopId, state.windows],
+  )
+
   const frontmostAppId = useMemo(
-    () => frontmostVisibleId(state.windows),
-    [state.windows],
+    () => frontmostVisibleId(state.windows, state.activeDesktopId),
+    [state.activeDesktopId, state.windows],
   )
 
   const openAppIds = useMemo(
     () => sortByZDesc(listOpenAppIds(state.windows), state.windows),
     [state.windows],
+  )
+
+  const activeDesktopOpenAppIds = useMemo(
+    () =>
+      sortByZDesc(
+        listOpenAppIds(state.windows).filter(
+          (id) => state.windows[id].desktopId === state.activeDesktopId,
+        ),
+        state.windows,
+      ),
+    [state.activeDesktopId, state.windows],
+  )
+
+  const activeDesktop = useMemo(
+    () => findDesktop(state.desktops, state.activeDesktopId) ?? null,
+    [state.activeDesktopId, state.desktops],
+  )
+
+  const orderedDesktops = useMemo(
+    () => sortDesktops(state.desktops),
+    [state.desktops],
   )
 
   useEffect(() => {
@@ -541,17 +935,36 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       restoreMinimizedApps,
       isActive,
       isRunning,
+      isOnActiveDesktop,
       isShowDesktopActive: Boolean(
         state.desktopReveal && state.desktopReveal.length > 0,
       ),
       frontmostAppId,
       openAppIds,
+      activeDesktopOpenAppIds,
+      desktops: orderedDesktops,
+      activeDesktopId: state.activeDesktopId,
+      activeDesktop,
+      switchDesktop,
+      switchDesktopByDelta,
+      createDesktop,
+      renameDesktop,
+      removeDesktop,
+      moveWindowToDesktop,
+      canCreateDesktop: canCreateDesktop(state.desktops),
+      canRemoveDesktop: canRemoveDesktop(state.desktops),
+      switchNonce: state.switchNonce,
+      switchDirection: state.switchDirection,
       projectsDeepLink,
       clearProjectsDeepLink,
     }),
     [
       state.windows,
       state.desktopReveal,
+      state.activeDesktopId,
+      state.desktops,
+      state.switchNonce,
+      state.switchDirection,
       openApp,
       closeApp,
       minimizeApp,
@@ -564,8 +977,18 @@ export function WindowManagerProvider({ children }: { children: ReactNode }) {
       restoreMinimizedApps,
       isActive,
       isRunning,
+      isOnActiveDesktop,
       frontmostAppId,
       openAppIds,
+      activeDesktopOpenAppIds,
+      orderedDesktops,
+      activeDesktop,
+      switchDesktop,
+      switchDesktopByDelta,
+      createDesktop,
+      renameDesktop,
+      removeDesktop,
+      moveWindowToDesktop,
       projectsDeepLink,
       clearProjectsDeepLink,
     ],

@@ -2,11 +2,17 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type MouseEvent,
 } from 'react'
+import { useOsReducedMotion } from '../../hooks/useOsReducedMotion'
+import { useLaunchpad } from '../../hooks/useLaunchpad'
+import { useMissionControl } from '../../hooks/useMissionControl'
 import { useOsKeyboardShortcuts } from '../../hooks/useOsKeyboardShortcuts'
+import { useSpotlightSearch } from '../../hooks/useSpotlightSearch'
 import { useOsSettings } from '../../os/OsSettingsContext'
 import { useWindowManager } from '../../os/WindowManagerContext'
 import { LazyAppHost } from './apps/LazyAppHost'
@@ -32,12 +38,15 @@ const ProjectsApp = lazy(() => import('./apps/ProjectsApp'))
 const ResumeApp = lazy(() => import('./apps/ResumeApp'))
 const SkillsApp = lazy(() => import('./apps/SkillsApp'))
 const AppSwitcher = lazy(() => import('./shell/AppSwitcher'))
+const Launchpad = lazy(() => import('./shell/Launchpad'))
+const MissionControl = lazy(() => import('./shell/MissionControl'))
+const SpotlightSearch = lazy(() => import('./shell/SpotlightSearch'))
 
 function isDesktopContextTarget(target: EventTarget | null) {
   if (!(target instanceof Element)) return false
   if (
     target.closest(
-      '.os-window, .glass-dock, .glass-menubar, .os-layer-dock, .os-layer-menubar, .os-app-switcher-root, .os-context-menu, .widget-center, .widget-center-backdrop, button, a, input, textarea, select, [role="dialog"], [role="menu"], [data-dock-item], .os-desktop-shortcuts, .os-mobile-dock, .os-widget',
+      '.os-window, .glass-dock, .glass-menubar, .os-layer-dock, .os-layer-menubar, .os-app-switcher-root, .os-spotlight-root, .os-launchpad-root, .os-mission-control-root, .os-context-menu, .widget-center, .widget-center-backdrop, button, a, input, textarea, select, [role="dialog"], [role="menu"], [data-dock-item], .os-desktop-shortcuts, .os-mobile-dock, .os-widget',
     )
   ) {
     return false
@@ -51,23 +60,119 @@ export default function Desktop() {
     openApp,
     toggleShowDesktop,
     isShowDesktopActive,
+    switchNonce,
+    switchDirection,
+    activeDesktopId,
   } = useWindowManager()
+  const reducedMotion = useOsReducedMotion()
+  const stageRef = useRef<HTMLDivElement>(null)
   const {
     switcher,
     closeSwitcher,
     confirmSwitcher,
     selectSwitcherIndex,
   } = useOsKeyboardShortcuts()
+  const spotlight = useSpotlightSearch()
+  const launchpad = useLaunchpad()
+  const { openSpotlight, closeSpotlight } = spotlight
+  const {
+    open: launchpadOpen,
+    openLaunchpad,
+    closeLaunchpad,
+  } = launchpad
+  const dismissPeerOverlaysForMissionControl = useCallback(() => {
+    closeSpotlight()
+    closeSwitcher()
+    closeLaunchpad()
+  }, [closeLaunchpad, closeSpotlight, closeSwitcher])
+  const missionControl = useMissionControl({
+    onBeforeOpen: dismissPeerOverlaysForMissionControl,
+  })
+  const {
+    open: missionControlOpen,
+    openMissionControl,
+    closeMissionControl,
+  } = missionControl
   const [contextMenu, setContextMenu] = useState<DesktopContextMenuState>(null)
   const wallpaperBrightness = 0.55 + (controls.brightness / 100) * 0.7
 
   const closeContextMenu = useCallback(() => setContextMenu(null), [])
 
-  // App Switcher opens via keyboard without a mousedown, so drop menu state
-  // when that overlay is active (avoids a stuck menu above the switcher).
+  // App Switcher / Spotlight / Launchpad / Mission Control open via keyboard
+  // without a mousedown, so drop menu state when those overlays are active.
   if (switcher.open && contextMenu) {
     setContextMenu(null)
   }
+  if (spotlight.open && contextMenu) {
+    setContextMenu(null)
+  }
+  if (launchpadOpen && contextMenu) {
+    setContextMenu(null)
+  }
+  if (missionControlOpen && contextMenu) {
+    setContextMenu(null)
+  }
+
+  useEffect(() => {
+    if (spotlight.open && switcher.open) {
+      closeSwitcher()
+    }
+  }, [closeSwitcher, spotlight.open, switcher.open])
+
+  // Mutual exclusion among full-screen shell overlays.
+  useEffect(() => {
+    if (spotlight.open || switcher.open || missionControlOpen) {
+      closeLaunchpad()
+    }
+  }, [closeLaunchpad, missionControlOpen, spotlight.open, switcher.open])
+
+  useEffect(() => {
+    if (spotlight.open || switcher.open || launchpadOpen) {
+      closeMissionControl()
+    }
+  }, [closeMissionControl, launchpadOpen, spotlight.open, switcher.open])
+
+  // Subtle Spaces-like horizontal slide when changing virtual desktops.
+  useEffect(() => {
+    if (switchNonce === 0 || !switchDirection || reducedMotion) return
+    const stage = stageRef.current
+    if (!stage) return
+    const className =
+      switchDirection === 'left'
+        ? 'os-spaces-slide-left'
+        : 'os-spaces-slide-right'
+    stage.classList.remove('os-spaces-slide-left', 'os-spaces-slide-right')
+    // Force reflow so repeated switches replay the animation.
+    void stage.offsetWidth
+    stage.classList.add(className)
+    const onEnd = () => {
+      stage.classList.remove(className)
+    }
+    stage.addEventListener('animationend', onEnd)
+    return () => {
+      stage.removeEventListener('animationend', onEnd)
+      stage.classList.remove(className)
+    }
+  }, [reducedMotion, switchDirection, switchNonce])
+
+  const openLaunchpadExclusive = useCallback(() => {
+    closeSpotlight()
+    closeSwitcher()
+    closeMissionControl()
+    openLaunchpad()
+  }, [closeMissionControl, closeSpotlight, closeSwitcher, openLaunchpad])
+
+  const openMissionControlExclusive = useCallback(() => {
+    openMissionControl()
+  }, [openMissionControl])
+
+  const toggleLaunchpadExclusive = useCallback(() => {
+    if (launchpadOpen) {
+      closeLaunchpad()
+      return
+    }
+    openLaunchpadExclusive()
+  }, [closeLaunchpad, launchpadOpen, openLaunchpadExclusive])
 
   const onDesktopContextMenu = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
@@ -116,6 +221,12 @@ export default function Desktop() {
         onSelect: () => setDesktop('showWidgets', !desktop.showWidgets),
       },
       {
+        id: 'mission-control',
+        label: 'Mission Control',
+        icon: DESKTOP_CONTEXT_ICONS.missionControl,
+        onSelect: () => openMissionControlExclusive(),
+      },
+      {
         id: 'show-desktop',
         label: isShowDesktopActive ? 'Restore Windows' : 'Show Desktop',
         icon: isShowDesktopActive
@@ -129,6 +240,7 @@ export default function Desktop() {
       desktop.showWidgets,
       isShowDesktopActive,
       openApp,
+      openMissionControlExclusive,
       setDesktop,
       setSettingsSection,
       toggleShowDesktop,
@@ -151,7 +263,11 @@ export default function Desktop() {
       <MenuBar />
 
       <div id="main-os" className="relative z-[var(--z-desktop-chrome)] flex min-h-0 min-w-0 flex-1">
-        <SideNav />
+        <SideNav
+          onOpenSpotlight={openSpotlight}
+          onToggleLaunchpad={toggleLaunchpadExclusive}
+          launchpadOpen={launchpadOpen}
+        />
 
         <div className="relative min-h-0 min-w-0 w-full max-w-full flex-1 max-lg:flex max-lg:flex-col max-lg:gap-3 max-lg:px-3 max-lg:pt-3 max-lg:pb-24">
           {desktop.showGreeting ? <DesktopGreeting /> : null}
@@ -174,7 +290,9 @@ export default function Desktop() {
           ) : null}
 
           <div
+            ref={stageRef}
             id="os-window-stage"
+            data-active-desktop={activeDesktopId}
             className="os-layer-windows absolute inset-0 max-lg:static max-lg:flex max-lg:w-full max-lg:max-w-full max-lg:min-w-0 max-lg:flex-col max-lg:gap-3"
           >
             <LazyAppHost id="projects">
@@ -202,7 +320,11 @@ export default function Desktop() {
         </div>
       </div>
 
-      <BottomDock />
+      <BottomDock
+        onOpenSpotlight={openSpotlight}
+        onToggleLaunchpad={toggleLaunchpadExclusive}
+        launchpadOpen={launchpadOpen}
+      />
 
       {switcher.open ? (
         <Suspense fallback={null}>
@@ -215,6 +337,27 @@ export default function Desktop() {
             onConfirm={confirmSwitcher}
             onCancel={closeSwitcher}
           />
+        </Suspense>
+      ) : null}
+
+      {launchpadOpen ? (
+        <Suspense fallback={null}>
+          <Launchpad controller={launchpad} />
+        </Suspense>
+      ) : null}
+
+      {missionControlOpen ? (
+        <Suspense fallback={null}>
+          <MissionControl
+            controller={missionControl}
+            onOpenLaunchpad={openLaunchpadExclusive}
+          />
+        </Suspense>
+      ) : null}
+
+      {spotlight.open ? (
+        <Suspense fallback={null}>
+          <SpotlightSearch controller={spotlight} />
         </Suspense>
       ) : null}
 

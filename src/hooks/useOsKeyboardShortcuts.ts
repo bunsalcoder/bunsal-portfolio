@@ -92,6 +92,9 @@ export function useOsKeyboardShortcuts() {
     toggleMaximize,
     toggleShowDesktop,
     restoreMinimizedApps,
+    switchDesktopByDelta,
+    createDesktop,
+    canCreateDesktop,
   } = useWindowManager()
   const { setSettingsSection } = useOsSettings()
   const [switcher, setSwitcher] = useState<SwitcherState>(SWITCHER_CLOSED)
@@ -99,6 +102,9 @@ export function useOsKeyboardShortcuts() {
   const openAppIdsRef = useRef(openAppIds)
   const openAppRef = useRef(openApp)
   const frontmostAppIdRef = useRef(frontmostAppId)
+  const switchDesktopByDeltaRef = useRef(switchDesktopByDelta)
+  const createDesktopRef = useRef(createDesktop)
+  const canCreateDesktopRef = useRef(canCreateDesktop)
 
   useEffect(() => {
     openAppIdsRef.current = openAppIds
@@ -111,6 +117,18 @@ export function useOsKeyboardShortcuts() {
   useEffect(() => {
     frontmostAppIdRef.current = frontmostAppId
   }, [frontmostAppId])
+
+  useEffect(() => {
+    switchDesktopByDeltaRef.current = switchDesktopByDelta
+  }, [switchDesktopByDelta])
+
+  useEffect(() => {
+    createDesktopRef.current = createDesktop
+  }, [createDesktop])
+
+  useEffect(() => {
+    canCreateDesktopRef.current = canCreateDesktop
+  }, [canCreateDesktop])
 
   // If every app closes while the switcher is up, drop the session immediately.
   if (switcher.open && openAppIds.length === 0) {
@@ -189,6 +207,37 @@ export function useOsKeyboardShortcuts() {
           return { ...reconciled, selectedIndex: next }
         })
         return
+      }
+
+      // Virtual desktop chords — all viewports; skip editable fields.
+      // Ctrl+Alt+←/→ (not Cmd) to reduce macOS Spaces collisions.
+      if (
+        !editable &&
+        event.ctrlKey &&
+        event.altKey &&
+        !event.metaKey &&
+        !event.repeat
+      ) {
+        const isArrowRight =
+          event.key === 'ArrowRight' || event.code === 'ArrowRight'
+        const isArrowLeft =
+          event.key === 'ArrowLeft' || event.code === 'ArrowLeft'
+        if (!event.shiftKey && (isArrowRight || isArrowLeft)) {
+          event.preventDefault()
+          event.stopPropagation()
+          switchDesktopByDeltaRef.current(isArrowRight ? 1 : -1)
+          return
+        }
+        if (
+          event.shiftKey &&
+          (event.key === 'n' || event.key === 'N') &&
+          canCreateDesktopRef.current
+        ) {
+          event.preventDefault()
+          event.stopPropagation()
+          createDesktopRef.current()
+          return
+        }
       }
 
       if (!desktop) return

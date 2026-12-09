@@ -1,4 +1,5 @@
 import {
+  faBorderAll,
   faDesktop,
   faEye,
   faEyeSlash,
@@ -45,6 +46,7 @@ export const DESKTOP_CONTEXT_ICONS = {
   widgets: faLayerGroup,
   showDesktop: faDesktop,
   restore: faWindowRestore,
+  missionControl: faBorderAll,
 } as const
 
 const MENU_PAD = 8
