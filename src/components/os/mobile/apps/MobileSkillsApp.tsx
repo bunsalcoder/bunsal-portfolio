@@ -1,0 +1,301 @@
+import {
+  faArrowLeft,
+  faFolderOpen,
+  faMagnifyingGlass,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useMemo, useState } from 'react'
+import {
+  filterTechnologies,
+  getCategoryById,
+  getRelatedProjects,
+  skillsSubtitle,
+  techCategories,
+  technologies,
+  type TechCategoryId,
+  type Technology,
+} from '../../../../data/skills'
+import { useWindowManager } from '../../../../os/WindowManagerContext'
+import { MobileAppJump, MobileAppJumpRow } from './MobileAppChrome'
+
+const ALL = 'all' as const
+type CategoryFilter = typeof ALL | TechCategoryId
+
+function TechnologyIcon({
+  tech,
+  size = 'sm',
+}: {
+  tech: Technology
+  size?: 'sm' | 'md'
+}) {
+  return (
+    <span
+      className={`os-mapp-skill-icon os-mapp-skill-icon--${size}`}
+      style={{
+        background: `color-mix(in srgb, ${tech.tone} 18%, var(--mobile-surface, var(--surface-elevated)))`,
+        color: tech.tone,
+      }}
+      aria-hidden
+    >
+      <FontAwesomeIcon icon={tech.icon} />
+    </span>
+  )
+}
+
+function TechnologyDetail({
+  tech,
+  onBack,
+}: {
+  tech: Technology
+  onBack: () => void
+}) {
+  const { openApp } = useWindowManager()
+  const category = getCategoryById(tech.category)
+  const related = getRelatedProjects(tech)
+  const reducedMotion = useReducedMotion()
+
+  return (
+    <motion.div
+      className="os-mapp-scroll scrollbar-thin"
+      initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reducedMotion ? undefined : { opacity: 0, y: 6 }}
+      transition={{
+        duration: reducedMotion ? 0 : 0.22,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      <div className="os-mapp-scroll-inner">
+        <button type="button" className="os-mapp-back" onClick={onBack}>
+          <FontAwesomeIcon icon={faArrowLeft} aria-hidden />
+          Tech Stack
+        </button>
+
+        <header className="os-mapp-skill-detail-hero">
+          <TechnologyIcon tech={tech} size="md" />
+          <div>
+            {category ? (
+              <p className="os-mapp-skill-category">{category.title}</p>
+            ) : null}
+            <h2 className="os-mapp-skill-detail-title">{tech.name}</h2>
+            <p className="os-mapp-body">{tech.description}</p>
+          </div>
+        </header>
+
+        <section className="os-mapp-section">
+          <h3 className="os-mapp-section-title">Related projects</h3>
+          {related.length > 0 ? (
+            <ul className="os-mapp-plain-list">
+              {related.map((project) => (
+                <li key={project.id}>
+                  <button
+                    type="button"
+                    className="os-mapp-related"
+                    onClick={() =>
+                      openApp('projects', { projectId: project.id })
+                    }
+                  >
+                    <span className="os-mapp-related-icon" aria-hidden>
+                      <FontAwesomeIcon icon={faFolderOpen} />
+                    </span>
+                    <span className="os-mapp-related-copy">
+                      <span className="os-mapp-related-name">{project.name}</span>
+                      <span className="os-mapp-related-role">{project.role}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="os-mapp-body">
+              No public projects currently list this technology.
+            </p>
+          )}
+        </section>
+
+        <MobileAppJumpRow>
+          <MobileAppJump appId="projects" label="Projects" />
+        </MobileAppJumpRow>
+      </div>
+    </motion.div>
+  )
+}
+
+/** Mobile skills presentation — categories and icons from existing skills data. */
+export default function MobileSkillsApp() {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<CategoryFilter>(ALL)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const reducedMotion = useReducedMotion()
+
+  const filtered = useMemo(
+    () => filterTechnologies(technologies, query, category),
+    [query, category],
+  )
+
+  const grouped = useMemo(() => {
+    return techCategories
+      .map((cat) => ({
+        category: cat,
+        items: filtered.filter((tech) => tech.category === cat.id),
+      }))
+      .filter((group) => group.items.length > 0)
+  }, [filtered])
+
+  const selected = selectedId
+    ? (technologies.find((tech) => tech.id === selectedId) ?? null)
+    : null
+
+  const filtersActive = category !== ALL || query.trim().length > 0
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {selected ? (
+        <TechnologyDetail
+          key={selected.id}
+          tech={selected}
+          onBack={() => setSelectedId(null)}
+        />
+      ) : (
+        <motion.div
+          key="list"
+          className="os-mapp-scroll scrollbar-thin"
+          initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reducedMotion ? undefined : { opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.2 }}
+        >
+          <div className="os-mapp-scroll-inner">
+            <header className="os-mapp-intro">
+              <h2 className="os-mapp-intro-title">Tech Stack</h2>
+              <p className="os-mapp-intro-desc">{skillsSubtitle}</p>
+              <p className="os-mapp-count" aria-live="polite">
+                {filtered.length} of {technologies.length}
+              </p>
+            </header>
+
+            <div className="os-mapp-search">
+              <FontAwesomeIcon
+                icon={faMagnifyingGlass}
+                className="os-mapp-search-icon"
+                aria-hidden
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setSelectedId(null)
+                }}
+                placeholder="Search technologies"
+                className="os-mapp-search-input"
+                aria-label="Search technologies"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className="os-mapp-search-clear"
+                  aria-label="Clear search"
+                  onClick={() => setQuery('')}
+                >
+                  <FontAwesomeIcon icon={faXmark} />
+                </button>
+              ) : null}
+            </div>
+
+            <div
+              className="os-mapp-filter-row"
+              aria-label="Technology categories"
+            >
+              <button
+                type="button"
+                className={`os-mapp-filter-chip${category === ALL ? ' os-mapp-filter-chip--active' : ''}`}
+                onClick={() => {
+                  setSelectedId(null)
+                  setCategory(ALL)
+                }}
+              >
+                All
+              </button>
+              {techCategories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`os-mapp-filter-chip${category === cat.id ? ' os-mapp-filter-chip--active' : ''}`}
+                  onClick={() => {
+                    setSelectedId(null)
+                    setCategory(cat.id)
+                  }}
+                  title={cat.title}
+                >
+                  {cat.shortTitle}
+                </button>
+              ))}
+            </div>
+
+            {filtered.length === 0 ? (
+              <div className="os-mapp-empty">
+                <p className="os-mapp-empty-title">No technologies match</p>
+                <p className="os-mapp-empty-desc">
+                  Try another search or clear the category filter.
+                </p>
+                {filtersActive ? (
+                  <button
+                    type="button"
+                    className="os-mapp-back"
+                    onClick={() => {
+                      setQuery('')
+                      setCategory(ALL)
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              <div className="os-mapp-skill-groups">
+                {grouped.map(({ category: cat, items }) => (
+                  <section
+                    key={cat.id}
+                    className="os-mapp-skill-group"
+                    aria-labelledby={`m-skills-${cat.id}`}
+                  >
+                    <header className="os-mapp-skill-group-header">
+                      <h3
+                        id={`m-skills-${cat.id}`}
+                        className="os-mapp-skill-group-title"
+                      >
+                        {cat.title}
+                      </h3>
+                      <span className="os-mapp-count">{items.length}</span>
+                    </header>
+                    <div className="os-mapp-skill-grid">
+                      {items.map((tech) => (
+                        <button
+                          key={tech.id}
+                          type="button"
+                          className="os-mapp-skill-item"
+                          onClick={() => setSelectedId(tech.id)}
+                        >
+                          <TechnologyIcon tech={tech} />
+                          <span className="os-mapp-skill-name">{tech.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            )}
+
+            <MobileAppJumpRow>
+              <MobileAppJump appId="projects" label="Projects" />
+              <MobileAppJump appId="experience" label="Experience" />
+            </MobileAppJumpRow>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}

@@ -3,6 +3,7 @@ import {
   gotoDesktop,
   hasUnexpectedHorizontalOverflow,
   openApp,
+  openMobileApp,
 } from '../helpers/os'
 
 const VIEWPORTS = [
@@ -22,28 +23,22 @@ test.describe('Responsive smoke checks', () => {
       })
       await gotoDesktop(page)
 
-      await expect(page.locator('.os-desktop')).toBeVisible()
-
       if (viewport.width >= 1024) {
+        await expect(page.locator('.os-desktop')).toBeVisible()
         await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
       } else {
-        await expect(page.getByRole('navigation', { name: 'Apps' })).toBeVisible()
+        await expect(page.locator('.os-mobile-shell')).toBeVisible()
+        await expect(
+          page.getByRole('navigation', { name: 'Mobile Dock' }),
+        ).toBeVisible()
       }
 
       expect(await hasUnexpectedHorizontalOverflow(page)).toBe(false)
 
-      // Open one primary app and re-check overflow (Resume previously caused
-      // mobile/tablet H-overflow — BUN-008).
       if (viewport.width >= 1024) {
         await openApp(page, 'about')
       } else {
-        await page
-          .getByRole('navigation', { name: 'Apps' })
-          .getByRole('button', { name: 'About Me' })
-          .click()
-        await expect(
-          page.getByRole('dialog', { name: 'About Me' }),
-        ).toBeVisible()
+        await openMobileApp(page, 'about')
       }
 
       expect(await hasUnexpectedHorizontalOverflow(page)).toBe(false)

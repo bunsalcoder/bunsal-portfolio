@@ -18,7 +18,9 @@ import {
   roleTouchesYear,
   type ExperienceItem,
 } from '../../../data/experience'
+import { useOsPresentation } from '../../../os/OsPresentationContext'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import MobileExperienceApp from '../mobile/apps/MobileExperienceApp'
 import Window from '../shell/Window'
 
 function CompanyBrand({ item }: { item: ExperienceItem }) {
@@ -204,6 +206,7 @@ function RoleEntry({
 }
 
 export default function ExperienceApp() {
+  const { mode: presentation } = useOsPresentation()
   const { openApp } = useWindowManager()
   const reducedMotion = useReducedMotion()
   const mainRef = useRef<HTMLDivElement>(null)
@@ -262,6 +265,7 @@ export default function ExperienceApp() {
   }
 
   useEffect(() => {
+    if (presentation === 'mobile') return
     const root = mainRef.current
     if (!root) return
 
@@ -280,10 +284,21 @@ export default function ExperienceApp() {
 
     nodes.forEach((n) => observer.observe(n))
     return () => observer.disconnect()
-  }, [visibleRoles])
+  }, [presentation, visibleRoles])
 
   const toggleExpanded = (id: string) => {
     setExpandedId((prev) => (prev === id ? null : id))
+  }
+
+  if (presentation === 'mobile') {
+    return (
+      <Window
+        id="experience"
+        bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
+      >
+        <MobileExperienceApp />
+      </Window>
+    )
   }
 
   return (

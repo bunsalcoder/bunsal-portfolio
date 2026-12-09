@@ -29,21 +29,28 @@ import {
   contactTitle,
 } from '../../../data/contact'
 import { site } from '../../../data/site'
+import {
+  emptyContactValues,
+  trimContactValues,
+  validateContactForm,
+  type ContactFieldErrors,
+  type ContactFormValues,
+} from '../../../os/contact/validateContactForm'
 import { useNotifications } from '../../../os/NotificationContext'
+import { useOsPresentation } from '../../../os/OsPresentationContext'
 import {
   getContactConfigurationStatus,
   submitContactMessage,
-  type ContactPayload,
 } from '../../../services/contactSubmission'
+import MobileContactApp from '../mobile/apps/MobileContactApp'
 import Window from '../shell/Window'
 
 const contactConfiguration = getContactConfigurationStatus()
 const mailtoHref = site.social.email.trim()
 const hasMailtoFallback = mailtoHref.length > 0
 
-type FormValues = ContactPayload
-
-type FieldErrors = Partial<Record<keyof FormValues, string>>
+type FormValues = ContactFormValues
+type FieldErrors = ContactFieldErrors
 
 type FormStatus =
   | { kind: 'idle' }
@@ -51,63 +58,9 @@ type FormStatus =
   | { kind: 'success' }
   | { kind: 'error'; message: string; code?: string }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-const emptyValues: FormValues = {
-  name: '',
-  email: '',
-  subject: '',
-  message: '',
-}
-
-function trimValues(values: FormValues): FormValues {
-  return {
-    name: values.name.trim(),
-    email: values.email.trim(),
-    subject: values.subject.trim(),
-    message: values.message.trim(),
-  }
-}
-
-function validateForm(values: FormValues): FieldErrors {
-  const next: FieldErrors = {}
-  const { name, email, subject, message } = trimValues(values)
-  const limits = contactFormLimits
-
-  if (!name) {
-    next.name = 'Full name is required.'
-  } else if (name.length < limits.name.min) {
-    next.name = `Name must be at least ${limits.name.min} characters.`
-  } else if (name.length > limits.name.max) {
-    next.name = `Name must be ${limits.name.max} characters or fewer.`
-  }
-
-  if (!email) {
-    next.email = 'Email address is required.'
-  } else if (email.length > limits.email.max) {
-    next.email = `Email must be ${limits.email.max} characters or fewer.`
-  } else if (!EMAIL_PATTERN.test(email)) {
-    next.email = 'Enter a valid email address.'
-  }
-
-  if (!subject) {
-    next.subject = 'Subject is required.'
-  } else if (subject.length < limits.subject.min) {
-    next.subject = `Subject must be at least ${limits.subject.min} characters.`
-  } else if (subject.length > limits.subject.max) {
-    next.subject = `Subject must be ${limits.subject.max} characters or fewer.`
-  }
-
-  if (!message) {
-    next.message = 'Message is required.'
-  } else if (message.length < limits.message.min) {
-    next.message = `Message must be at least ${limits.message.min} characters.`
-  } else if (message.length > limits.message.max) {
-    next.message = `Message must be ${limits.message.max} characters or fewer.`
-  }
-
-  return next
-}
+const emptyValues = emptyContactValues
+const trimValues = trimContactValues
+const validateForm = validateContactForm
 
 function Field({
   id,
@@ -146,6 +99,7 @@ function Field({
 }
 
 export default function ContactApp() {
+  const { mode: presentation } = useOsPresentation()
   const formId = useId()
   const reducedMotion = useReducedMotion()
   const { push: pushNotification } = useNotifications()
@@ -283,6 +237,17 @@ export default function ContactApp() {
   const succeeded = status.kind === 'success'
   const deliveryConfigured = contactConfiguration.configured
   const showConfigNotice = !deliveryConfigured && status.kind !== 'error'
+
+  if (presentation === 'mobile') {
+    return (
+      <Window
+        id="contact"
+        bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
+      >
+        <MobileContactApp />
+      </Window>
+    )
+  }
 
   return (
     <Window

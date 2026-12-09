@@ -27,8 +27,10 @@ import {
 } from '../../../data/about'
 import { experience } from '../../../data/experience'
 import { education, focusAreas, site } from '../../../data/site'
+import { useOsPresentation } from '../../../os/OsPresentationContext'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import MobileAboutApp from '../mobile/apps/MobileAboutApp'
 import Window from '../shell/Window'
 
 function SectionBlock({
@@ -102,6 +104,7 @@ function AppJump({
 }
 
 export default function AboutApp() {
+  const { mode: presentation } = useOsPresentation()
   const { openApp } = useWindowManager()
   const [active, setActive] = useState<AboutSectionId>('overview')
   const mainRef = useRef<HTMLDivElement>(null)
@@ -133,6 +136,7 @@ export default function AboutApp() {
   }
 
   useEffect(() => {
+    if (presentation === 'mobile') return
     const root = mainRef.current
     if (!root) return
 
@@ -153,7 +157,18 @@ export default function AboutApp() {
 
     nodes.forEach((n) => observer.observe(n))
     return () => observer.disconnect()
-  }, [])
+  }, [presentation])
+
+  if (presentation === 'mobile') {
+    return (
+      <Window
+        id="about"
+        bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
+      >
+        <MobileAboutApp />
+      </Window>
+    )
+  }
 
   const sidebar = (
     <div className="about-sidebar-inner">

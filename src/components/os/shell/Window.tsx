@@ -11,8 +11,10 @@ import {
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
 import { MOTION } from '../../../os/designTokens'
+import { useOsPresentation } from '../../../os/OsPresentationContext'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import { mobileAppTitle } from '../../../os/mobileApps'
 import {
   applyResizeDelta,
   isDesktopViewport,
@@ -163,6 +165,7 @@ export default function Window({
     isActive,
     isOnActiveDesktop,
   } = useWindowManager()
+  const { mode: presentation } = useOsPresentation()
   const reduced = useOsReducedMotion()
   const win = windows[id]
   const meta = APP_BY_ID[id]
@@ -172,19 +175,24 @@ export default function Window({
   /** Hidden on inactive virtual desktops without closing or remounting the app. */
   const shown = mounted && !win.minimized && onActiveDesktop
   const active = isActive(id)
+  const mobilePresentation = presentation === 'mobile'
 
-  const [desktop, setDesktop] = useState(() => isDesktopViewport())
+  const [desktopViewport, setDesktopViewport] = useState(() =>
+    isDesktopViewport(),
+  )
+  const desktop = !mobilePresentation && desktopViewport
   const dragRef = useRef<DragSession | null>(null)
   const resizeRef = useRef<ResizeSession | null>(null)
   const [liveRect, setLiveRect] = useState<WindowRect | null>(null)
 
   useEffect(() => {
+    if (mobilePresentation) return
     const media = window.matchMedia('(min-width: 1024px)')
-    const sync = () => setDesktop(media.matches)
+    const sync = () => setDesktopViewport(media.matches)
     sync()
     media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
-  }, [])
+  }, [mobilePresentation])
 
   const displayRect = liveRect ?? win.rect
 
@@ -338,6 +346,57 @@ export default function Window({
         zIndex: win.zIndex,
       }
     : { zIndex: win.zIndex }
+
+  // Dedicated mobile surface — no traffic lights, drag, or desktop window chrome.
+  if (mobilePresentation) {
+    const mobileShown = mounted && !win.minimized && active
+    return (
+      <AnimatePresence>
+        {mounted ? (
+          <motion.section
+            key={`mobile-${id}`}
+            role="region"
+            aria-label={mobileAppTitle(id)}
+            aria-hidden={mobileShown ? undefined : true}
+            data-active={active ? 'true' : 'false'}
+            data-minimized={win.minimized ? 'true' : 'false'}
+            data-os-mobile-app={id}
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={{
+              opacity: mobileShown ? 1 : 0,
+              y: mobileShown ? 0 : 8,
+            }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            transition={reduced ? { duration: 0 } : windowMotion}
+            style={{ pointerEvents: mobileShown ? 'auto' : 'none' }}
+            className={[
+              'os-mobile-window',
+              mobileShown ? 'os-mobile-window--active' : 'os-mobile-window--idle',
+            ].join(' ')}
+          >
+            {sidebar ? (
+              <div className="os-mobile-window-split">
+                <aside className={`os-app-sidebar ${sidebarClassName}`.trim()}>
+                  <div className="os-app-sidebar-body">{sidebar}</div>
+                </aside>
+                <div className="os-mobile-window-main">
+                  {toolbar ? (
+                    <div className="os-app-toolbar">{toolbar}</div>
+                  ) : null}
+                  <div className={contentClass}>{children}</div>
+                </div>
+              </div>
+            ) : (
+              <>
+                {toolbar ? <div className="os-app-toolbar">{toolbar}</div> : null}
+                <div className={contentClass}>{children}</div>
+              </>
+            )}
+          </motion.section>
+        ) : null}
+      </AnimatePresence>
+    )
+  }
 
   return (
     <AnimatePresence>

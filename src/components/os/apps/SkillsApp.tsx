@@ -19,7 +19,9 @@ import {
   type TechCategoryId,
   type Technology,
 } from '../../../data/skills'
+import { useOsPresentation } from '../../../os/OsPresentationContext'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import MobileSkillsApp from '../mobile/apps/MobileSkillsApp'
 import Window from '../shell/Window'
 
 const ALL = 'all' as const
@@ -146,6 +148,7 @@ function TechnologyDetail({
 }
 
 export default function SkillsApp() {
+  const { mode: presentation } = useOsPresentation()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryFilter>(ALL)
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -178,6 +181,17 @@ export default function SkillsApp() {
   const setCategoryFilter = (id: CategoryFilter) => {
     setSelectedId(null)
     setCategory(id)
+  }
+
+  if (presentation === 'mobile') {
+    return (
+      <Window
+        id="skills"
+        bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
+      >
+        <MobileSkillsApp />
+      </Window>
+    )
   }
 
   return (
