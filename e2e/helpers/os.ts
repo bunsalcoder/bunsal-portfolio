@@ -133,15 +133,57 @@ export async function clearStoredNotifications(page: Page) {
 
 export async function gotoDesktop(page: Page) {
   await page.goto('/')
-  await expect(page.locator('.os-desktop')).toBeVisible()
 
   const viewport = page.viewportSize()
   const desktopShell = !viewport || viewport.width >= 1024
   if (desktopShell) {
+    await expect(page.locator('.os-desktop')).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
   } else {
-    await expect(page.getByRole('navigation', { name: 'Apps' })).toBeVisible()
+    await expect(page.locator('.os-mobile-shell')).toBeVisible()
+    await expect(
+      page.getByRole('navigation', { name: 'Mobile Dock' }),
+    ).toBeVisible()
   }
+}
+
+/** Open a portfolio app from the mobile home grid, dock, or App Library. */
+export async function openMobileApp(page: Page, key: AppKey) {
+  const title = APP_LABELS[key]
+  const label =
+    key === 'appearance'
+      ? 'Settings'
+      : key === 'about'
+        ? 'About Me'
+        : key === 'skills'
+          ? 'Tech Stack'
+          : title
+
+  const homeBtn = page
+    .getByRole('list', { name: 'Applications' })
+    .getByRole('button', { name: label })
+  const dockBtn = page
+    .getByRole('navigation', { name: 'Mobile Dock' })
+    .getByRole('button', { name: label })
+
+  // Prefer the home grid; scroll if the icon sits below the fold.
+  if ((await homeBtn.count()) > 0) {
+    await homeBtn.scrollIntoViewIfNeeded()
+    await homeBtn.click()
+  } else if ((await dockBtn.count()) > 0) {
+    await dockBtn.click()
+  } else {
+    await page
+      .getByRole('navigation', { name: 'Mobile Dock' })
+      .getByRole('button', { name: 'App Library' })
+      .click()
+    await page
+      .getByRole('dialog', { name: 'App Library' })
+      .getByRole('button', { name: label })
+      .click()
+  }
+
+  await expect(page.locator(`[data-os-mobile-app="${key}"]`)).toBeVisible()
 }
 
 /**

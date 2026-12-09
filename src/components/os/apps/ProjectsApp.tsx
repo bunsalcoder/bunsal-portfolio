@@ -20,7 +20,9 @@ import {
   type Project,
   type ProjectCategory,
 } from '../../../data/projects'
+import { useOsPresentation } from '../../../os/OsPresentationContext'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import MobileProjectsApp from '../mobile/apps/MobileProjectsApp'
 import Window from '../shell/Window'
 
 const ALL = 'all' as const
@@ -240,6 +242,7 @@ function ProjectDetail({
 }
 
 export default function ProjectsApp() {
+  const { mode: presentation } = useOsPresentation()
   const { openApp, projectsDeepLink, clearProjectsDeepLink } =
     useWindowManager()
   const [query, setQuery] = useState('')
@@ -294,6 +297,20 @@ export default function ProjectsApp() {
     setQuery('')
     setCategory(ALL)
     setTechnology(ALL)
+  }
+
+  if (presentation === 'mobile') {
+    return (
+      <Window
+        id="projects"
+        bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
+      >
+        <MobileProjectsApp
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+        />
+      </Window>
+    )
   }
 
   return (

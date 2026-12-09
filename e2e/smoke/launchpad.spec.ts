@@ -155,18 +155,14 @@ test.describe('Launchpad launcher', () => {
 test.describe('Launchpad mobile entry', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('opens from the mobile dock', async ({ page }) => {
+  test('opens App Library from the mobile dock', async ({ page }) => {
     await gotoDesktop(page)
-    await page.evaluate(() => {
-      try {
-        localStorage.removeItem('os-launchpad')
-      } catch {
-        // Ignore storage failures in smoke setup.
-      }
-    })
-    const mobileDock = page.getByRole('navigation', { name: 'Apps' })
-    await mobileDock.getByRole('button', { name: 'Launchpad', exact: true }).click()
-    await expect(page.getByRole('dialog', { name: 'Launchpad' })).toBeVisible()
-    await expect(page.locator('.os-launchpad-grid')).toBeVisible()
+    const mobileDock = page.getByRole('navigation', { name: 'Mobile Dock' })
+    await mobileDock.getByRole('button', { name: 'App Library' }).click()
+    const library = page.getByRole('dialog', { name: 'App Library' })
+    await expect(library).toBeVisible()
+    await expect(
+      library.getByRole('button', { name: 'About Me' }),
+    ).toBeVisible()
   })
 })

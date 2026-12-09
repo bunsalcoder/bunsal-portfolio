@@ -128,10 +128,10 @@ test.describe('World Clock widget', () => {
   test('keeps a compact responsive layout without H-overflow', async ({
     page,
   }) => {
+    // Widget Center is desktop chrome; mobile uses the dedicated OS shell.
     for (const viewport of [
       { width: 1440, height: 900 },
-      { width: 768, height: 1024 },
-      { width: 390, height: 844 },
+      { width: 1280, height: 800 },
     ]) {
       await page.setViewportSize(viewport)
       await gotoDesktop(page)

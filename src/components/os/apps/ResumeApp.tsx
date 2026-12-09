@@ -25,6 +25,9 @@ import {
   type ResumeZoomPercent,
 } from '../../../data/resume'
 import { site } from '../../../data/site'
+import { useOsPresentation } from '../../../os/OsPresentationContext'
+import { probeResumeDocument } from '../../../os/resume/probeResumeDocument'
+import MobileResumeApp from '../mobile/apps/MobileResumeApp'
 import Window from '../shell/Window'
 
 type DocStatus = 'checking' | 'ready' | 'missing'
@@ -54,28 +57,6 @@ function clampZoom(value: number) {
   const min = resumeZoomSteps[0]
   const max = resumeZoomSteps[resumeZoomSteps.length - 1]
   return Math.min(max, Math.max(min, Math.round(value)))
-}
-
-async function probeResumeDocument(url: string, signal: AbortSignal) {
-  try {
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: { Range: 'bytes=0-0' },
-      signal,
-    })
-    if (!(response.ok || response.status === 206)) return false
-    const contentType = response.headers.get('content-type') ?? ''
-    if (contentType && !contentType.includes('pdf')) return false
-    // Drain / cancel body so the connection can close promptly.
-    await response.body?.cancel().catch(() => undefined)
-    return true
-  } catch (error) {
-    if (signal.aborted) return false
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      return false
-    }
-    return false
-  }
 }
 
 function ResumeToolbar({
@@ -198,6 +179,7 @@ function ResumeToolbar({
 }
 
 export default function ResumeApp() {
+  const { mode: presentation } = useOsPresentation()
   const [status, setStatus] = useState<DocStatus>('checking')
   const [zoomPercent, setZoomPercent] = useState(100)
   const [fitMode, setFitMode] = useState<FitMode>('width')
@@ -211,6 +193,7 @@ export default function ResumeApp() {
     PAGE_GAP * (resumeDocument.pageCount - 1)
 
   useEffect(() => {
+    if (presentation === 'mobile') return
     const controller = new AbortController()
     void probeResumeDocument(resumeDocument.url, controller.signal).then(
       (ok) => {
@@ -220,7 +203,7 @@ export default function ResumeApp() {
       },
     )
     return () => controller.abort()
-  }, [])
+  }, [presentation])
 
   const applyFit = useCallback((mode: FitMode) => {
     const { width, height } = viewportSizeRef.current
@@ -335,6 +318,17 @@ export default function ResumeApp() {
   } satisfies CSSProperties
 
   const viewerSrc = `${resumeDocument.url}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`
+
+  if (presentation === 'mobile') {
+    return (
+      <Window
+        id="resume"
+        bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
+      >
+        <MobileResumeApp />
+      </Window>
+    )
+  }
 
   return (
     <Window

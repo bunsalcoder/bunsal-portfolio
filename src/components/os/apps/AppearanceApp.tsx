@@ -12,9 +12,10 @@ import {
   faWindowMaximize,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ACCENTS } from '../../../os/accents'
 import { OS_SHORTCUTS, type ShortcutDef } from '../../../os/keyboard'
+import { useOsPresentation } from '../../../os/OsPresentationContext'
 import { useOsSettings } from '../../../os/OsSettingsContext'
 import {
   DOCK_ICON_SIZE,
@@ -31,6 +32,10 @@ import {
   type WidgetCenterId,
 } from '../../../os/widgets/center'
 import {
+  consumeSettingsDetailRequest,
+  SETTINGS_DETAIL_EVENT,
+} from '../../../os/mobileApps'
+import {
   CSS_WALLPAPERS,
   LIVE_WALLPAPER_PAIRS,
   PHOTO_WALLPAPERS,
@@ -39,6 +44,9 @@ import {
   getWallpaperMeta,
   type WallpaperMeta,
 } from '../../../os/wallpapers'
+import { useWindowManager } from '../../../os/WindowManagerContext'
+import MobileSettings from '../mobile/MobileSettings'
+import { useMobileShellOptional } from '../mobile/MobileShellContext'
 import Window from '../shell/Window'
 
 const NAV: {
@@ -250,7 +258,33 @@ export default function AppearanceApp() {
     setSettingsSection,
     resolvedTheme,
   } = useOsSettings()
+  const { mode: presentation } = useOsPresentation()
+  const mobileShell = useMobileShellOptional()
+  const { windows, isActive } = useWindowManager()
   const [query, setQuery] = useState('')
+  const appearanceWin = windows.appearance
+  const mobileShown =
+    appearanceWin.open && !appearanceWin.minimized && isActive('appearance')
+  const [settingsStartInDetail, setSettingsStartInDetail] = useState(false)
+
+  useEffect(() => {
+    const openDetail = () => setSettingsStartInDetail(true)
+    window.addEventListener(SETTINGS_DETAIL_EVENT, openDetail)
+    return () => window.removeEventListener(SETTINGS_DETAIL_EVENT, openDetail)
+  }, [])
+
+  // Consume deep-link when Settings becomes open (LazyAppHost may keep this
+  // module mounted after close, so mount-only effects are not enough).
+  useEffect(() => {
+    if (!appearanceWin.open) return
+    if (consumeSettingsDetailRequest()) {
+      setSettingsStartInDetail(true)
+    }
+  }, [appearanceWin.open])
+
+  const clearSettingsDetailIntent = useCallback(() => {
+    setSettingsStartInDetail(false)
+  }, [])
 
   const filteredNav = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -869,6 +903,36 @@ export default function AppearanceApp() {
       content = _exhaustive
       break
     }
+  }
+
+  if (presentation === 'mobile') {
+    if (!appearanceWin.open) return null
+    return (
+      <section
+        className={`os-mobile-window os-mobile-window--settings${
+          mobileShown ? ' os-mobile-window--active' : ' os-mobile-window--idle'
+        }`}
+        data-os-mobile-app="appearance"
+        data-active={mobileShown ? 'true' : 'false'}
+        data-minimized={appearanceWin.minimized ? 'true' : 'false'}
+        aria-label="Settings"
+        aria-hidden={mobileShown ? undefined : true}
+        style={{ pointerEvents: mobileShown ? 'auto' : 'none' }}
+      >
+        <MobileSettings
+          nav={filteredNav}
+          query={query}
+          onQueryChange={setQuery}
+          section={settingsSection}
+          onSelectSection={setSettingsSection}
+          content={content}
+          onHome={() => mobileShell?.goHome()}
+          onOpenSwitcher={() => mobileShell?.openSwitcher()}
+          startInDetail={settingsStartInDetail}
+          onDetailHandled={clearSettingsDetailIntent}
+        />
+      </section>
+    )
   }
 
   return (
