@@ -9,11 +9,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:pages": "VITE_BASE_PATH=/bunsal-portfolio/ REQUIRE_RESUME_PDF=1 npm run build",
     "build:smoke": "VITE_EMAILJS_SERVICE_ID=smoke_service VITE_EMAILJS_TEMPLATE_ID=smoke_template VITE_EMAILJS_PUBLIC_KEY=smoke_public_key npm run build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "prepare:resume": "node scripts/ci-prepare-resume.mjs",
+    "encrypt:resume": "node scripts/encrypt-resume.mjs",
+    "verify:pages": "node scripts/ci-verify-pages-build.mjs",
     "smoke": "npm run build:smoke && playwright test",
     "smoke:ui": "playwright test --ui",
+    "test:unit": "playwright test e2e/unit",
     "test:smoke": "playwright test"
   },
   "dependencies": {

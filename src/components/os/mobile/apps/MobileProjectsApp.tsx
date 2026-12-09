@@ -258,6 +258,10 @@ export default function MobileProjectsApp({
         <p className="os-mapp-count" aria-live="polite">
           {filtered.length} of {projects.length}
         </p>
+        <MobileAppJumpRow>
+          <MobileAppJump appId="experience" label="Experience" />
+          <MobileAppJump appId="contact" label="Contact" />
+        </MobileAppJumpRow>
       </header>
 
       <div className="os-mapp-search">

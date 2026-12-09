@@ -64,13 +64,21 @@ VITE_EMAILJS_TEMPLATE_ID=
 VITE_EMAILJS_PUBLIC_KEY=
 ```
 
+| Variable | Required for Contact | Classification | Notes |
+|---|---|---|---|
+| `VITE_EMAILJS_SERVICE_ID` | Yes | Public frontend config | Inlined into the client bundle at build time (Vite `VITE_*`). |
+| `VITE_EMAILJS_TEMPLATE_ID` | Yes | Public frontend config | Same as above. |
+| `VITE_EMAILJS_PUBLIC_KEY` | Yes | Public frontend config | EmailJS browser Public Key — intended for client use. |
+| EmailJS **Private Key** | Never in this app | Private secret | Do **not** put it in any `VITE_*` variable or commit it. |
+
 - Copy placeholders from `.env.example` if helpful; keep real values only in `.env.local`.
 - **Never commit** `.env.local` (gitignored along with `.env` and `.env.*.local`).
-- The EmailJS **Public Key** is intended for frontend use. **Never** put an EmailJS Private Key in frontend environment variables.
+- Vite embeds `VITE_*` values at **build** time. Set them in CI/CD for production builds; runtime-only env injection on a static host will not update an already-built `dist/`.
 - Restart the dev server after changing env vars (Vite reads them at startup).
 - If any variable is missing, Contact fails honestly with a not-configured state and suggests mailto instead of pretending success.
+- No other application feature flags or API keys are required. Weather uses Open-Meteo without a key.
 
-Template parameters sent by the app: `to_name`, `from_name`, `from_email`, `reply_to`, `subject`, `message`. Keep the EmailJS dashboard template placeholders aligned with those names.
+Template parameters sent by the app: `to_name`, `from_name`, `from_email`, `reply_to`, `subject`, `message`. Keep the EmailJS dashboard template placeholders aligned with those names. Before public traffic, restrict EmailJS allowed origins and review sending limits in the EmailJS dashboard.
 
 ---
 
@@ -137,11 +145,22 @@ Expected local path (gitignored):
 docs/HUL Bunsal - Full-Stack Application.pdf
 ```
 
-- The PDF is **intentionally excluded from Git** (entire `docs/` directory is gitignored).
-- It is required for the Resume application in local development and for a complete local production build.
-- On `npm run build`, Vite’s `localStaticAssets` plugin copies the PDF into `dist/docs/` when the source file exists. If missing, the build still succeeds but warns; Resume shows an empty state.
-- **Do not commit** the private CV to GitHub.
-- Production hosting still needs a **separate, provider-specific strategy** to supply the PDF at deploy time (not documented here until a host is chosen).
+Public URL after build (when the file was present at build time):
+
+| Environment | Resume URL |
+|---|---|
+| Local (`base` `/`) | `/docs/HUL Bunsal - Full-Stack Application.pdf` |
+| GitHub Pages project site | `/bunsal-portfolio/docs/HUL Bunsal - Full-Stack Application.pdf` |
+
+- The plaintext PDF is **intentionally excluded from Git** (entire `docs/` directory is gitignored).
+- It is required for the Resume application in local development and for a complete production deploy.
+- On `npm run build`, Vite’s `localStaticAssets` plugin copies the PDF into `dist/docs/` when the source file exists. Locally, a missing PDF warns and Resume shows an honest unavailable state. Production CI sets `REQUIRE_RESUME_PDF=1` and **fails** if the PDF is missing.
+- **Do not commit** the plaintext CV (`docs/*.pdf`) or `.resume-passphrase.local`.
+- **Verified size (local file):** ~197 KB (`201152` bytes). GitHub Actions secrets are limited to **64 KB** each, so embedding the PDF (or base64) in a repository secret is **not viable**.
+- **CI injection (preferred):** commit encrypted `private/resume.pdf.gpg` and set repository secret `RESUME_PDF_PASSPHRASE`. CI decrypts to `docs/…pdf` before build. Create/update the ciphertext with `npm run encrypt:resume`.
+- **CI injection (optional fallback):** `RESUME_PDF_URL` (+ optional `RESUME_PDF_AUTH_HEADER`) if the encrypted file is absent.
+- The workflow never prints the passphrase, URL, auth header, or PDF bytes.
+- Do not change the public resume path/filename unless the file itself is renamed.
 
 ---
 
@@ -151,9 +170,14 @@ docs/HUL Bunsal - Full-Stack Application.pdf
 |---|---|
 | `npm run dev` | Start the Vite development server |
 | `npm run build` | Typecheck (`tsc -b`) then production build (`vite build`) |
+| `npm run build:pages` | Production build with GitHub Pages project-site base `/bunsal-portfolio/` (requires resume PDF) |
 | `npm run preview` | Serve the production `dist/` output locally |
 | `npm run lint` | Run oxlint |
+| `npm run prepare:resume` | CI helper — ensure resume PDF exists (local file, GPG decrypt, or URL) |
+| `npm run encrypt:resume` | Encrypt `docs/…pdf` → `private/resume.pdf.gpg` for commit |
+| `npm run verify:pages` | Post-build checks for base path, `404.html`, resume, manifest |
 | `npm run smoke` | Production smoke build (dummy EmailJS env) + Playwright suite |
+| `npm run test:unit` | Playwright unit specs under `e2e/unit` |
 | `npm run test:smoke` | Re-run Playwright against an existing `dist/` / preview |
 
 First-time Playwright setup (once per machine): `npx playwright install chromium`.
@@ -168,15 +192,116 @@ First-time Playwright setup (once per machine): `npx playwright install chromium
    ```bash
    npm run build
    ```
-4. **Preview locally:**
+   Use `npm run build` for local releases. Do **not** deploy the output of `npm run build:smoke` (it injects dummy EmailJS values for automated tests).
+4. **Optional — simulate GitHub Pages base locally:**
    ```bash
+   npm run build:pages
+   npm run verify:pages
    npm run preview
    ```
+   Preview then serves under `http://127.0.0.1:4173/bunsal-portfolio/`.
 5. **Verify:**
-   - **Resume** — PDF loads / downloads at `/docs/HUL Bunsal - Full-Stack Application.pdf`.
+   - **Resume** — PDF loads / downloads at the base-aware `/docs/…` URL.
    - **Contact** — form submits when EmailJS env vars are set; without them, not-configured / mailto path remains honest.
 
-A production hosting provider has **not** been selected. Prefer building and previewing locally until deploy tooling is chosen. Keep any future deploy docs provider-neutral until then.
+---
+
+## GitHub Pages deployment
+
+**Classification:** GitHub **project site** for repository `bunsalcoder/bunsal-portfolio`.
+
+| Item | Value |
+|---|---|
+| Repository | `https://github.com/bunsalcoder/bunsal-portfolio` |
+| Production branch | `main` |
+| Expected site URL | `https://bunsalcoder.github.io/bunsal-portfolio/` |
+| Vite `base` in CI | `/bunsal-portfolio/` via `VITE_BASE_PATH` |
+| Local `base` | `/` (default when `VITE_BASE_PATH` is unset) |
+
+The workflow file is `.github/workflows/deploy-github-pages.yml`. It does **not** publish until GitHub Pages is enabled, secrets are set, and the workflow runs on `main` (or via `workflow_dispatch`).
+
+### Required GitHub repository settings
+
+1. **Settings → Pages → Build and deployment → Source:** GitHub Actions.
+2. Ensure the `github-pages` environment exists (GitHub creates it on first Pages deploy; you may add required reviewers for an approval gate).
+3. Merge deploy-ready work into `main` (active development may live on `develop`).
+
+### Workflow behavior
+
+On push to `main` or manual **Run workflow**:
+
+1. `npm ci`
+2. Fail if any of the three EmailJS secrets are missing (values are never printed)
+3. `node scripts/ci-prepare-resume.mjs` (decrypt `private/resume.pdf.gpg`, or local/URL fallback)
+4. `npm run lint`
+5. `npx tsc -b`
+6. `npm run build` (never `build:smoke`) with `VITE_BASE_PATH=/bunsal-portfolio/` and `REQUIRE_RESUME_PDF=1`
+7. `node scripts/ci-verify-pages-build.mjs`
+8. Upload `dist/` with `actions/upload-pages-artifact`
+9. Deploy with `actions/deploy-pages` to the `github-pages` environment
+
+### Required repository secrets
+
+Configure under **Settings → Secrets and variables → Actions**:
+
+| Secret name | Required | Purpose |
+|---|---|---|
+| `VITE_EMAILJS_SERVICE_ID` | Yes | EmailJS service id (public frontend config) |
+| `VITE_EMAILJS_TEMPLATE_ID` | Yes | EmailJS template id (public frontend config) |
+| `VITE_EMAILJS_PUBLIC_KEY` | Yes | EmailJS browser public key |
+| `RESUME_PDF_PASSPHRASE` | Yes (preferred CI) | Passphrase that decrypts `private/resume.pdf.gpg` |
+| `RESUME_PDF_URL` | Optional fallback | HTTPS URL to download the PDF if the encrypted file is absent |
+| `RESUME_PDF_AUTH_HEADER` | Optional | Full `Authorization` header value if the PDF URL is protected |
+
+Never add the EmailJS **Private Key**. Never commit `.env` / `.env.local`, `docs/*.pdf`, or `.resume-passphrase.local`.
+
+### Resume PDF supply procedure (CI)
+
+1. Place the real PDF at `docs/HUL Bunsal - Full-Stack Application.pdf` (gitignored).
+2. Run `npm run encrypt:resume` — writes `private/resume.pdf.gpg` and (if needed) `.resume-passphrase.local`.
+3. Set GitHub Actions secret `RESUME_PDF_PASSPHRASE` to the value in `.resume-passphrase.local` (do not commit that file).
+4. Commit `private/resume.pdf.gpg` with the rest of the deploy prep (when you choose to commit).
+5. Confirm CI writes `dist/docs/HUL Bunsal - Full-Stack Application.pdf` after decrypt + build.
+6. When you update the CV: replace `docs/…pdf`, re-run `npm run encrypt:resume`, commit the new `.gpg` (passphrase can stay the same).
+
+### Deploying future updates
+
+1. Land changes on `main` (PR merge or direct push).
+2. Confirm the **Deploy GitHub Pages** workflow is green.
+3. Hard-refresh the live site; EmailJS allowed origins should include `https://bunsalcoder.github.io`.
+
+Or use **Actions → Deploy GitHub Pages → Run workflow** for a manual rebuild of `main`.
+
+### Custom domain later
+
+1. Add the domain under **Settings → Pages → Custom domain** and configure DNS.
+2. Change CI `VITE_BASE_PATH` from `/bunsal-portfolio/` to `/` (workflow `env` or a repository variable).
+3. Rebuild and redeploy so asset URLs are root-absolute again.
+4. Keep EmailJS allowed origins updated for the custom domain.
+
+### Asset size notes (GitHub Pages)
+
+Inspected local `public/` (~114 MB). Largest live-wallpaper files are ~11–23 MB (under GitHub’s soft ~100 MB per-file publishing guideline). Total published site size after build is on the order of ~115 MB (under the soft ~1 GB site guideline). Live wallpapers dominate bandwidth; they were **not** deleted or recompressed in this preparation. Revisit separate media hosting only with owner approval.
+
+**PWA:** `manifest.webmanifest` uses relative icon paths and `start_url` / `scope` of `.` so installation metadata works under `/bunsal-portfolio/`. There is **no service worker**.
+
+**SPA fallback:** `dist/404.html` is a copy of `index.html` for GitHub Pages unknown paths. The app has no client-side route tree today; the shell still boots from that fallback.
+
+---
+
+## Release checklist (quick)
+
+- [ ] Node 20+ (`nvm use`)
+- [ ] `npm ci`
+- [ ] `.env.local` or CI secrets set for all three `VITE_EMAILJS_*` (public config only)
+- [ ] Resume PDF present locally **or** `private/resume.pdf.gpg` + `RESUME_PDF_PASSPHRASE` for CI
+- [ ] `npm run lint` and `npm run build` succeed
+- [ ] Optional: `npm run build:pages` + `npm run verify:pages`
+- [ ] `dist/docs/…pdf` exists after build
+- [ ] `npm run preview` — Resume PDF, Contact configured state, desktop + mobile shells
+- [ ] Optional: `npm run test:unit` / `npm run smoke` (smoke uses dummy EmailJS; does not send real mail)
+- [ ] GitHub Pages source = GitHub Actions; secrets configured; EmailJS allowed origins updated
+- [ ] Do not commit `docs/`, `.env.local`, or `tmp/`
 
 ---
 

@@ -6,12 +6,13 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useState } from 'react'
 import {
-  resumeAssetPath,
   resumeDocument,
   resumeSubtitle,
+  resumeUnavailable,
 } from '../../../../data/resume'
 import { site } from '../../../../data/site'
 import { probeResumeDocument } from '../../../../os/resume/probeResumeDocument'
+import { useWindowManager } from '../../../../os/WindowManagerContext'
 import {
   MobileAppJump,
   MobileAppJumpRow,
@@ -22,6 +23,7 @@ type DocStatus = 'checking' | 'ready' | 'missing'
 
 /** Mobile resume access — download / open actions with honest unavailable state. */
 export default function MobileResumeApp() {
+  const { openApp } = useWindowManager()
   const [status, setStatus] = useState<DocStatus>('checking')
 
   useEffect(() => {
@@ -65,12 +67,25 @@ export default function MobileResumeApp() {
           <div className="os-mapp-resume-icon os-mapp-resume-icon--muted" aria-hidden>
             <FontAwesomeIcon icon={faFileLines} />
           </div>
-          <p className="os-mapp-empty-title">Resume document not added yet</p>
-          <p className="os-mapp-empty-desc">
-            Place the real CV PDF at{' '}
-            <code className="os-mapp-code">{resumeAssetPath}</code> so download
-            and view actions can use it.
-          </p>
+          <p className="os-mapp-empty-title">{resumeUnavailable.title}</p>
+          <p className="os-mapp-empty-desc">{resumeUnavailable.visitorCopy}</p>
+          <div className="os-mapp-cta-row">
+            <button
+              type="button"
+              className="os-mapp-cta"
+              onClick={() => openApp('experience')}
+            >
+              Experience
+            </button>
+            <button
+              type="button"
+              className="os-mapp-cta os-mapp-cta--accent"
+              onClick={() => openApp('contact')}
+            >
+              Contact
+            </button>
+          </div>
+          <p className="os-mapp-empty-desc">{resumeUnavailable.ownerHint}</p>
         </div>
       ) : null}
 

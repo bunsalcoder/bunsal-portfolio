@@ -1,16 +1,15 @@
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
   faBriefcase,
-  faBrain,
   faCode,
-  faFlask,
+  faCubes,
   faGamepad,
   faGlobe,
   faLayerGroup,
   faLightbulb,
-  faMicrochip,
-  faPlane,
+  faServer,
   faUser,
+  faBookOpen,
 } from '@fortawesome/free-solid-svg-icons'
 import { skillCategories } from './skills'
 
@@ -48,33 +47,39 @@ export const aboutNav: {
   },
   {
     id: 'interests',
-    label: 'Personal Interests',
-    shortLabel: 'Interests',
+    label: 'Interests & Approach',
+    shortLabel: 'Approach',
     icon: faLightbulb,
   },
 ]
 
 export const aboutEyebrow = 'ABOUT ME'
 
-export const aboutHeading = 'Building meaningful digital experiences.'
+export const aboutHeading = 'Full-stack developer shipping reliable web products.'
 
 export const aboutIntro =
-  'Full-stack developer based in Phnom Penh, focused on shipping reliable web products — from responsive interfaces to APIs, realtime features, and production support.'
+  "I'm Bunsal — a full-stack developer based in Phnom Penh. I work across backend services and product UI, from Spring Boot and Node.js APIs to React and Vue interfaces, with practical experience in realtime features, scheduled jobs, and production support."
 
 export const aboutApproach =
-  'I start by clarifying constraints and failure modes, shape readable architecture, then ship in maintainable slices. Clean interfaces, thoughtful UX, and code that holds up in production matter more than flashy demos.'
+  'I clarify constraints and failure modes first, shape readable architecture, then ship in maintainable slices. Clean interfaces, thoughtful UX, and code that holds up in production matter more than flashy demos.'
+
+export const aboutPhilosophy =
+  'Prefer clear ownership over clever abstractions. Document the decisions that matter, test the paths that protect users and money flows, and leave the next engineer — including future me — a system they can extend without guesswork.'
 
 export const aboutBio = [
-  'I work across the stack — Spring Boot, Laravel, Node.js, React, Next.js, Vue, and Nuxt — building scalable web applications, entertainment mini-apps, realtime multiplayer features, e-commerce flows, and fundraising systems.',
-  'On the frontend I care about responsive product UI and clear interaction design. On the backend I focus on solid APIs, business logic, scheduled jobs, and integrations that stay understandable as systems grow.',
-  'I collaborate closely with design and product partners, write tests where they protect critical paths, and keep learning so the architecture and tooling stay practical for the team shipping next.',
+  'My day-to-day work spans the stack: Java and Spring Boot services, Node.js and Express APIs, Laravel platforms, and frontend applications in React, Next.js, Vue, and Nuxt with TypeScript where it helps the team move safely.',
+  'Recent product work includes entertainment mini-apps and WebSocket multiplayer gameplay, charity and fundraising flows with scheduled background jobs, e-commerce product and transaction workflows, and payment or third-party integrations on full-stack releases.',
+  'Alongside client work, I build public learning platforms for algorithms, Linux, Docker, and Git — structured handbooks, labs, and static sites that stay deployable and easy to browse.',
 ] as const
 
-/** Compact highlights derived from existing portfolio data only. */
+/**
+ * Compact highlights derived from existing portfolio data only.
+ * Avoid unverifiable tenure slogans — Experience already shows the real span.
+ */
 export const aboutHighlights = [
-  { id: 'years', value: '4+', label: 'Years shipping' },
   { id: 'roles', value: '4', label: 'Professional roles' },
   { id: 'apps', value: '4', label: 'Public learning apps' },
+  { id: 'edu', value: '2', label: 'CS credentials' },
 ] as const
 
 const skillsById = Object.fromEntries(
@@ -89,17 +94,17 @@ export const aboutExpertise: {
 }[] = [
   {
     id: 'frontend',
-    title: 'Frontend Development',
+    title: 'Frontend',
     skills: skillsById.frontend ?? [],
   },
   {
     id: 'backend',
-    title: 'Backend Development',
+    title: 'Backend',
     skills: skillsById.backend ?? [],
   },
   {
     id: 'languages',
-    title: 'Programming Languages',
+    title: 'Languages',
     skills: ['TypeScript', 'JavaScript', 'Java', 'PHP', 'Python'],
   },
   {
@@ -109,13 +114,13 @@ export const aboutExpertise: {
   },
   {
     id: 'infra',
-    title: 'Infrastructure and DevOps',
+    title: 'Infrastructure & DevOps',
     skills: ['Docker', 'AWS', 'Azure', 'GitLab CI', 'Jenkins', 'Git'],
   },
   {
     id: 'testing',
-    title: 'Testing and Tools',
-    skills: ['Jest', 'Postman', 'Jira', 'TypeScript', 'Git'],
+    title: 'Testing & Tools',
+    skills: ['Jest', 'Vitest', 'Postman', 'Jira', 'Git'],
   },
 ]
 
@@ -124,14 +129,12 @@ export const aboutInterests: {
   label: string
   icon: IconDefinition
 }[] = [
-  { id: 'web', label: 'Web Development', icon: faCode },
-  { id: 'games', label: 'Game Development', icon: faGamepad },
-  { id: 'ai', label: 'AI & Machine Learning', icon: faBrain },
-  { id: 'tech', label: 'Technology', icon: faMicrochip },
-  { id: 'science', label: 'Science', icon: faFlask },
-  { id: 'travel', label: 'Travel', icon: faPlane },
+  { id: 'realtime', label: 'Realtime multiplayer systems', icon: faServer },
+  { id: 'learning', label: 'Developer learning platforms', icon: faBookOpen },
+  { id: 'games', label: 'Interactive mini-apps & games', icon: faGamepad },
+  { id: 'web', label: 'Modern web architecture', icon: faCode },
+  { id: 'containers', label: 'Containers & delivery workflows', icon: faCubes },
+  { id: 'platforms', label: 'Product platforms & admin tools', icon: faLayerGroup },
 ]
 
 export const aboutLanguages = 'Khmer, English'
-
-export const aboutExperienceYears = '4+ Years'

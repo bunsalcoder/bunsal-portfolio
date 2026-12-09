@@ -16,17 +16,18 @@ import {
   type CSSProperties,
 } from 'react'
 import {
-  resumeAssetPath,
   resumeDocument,
   resumeEyebrow,
   resumeHeading,
   resumeSubtitle,
+  resumeUnavailable,
   resumeZoomSteps,
   type ResumeZoomPercent,
 } from '../../../data/resume'
 import { site } from '../../../data/site'
 import { useOsPresentation } from '../../../os/OsPresentationContext'
 import { probeResumeDocument } from '../../../os/resume/probeResumeDocument'
+import { useWindowManager } from '../../../os/WindowManagerContext'
 import MobileResumeApp from '../mobile/apps/MobileResumeApp'
 import Window from '../shell/Window'
 
@@ -180,6 +181,7 @@ function ResumeToolbar({
 
 export default function ResumeApp() {
   const { mode: presentation } = useOsPresentation()
+  const { openApp } = useWindowManager()
   const [status, setStatus] = useState<DocStatus>('checking')
   const [zoomPercent, setZoomPercent] = useState(100)
   const [fitMode, setFitMode] = useState<FitMode>('width')
@@ -386,17 +388,25 @@ export default function ResumeApp() {
               <div className="resume-empty-icon" aria-hidden>
                 <FontAwesomeIcon icon={faFileLines} />
               </div>
-              <h4 className="resume-empty-title">Resume document not added yet</h4>
-              <p className="resume-empty-copy">
-                Place the real CV PDF at{' '}
-                <code className="resume-empty-path">{resumeAssetPath}</code> so
-                the viewer and download action can use it. Do not invent a
-                preview.
-              </p>
-              <p className="resume-empty-hint">
-                The Vite docs plugin serves this file at{' '}
-                <code className="resume-empty-path">{site.resumeUrl}</code>.
-              </p>
+              <h4 className="resume-empty-title">{resumeUnavailable.title}</h4>
+              <p className="resume-empty-copy">{resumeUnavailable.visitorCopy}</p>
+              <div className="resume-empty-actions">
+                <button
+                  type="button"
+                  className="resume-tool"
+                  onClick={() => openApp('experience')}
+                >
+                  Open Experience
+                </button>
+                <button
+                  type="button"
+                  className="resume-tool resume-tool--accent"
+                  onClick={() => openApp('contact')}
+                >
+                  Contact
+                </button>
+              </div>
+              <p className="resume-empty-hint">{resumeUnavailable.ownerHint}</p>
             </div>
           ) : null}
 

@@ -16,6 +16,7 @@ import {
   aboutInterests,
   aboutIntro,
   aboutLanguages,
+  aboutPhilosophy,
 } from '../../../../data/about'
 import { experience } from '../../../../data/experience'
 import { education, focusAreas, site } from '../../../../data/site'
@@ -105,26 +106,12 @@ export default function MobileAboutApp() {
         </ul>
       </MobileAppSection>
 
-      <MobileAppSection title="Development interests">
-        {aboutInterests.length > 0 ? (
-          <div className="os-mapp-chip-row">
-            {aboutInterests.map((interest) => (
-              <span key={interest.id} className="os-mapp-chip">
-                <FontAwesomeIcon icon={interest.icon} aria-hidden />
-                {interest.label}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <p className="os-mapp-body">Personal interests will be added here.</p>
-        )}
-      </MobileAppSection>
-
       <MobileAppSection
         title="Approach"
         description="How I ship and collaborate."
       >
         <p className="os-mapp-body">{aboutApproach}</p>
+        <p className="os-mapp-body">{aboutPhilosophy}</p>
         <div className="os-mapp-expertise-preview">
           {aboutExpertise.slice(0, 3).map((category) => (
             <div key={category.id} className="os-mapp-expertise-group">
@@ -142,6 +129,19 @@ export default function MobileAboutApp() {
         <MobileAppJumpRow>
           <MobileAppJump appId="skills" label="Tech Stack" />
         </MobileAppJumpRow>
+      </MobileAppSection>
+
+      <MobileAppSection title="Areas of interest">
+        {aboutInterests.length > 0 ? (
+          <div className="os-mapp-chip-row">
+            {aboutInterests.map((interest) => (
+              <span key={interest.id} className="os-mapp-chip">
+                <FontAwesomeIcon icon={interest.icon} aria-hidden />
+                {interest.label}
+              </span>
+            ))}
+          </div>
+        ) : null}
       </MobileAppSection>
 
       <MobileAppSection title="Career snapshot">

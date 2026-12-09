@@ -9,7 +9,7 @@ import {
 } from '../helpers/os'
 
 const APP_MARKERS: Record<AppKey, RegExp | string> = {
-  about: /Building meaningful digital experiences/i,
+  about: /Full-stack developer shipping reliable web products/i,
   projects: 'Projects',
   experience: 'Experience',
   skills: 'Tech Stack',
