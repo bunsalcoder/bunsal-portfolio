@@ -3,13 +3,21 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:smoke": "VITE_EMAILJS_SERVICE_ID=smoke_service VITE_EMAILJS_TEMPLATE_ID=smoke_template VITE_EMAILJS_PUBLIC_KEY=smoke_public_key npm run build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "smoke": "npm run build:smoke && playwright test",
+    "smoke:ui": "playwright test --ui",
+    "test:smoke": "playwright test"
   },
   "dependencies": {
+    "@emailjs/browser": "^5.0.3",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
@@ -19,6 +27,7 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",

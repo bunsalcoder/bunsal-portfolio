@@ -1,0 +1,391 @@
+import { faBluetooth } from '@fortawesome/free-brands-svg-icons'
+import {
+  faBell,
+  faMoon,
+  faSliders,
+  faSun,
+  faTableCells,
+  faWifi,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { APP_BY_ID } from '../../../os/apps'
+import { useNotifications } from '../../../os/NotificationContext'
+import { useOsSettings } from '../../../os/OsSettingsContext'
+import type { AppId } from '../../../os/types'
+import { useWindowManager } from '../../../os/WindowManagerContext'
+import ControlCenter from './ControlCenter'
+import NotificationCenter from './NotificationCenter'
+import WidgetCenter from './WidgetCenter'
+
+const MENUS = ['File', 'Edit', 'View', 'Window'] as const
+
+type PanelId = 'menu' | 'theme' | 'notify' | 'widgets' | 'control' | null
+
+function formatClock(date: Date) {
+  return date.toLocaleString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
+
+function useFrontmostApp(
+  windows: ReturnType<typeof useWindowManager>['windows'],
+): AppId | null {
+  return useMemo(() => {
+    let topId: AppId | null = null
+    let topZ = -1
+    for (const id of Object.keys(windows) as AppId[]) {
+      const w = windows[id]
+      if (w.open && !w.minimized && w.zIndex > topZ) {
+        topZ = w.zIndex
+        topId = id
+      }
+    }
+    return topId
+  }, [windows])
+}
+
+function MenubarPanel({
+  id,
+  labelledBy,
+  align = 'right',
+  children,
+}: {
+  id: string
+  labelledBy: string
+  align?: 'left' | 'right'
+  children: ReactNode
+}) {
+  return (
+    <div
+      id={id}
+      role="dialog"
+      aria-labelledby={labelledBy}
+      data-os-overlay="true"
+      className={`surface-popover absolute top-[calc(100%+0.4rem)] z-[300] min-w-[15rem] rounded-xl p-3 ${
+        align === 'left' ? 'left-0' : 'right-0'
+      }`}
+    >
+      {children}
+    </div>
+  )
+}
+
+export default function MenuBar() {
+  const {
+    themePreference,
+    setThemePreference,
+    resolvedTheme,
+    setSettingsSection,
+  } = useOsSettings()
+  const { windows, openApp } = useWindowManager()
+  const { unreadCount } = useNotifications()
+  const frontmost = useFrontmostApp(windows)
+  const [now, setNow] = useState(() => new Date())
+  const [openPanel, setOpenPanel] = useState<PanelId>(null)
+  const [activeMenu, setActiveMenu] = useState<(typeof MENUS)[number] | null>(
+    null,
+  )
+  const barRef = useRef<HTMLElement>(null)
+  const reactId = useId()
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 30_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    if (!openPanel) return
+    const onPointer = (e: MouseEvent) => {
+      const target = e.target
+      if (!(target instanceof Node)) return
+      if (barRef.current?.contains(target)) return
+      // Widget Center portals to document.body (menubar backdrop-filter
+      // would otherwise trap position:fixed descendants).
+      if (
+        target instanceof Element &&
+        target.closest('.widget-center, .widget-center-backdrop')
+      ) {
+        return
+      }
+      setOpenPanel(null)
+      setActiveMenu(null)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopImmediatePropagation()
+      setOpenPanel(null)
+      setActiveMenu(null)
+    }
+    window.addEventListener('mousedown', onPointer)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('mousedown', onPointer)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [openPanel])
+
+  const togglePanel = useCallback((panel: Exclude<PanelId, null>) => {
+    setOpenPanel((prev) => (prev === panel ? null : panel))
+    setActiveMenu(null)
+  }, [])
+
+  const activeName = frontmost ? APP_BY_ID[frontmost].title : 'Desktop'
+  const themeLabel = resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'
+  const themeIcon = resolvedTheme === 'dark' ? faSun : faMoon
+
+  return (
+    <header
+      ref={barRef}
+      className="os-layer-menubar glass-menubar relative flex h-[var(--menubar-h)] shrink-0 items-center justify-between gap-3 px-3.5 text-text select-none"
+    >
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="flex shrink-0 items-center gap-2">
+          <span
+            aria-hidden
+            className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-[5px] bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-hover)] text-[9px] font-bold text-[var(--accent-fg)]"
+          >
+            B
+          </span>
+          <span className="type-menubar hidden font-semibold tracking-tight sm:inline">
+            BUNSAL OS
+          </span>
+        </span>
+
+        <span
+          className="type-menubar hidden max-w-[10rem] truncate font-semibold text-text md:inline"
+          title={activeName}
+        >
+          {activeName}
+        </span>
+
+        <nav className="relative hidden items-center gap-0.5 lg:flex" aria-label="Menu">
+          {MENUS.map((label) => {
+            const isOpen = openPanel === 'menu' && activeMenu === label
+            return (
+              <div key={label} className="relative">
+                <button
+                  type="button"
+                  className={`type-menubar rounded-md px-2 py-1 text-text-muted transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text ${
+                    isOpen
+                      ? 'bg-[color-mix(in_srgb,var(--text)_10%,transparent)] text-text'
+                      : ''
+                  }`}
+                  aria-expanded={isOpen}
+                  aria-haspopup="menu"
+                  onClick={() => {
+                    if (isOpen) {
+                      setOpenPanel(null)
+                      setActiveMenu(null)
+                    } else {
+                      setOpenPanel('menu')
+                      setActiveMenu(label)
+                    }
+                  }}
+                >
+                  {label}
+                </button>
+                {isOpen ? (
+                  <div
+                    role="note"
+                    className="surface-menu absolute top-[calc(100%+0.35rem)] left-0 z-[300] min-w-[11rem] rounded-lg py-1"
+                  >
+                    <p className="type-label px-3 py-2 text-text-soft">
+                      {label} menu
+                    </p>
+                    <p className="type-description px-3 pb-2 text-text-muted">
+                      Interface preview only
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+            )
+          })}
+        </nav>
+      </div>
+
+      <div className="relative flex items-center gap-1.5 text-text-muted sm:gap-2">
+        <div className="relative">
+          <button
+            type="button"
+            id={`${reactId}-theme`}
+            aria-label={themeLabel}
+            aria-expanded={openPanel === 'theme'}
+            aria-controls={`${reactId}-theme-panel`}
+            title={themeLabel}
+            onClick={() => togglePanel('theme')}
+            className="flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text"
+          >
+            <FontAwesomeIcon icon={themeIcon} className="text-[12px]" />
+          </button>
+          {openPanel === 'theme' ? (
+            <MenubarPanel
+              id={`${reactId}-theme-panel`}
+              labelledBy={`${reactId}-theme`}
+            >
+              <p className="type-label mb-2 text-text-soft">Appearance</p>
+              <div className="flex gap-1.5">
+                {(['light', 'dark', 'auto'] as const).map((pref) => (
+                  <button
+                    key={pref}
+                    type="button"
+                    onClick={() => {
+                      setThemePreference(pref)
+                      setOpenPanel(null)
+                    }}
+                    className={`type-label flex-1 rounded-lg px-2 py-2 capitalize transition-colors duration-[var(--duration-fast)] ${
+                      themePreference === pref
+                        ? 'bg-[var(--accent-muted)] text-text'
+                        : 'bg-[color-mix(in_srgb,var(--text)_6%,transparent)] text-text-muted hover:text-text'
+                    }`}
+                  >
+                    {pref === 'auto' ? 'System' : pref}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="type-description mt-2 w-full rounded-lg px-2 py-1.5 text-left text-text-muted transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-text"
+                onClick={() => {
+                  setSettingsSection('appearance')
+                  openApp('appearance')
+                  setOpenPanel(null)
+                }}
+              >
+                Open System Settings…
+              </button>
+            </MenubarPanel>
+          ) : null}
+        </div>
+
+        <span
+          className="flex h-7 w-7 items-center justify-center"
+          title="Wi-Fi status preview"
+          aria-label="Wi-Fi status preview"
+        >
+          <FontAwesomeIcon
+            icon={faWifi}
+            className="text-[12px] text-text"
+            aria-hidden
+          />
+        </span>
+
+        <span
+          className="hidden h-7 w-7 items-center justify-center sm:flex"
+          title="Bluetooth status preview"
+          aria-label="Bluetooth status preview"
+        >
+          <FontAwesomeIcon
+            icon={faBluetooth}
+            className="text-[12px] text-text"
+            aria-hidden
+          />
+        </span>
+
+        <div className="relative">
+          <button
+            type="button"
+            id={`${reactId}-widgets`}
+            aria-label="Widget Center"
+            aria-expanded={openPanel === 'widgets'}
+            aria-controls={`${reactId}-widgets-panel`}
+            title="Widget Center"
+            onClick={() => togglePanel('widgets')}
+            className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text ${
+              openPanel === 'widgets'
+                ? 'bg-[color-mix(in_srgb,var(--text)_10%,transparent)] text-text'
+                : ''
+            }`}
+          >
+            <FontAwesomeIcon icon={faTableCells} className="text-[12px]" />
+          </button>
+          {openPanel === 'widgets' ? (
+            <WidgetCenter
+              id={`${reactId}-widgets-panel`}
+              labelledBy={`${reactId}-widgets`}
+              onClose={() => setOpenPanel(null)}
+            />
+          ) : null}
+        </div>
+
+        <div className="relative">
+          <button
+            type="button"
+            id={`${reactId}-notify`}
+            aria-label={
+              unreadCount > 0
+                ? `Notifications, ${unreadCount} unread`
+                : 'Notifications'
+            }
+            aria-expanded={openPanel === 'notify'}
+            aria-controls={`${reactId}-notify-panel`}
+            title="Notifications"
+            onClick={() => togglePanel('notify')}
+            className="relative flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text"
+          >
+            <FontAwesomeIcon icon={faBell} className="text-[12px]" />
+            {unreadCount > 0 ? (
+              <span className="notification-badge" aria-hidden>
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            ) : null}
+          </button>
+          {openPanel === 'notify' ? (
+            <NotificationCenter
+              id={`${reactId}-notify-panel`}
+              labelledBy={`${reactId}-notify`}
+              onClose={() => setOpenPanel(null)}
+            />
+          ) : null}
+        </div>
+
+        <time
+          dateTime={now.toISOString()}
+          className="type-menubar ml-0.5 hidden tabular-nums text-text sm:inline"
+        >
+          {formatClock(now)}
+        </time>
+
+        <div className="relative">
+          <button
+            type="button"
+            id={`${reactId}-cc`}
+            aria-label="Control Center"
+            aria-expanded={openPanel === 'control'}
+            aria-controls={`${reactId}-cc-panel`}
+            title="Control Center"
+            onClick={() => togglePanel('control')}
+            className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text ${
+              openPanel === 'control'
+                ? 'bg-[color-mix(in_srgb,var(--text)_10%,transparent)] text-text'
+                : ''
+            }`}
+          >
+            <FontAwesomeIcon icon={faSliders} className="text-[12px]" />
+          </button>
+          {openPanel === 'control' ? (
+            <ControlCenter
+              id={`${reactId}-cc-panel`}
+              labelledBy={`${reactId}-cc`}
+              onClose={() => setOpenPanel(null)}
+              onOpenWidgets={() => setOpenPanel('widgets')}
+              onOpenNotifications={() => setOpenPanel('notify')}
+            />
+          ) : null}
+        </div>
+      </div>
+    </header>
+  )
+}

@@ -1,0 +1,426 @@
+import {
+  faDownload,
+  faFileLines,
+  faMagnifyingGlassMinus,
+  faMagnifyingGlassPlus,
+  faExpand,
+  faCompress,
+  faPrint,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react'
+import {
+  resumeAssetPath,
+  resumeDocument,
+  resumeEyebrow,
+  resumeHeading,
+  resumeSubtitle,
+  resumeZoomSteps,
+  type ResumeZoomPercent,
+} from '../../../data/resume'
+import { site } from '../../../data/site'
+import Window from '../shell/Window'
+
+type DocStatus = 'checking' | 'ready' | 'missing'
+type FitMode = 'custom' | 'width' | 'page'
+
+const PAGE_ASPECT =
+  resumeDocument.pageHeightPts / resumeDocument.pageWidthPts
+/** Base CSS width for one A4 page at 100% zoom (~96dpi). */
+const BASE_PAGE_WIDTH = 794
+const PAGE_GAP = 16
+const VIEWPORT_PAD = 24
+
+function nearestZoom(value: number): ResumeZoomPercent {
+  let best: ResumeZoomPercent = resumeZoomSteps[0]
+  let bestDelta = Math.abs(value - best)
+  for (const step of resumeZoomSteps) {
+    const delta = Math.abs(value - step)
+    if (delta < bestDelta) {
+      best = step
+      bestDelta = delta
+    }
+  }
+  return best
+}
+
+function clampZoom(value: number) {
+  const min = resumeZoomSteps[0]
+  const max = resumeZoomSteps[resumeZoomSteps.length - 1]
+  return Math.min(max, Math.max(min, Math.round(value)))
+}
+
+async function probeResumeDocument(url: string, signal: AbortSignal) {
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { Range: 'bytes=0-0' },
+      signal,
+    })
+    if (!(response.ok || response.status === 206)) return false
+    const contentType = response.headers.get('content-type') ?? ''
+    if (contentType && !contentType.includes('pdf')) return false
+    // Drain / cancel body so the connection can close promptly.
+    await response.body?.cancel().catch(() => undefined)
+    return true
+  } catch (error) {
+    if (signal.aborted) return false
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      return false
+    }
+    return false
+  }
+}
+
+function ResumeToolbar({
+  status,
+  zoomPercent,
+  fitMode,
+  onZoomOut,
+  onZoomIn,
+  onFitWidth,
+  onFitPage,
+  onPrint,
+}: {
+  status: DocStatus
+  zoomPercent: number
+  fitMode: FitMode
+  onZoomOut: () => void
+  onZoomIn: () => void
+  onFitWidth: () => void
+  onFitPage: () => void
+  onPrint: () => void
+}) {
+  const ready = status === 'ready'
+  const minZoom = resumeZoomSteps[0]
+  const maxZoom = resumeZoomSteps[resumeZoomSteps.length - 1]
+
+  return (
+    <div className="resume-toolbar" role="toolbar" aria-label="Resume tools">
+      <div className="resume-toolbar-group resume-toolbar-group--primary">
+        <a
+          href={site.resumeUrl}
+          download={site.resumeFileName}
+          className={`resume-tool resume-tool--accent ${ready ? '' : 'resume-tool--disabled'}`}
+          aria-disabled={!ready}
+          tabIndex={ready ? 0 : -1}
+          onClick={(event) => {
+            if (!ready) event.preventDefault()
+          }}
+        >
+          <FontAwesomeIcon icon={faDownload} className="resume-tool-icon" />
+          <span className="resume-tool-label">Download</span>
+        </a>
+
+        <button
+          type="button"
+          className="resume-tool"
+          onClick={onPrint}
+          disabled={!ready}
+          aria-label="Print resume"
+        >
+          <FontAwesomeIcon icon={faPrint} className="resume-tool-icon" />
+          <span className="resume-tool-label">Print</span>
+        </button>
+      </div>
+
+      <div className="resume-toolbar-sep" aria-hidden />
+
+      <div className="resume-toolbar-group resume-toolbar-group--zoom">
+        <button
+          type="button"
+          className="resume-tool resume-tool--icon"
+          onClick={onZoomOut}
+          disabled={!ready || zoomPercent <= minZoom}
+          aria-label="Zoom out"
+        >
+          <FontAwesomeIcon
+            icon={faMagnifyingGlassMinus}
+            className="resume-tool-icon"
+          />
+        </button>
+
+        <span className="resume-zoom-readout" aria-live="polite">
+          {zoomPercent}%
+        </span>
+
+        <button
+          type="button"
+          className="resume-tool resume-tool--icon"
+          onClick={onZoomIn}
+          disabled={!ready || zoomPercent >= maxZoom}
+          aria-label="Zoom in"
+        >
+          <FontAwesomeIcon
+            icon={faMagnifyingGlassPlus}
+            className="resume-tool-icon"
+          />
+        </button>
+
+        <button
+          type="button"
+          className={`resume-tool ${fitMode === 'width' ? 'resume-tool--active' : ''}`}
+          onClick={onFitWidth}
+          disabled={!ready}
+          aria-pressed={fitMode === 'width'}
+          aria-label="Fit to width"
+          title="Fit to width"
+        >
+          <FontAwesomeIcon icon={faExpand} className="resume-tool-icon" />
+          <span className="resume-tool-label resume-tool-label--optional">
+            Width
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`resume-tool ${fitMode === 'page' ? 'resume-tool--active' : ''}`}
+          onClick={onFitPage}
+          disabled={!ready}
+          aria-pressed={fitMode === 'page'}
+          aria-label="Fit to page"
+          title="Fit to page"
+        >
+          <FontAwesomeIcon icon={faCompress} className="resume-tool-icon" />
+          <span className="resume-tool-label resume-tool-label--optional">
+            Page
+          </span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export default function ResumeApp() {
+  const [status, setStatus] = useState<DocStatus>('checking')
+  const [zoomPercent, setZoomPercent] = useState(100)
+  const [fitMode, setFitMode] = useState<FitMode>('width')
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const iframeRef = useRef<HTMLIFrameElement>(null)
+  const viewportSizeRef = useRef({ width: 0, height: 0 })
+
+  const pageHeight = BASE_PAGE_WIDTH * PAGE_ASPECT
+  const documentHeight =
+    pageHeight * resumeDocument.pageCount +
+    PAGE_GAP * (resumeDocument.pageCount - 1)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void probeResumeDocument(resumeDocument.url, controller.signal).then(
+      (ok) => {
+        if (!controller.signal.aborted) {
+          setStatus(ok ? 'ready' : 'missing')
+        }
+      },
+    )
+    return () => controller.abort()
+  }, [])
+
+  const applyFit = useCallback((mode: FitMode) => {
+    const { width, height } = viewportSizeRef.current
+    if (width <= 0 || height <= 0) return
+
+    // Cap against the real viewport so a wide PDF page cannot inflate fit-width
+    // measurements when a parent flex item temporarily grows with content.
+    const measuredWidth = Math.max(120, width - VIEWPORT_PAD * 2)
+    const viewportCap =
+      typeof window !== 'undefined'
+        ? Math.max(120, window.innerWidth - VIEWPORT_PAD * 2)
+        : measuredWidth
+    const availableWidth = Math.min(measuredWidth, viewportCap)
+    const availableHeight = Math.max(120, height - VIEWPORT_PAD * 2)
+
+    if (mode === 'width') {
+      const next = clampZoom((availableWidth / BASE_PAGE_WIDTH) * 100)
+      setZoomPercent(next)
+      setFitMode('width')
+      return
+    }
+
+    if (mode === 'page') {
+      const widthZoom = (availableWidth / BASE_PAGE_WIDTH) * 100
+      const heightZoom = (availableHeight / pageHeight) * 100
+      setZoomPercent(clampZoom(Math.min(widthZoom, heightZoom)))
+      setFitMode('page')
+    }
+  }, [pageHeight])
+
+  useEffect(() => {
+    if (status !== 'ready') return
+    const node = viewportRef.current
+    if (!node) return
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (!entry) return
+      const { width, height } = entry.contentRect
+      viewportSizeRef.current = { width, height }
+      if (fitMode === 'width' || fitMode === 'page') {
+        applyFit(fitMode)
+      }
+    })
+
+    observer.observe(node)
+    // Initial fit once the preview mounts.
+    const rect = node.getBoundingClientRect()
+    viewportSizeRef.current = { width: rect.width, height: rect.height }
+    if (fitMode === 'width' || fitMode === 'page') {
+      applyFit(fitMode)
+    }
+
+    return () => observer.disconnect()
+  }, [applyFit, fitMode, status])
+
+  const zoomOut = () => {
+    const current = nearestZoom(zoomPercent)
+    const index = resumeZoomSteps.indexOf(current)
+    const next = resumeZoomSteps[Math.max(0, index - 1)] ?? current
+    setZoomPercent(next)
+    setFitMode('custom')
+  }
+
+  const zoomIn = () => {
+    const current = nearestZoom(zoomPercent)
+    const index = resumeZoomSteps.indexOf(current)
+    const next =
+      resumeZoomSteps[Math.min(resumeZoomSteps.length - 1, index + 1)] ??
+      current
+    setZoomPercent(next)
+    setFitMode('custom')
+  }
+
+  const fitWidth = () => applyFit('width')
+  const fitPage = () => applyFit('page')
+
+  const printResume = () => {
+    if (status !== 'ready') return
+    const frame = iframeRef.current
+    try {
+      frame?.contentWindow?.focus()
+      frame?.contentWindow?.print()
+      return
+    } catch {
+      // Fall through to popup print workflow.
+    }
+
+    const popup = window.open(resumeDocument.url, '_blank', 'noopener,noreferrer')
+    if (!popup) return
+    const handleLoad = () => {
+      try {
+        popup.focus()
+        popup.print()
+      } catch {
+        // Browser may block scripted print; user can print from the tab.
+      }
+    }
+    popup.addEventListener('load', handleLoad)
+  }
+
+  const scale = zoomPercent / 100
+  const stageStyle = {
+    width: BASE_PAGE_WIDTH * scale,
+    height: documentHeight * scale,
+  } satisfies CSSProperties
+
+  const paperStyle = {
+    width: BASE_PAGE_WIDTH,
+    height: documentHeight,
+    transform: `scale(${scale})`,
+  } satisfies CSSProperties
+
+  const viewerSrc = `${resumeDocument.url}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`
+
+  return (
+    <Window
+      id="resume"
+      bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
+      toolbar={
+        <ResumeToolbar
+          status={status}
+          zoomPercent={zoomPercent}
+          fitMode={fitMode}
+          onZoomOut={zoomOut}
+          onZoomIn={zoomIn}
+          onFitWidth={fitWidth}
+          onFitPage={fitPage}
+          onPrint={printResume}
+        />
+      }
+    >
+      <div className="resume-shell">
+        <header className="resume-header">
+          <div className="resume-header-copy">
+            <p className="resume-eyebrow">{resumeEyebrow}</p>
+            <h3 className="resume-title">{resumeHeading}</h3>
+            <p className="resume-subtitle">{resumeSubtitle}</p>
+          </div>
+
+          {status === 'ready' ? (
+            <div className="resume-doc-meta" aria-label="Document information">
+              <span className="resume-doc-meta-item">{resumeDocument.format}</span>
+              <span className="resume-doc-meta-sep" aria-hidden>
+                ·
+              </span>
+              <span className="resume-doc-meta-item">
+                {resumeDocument.pageCount} pages
+              </span>
+              <span className="resume-doc-meta-sep" aria-hidden>
+                ·
+              </span>
+              <span className="resume-doc-meta-item">
+                {resumeDocument.pageLabel}
+              </span>
+            </div>
+          ) : null}
+        </header>
+
+        <div ref={viewportRef} className="resume-main scrollbar-thin">
+          {status === 'checking' ? (
+            <div className="os-app-loading resume-state" role="status">
+              Loading resume document…
+            </div>
+          ) : null}
+
+          {status === 'missing' ? (
+            <div className="resume-empty" role="status">
+              <div className="resume-empty-icon" aria-hidden>
+                <FontAwesomeIcon icon={faFileLines} />
+              </div>
+              <h4 className="resume-empty-title">Resume document not added yet</h4>
+              <p className="resume-empty-copy">
+                Place the real CV PDF at{' '}
+                <code className="resume-empty-path">{resumeAssetPath}</code> so
+                the viewer and download action can use it. Do not invent a
+                preview.
+              </p>
+              <p className="resume-empty-hint">
+                The Vite docs plugin serves this file at{' '}
+                <code className="resume-empty-path">{site.resumeUrl}</code>.
+              </p>
+            </div>
+          ) : null}
+
+          {status === 'ready' ? (
+            <div className="resume-stage" style={stageStyle}>
+              <div className="resume-paper" style={paperStyle}>
+                <iframe
+                  ref={iframeRef}
+                  className="resume-frame"
+                  title={`${site.name} resume`}
+                  src={viewerSrc}
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </Window>
+  )
+}

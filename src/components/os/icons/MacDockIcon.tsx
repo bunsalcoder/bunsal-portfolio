@@ -1,0 +1,202 @@
+import { useId, type CSSProperties } from 'react'
+
+export type MacIconKind =
+  | 'finder'
+  | 'contacts'
+  | 'mail'
+  | 'code'
+  | 'briefcase'
+  | 'notes'
+  | 'settings'
+  | 'trash'
+  | 'layers'
+  | 'user'
+  | 'desktop'
+
+const GRADIENTS: Record<
+  MacIconKind,
+  { from: string; mid: string; to: string; depth: string }
+> = {
+  finder: { from: '#7EC8F5', mid: '#3B9FE8', to: '#1A6FBF', depth: '#1A6FBF33' },
+  contacts: { from: '#8AA8F0', mid: '#5B7FE0', to: '#3A5AB8', depth: '#3A5AB833' },
+  mail: { from: '#74A8F5', mid: '#3D7AE8', to: '#2459C4', depth: '#2459C433' },
+  code: { from: '#5AD4A0', mid: '#2BB87A', to: '#1A8F5C', depth: '#1A8F5C33' },
+  briefcase: { from: '#F0B07A', mid: '#E08A45', to: '#C06528', depth: '#C0652833' },
+  notes: { from: '#F0D878', mid: '#E0B83A', to: '#B89018', depth: '#B8901833' },
+  settings: { from: '#C8CED8', mid: '#9AA3B0', to: '#6B7380', depth: '#6B738033' },
+  trash: { from: '#A8B4C4', mid: '#7A8798', to: '#556070', depth: '#55607033' },
+  layers: { from: '#8B9FE8', mid: '#5E74D4', to: '#4256B0', depth: '#4256B033' },
+  user: { from: '#8AA8F0', mid: '#5B7FE0', to: '#3A5AB8', depth: '#3A5AB833' },
+  desktop: { from: '#9BB6E8', mid: '#6A8FD4', to: '#4A6BB0', depth: '#4A6BB033' },
+}
+
+type MacDockIconProps = {
+  kind: MacIconKind
+  size?: number
+  className?: string
+  style?: CSSProperties
+}
+
+function Glyph({ kind }: { kind: MacIconKind }) {
+  switch (kind) {
+    case 'finder':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 11.5h12c.8 0 1.5.7 1.5 1.5v9c0 .8-.7 1.5-1.5 1.5H10c-.8 0-1.5-.7-1.5-1.5v-9c0-.8.7-1.5 1.5-1.5z" />
+          <path d="M12 11.5V10c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v1.5" />
+        </g>
+      )
+    case 'contacts':
+    case 'user':
+      return (
+        <g fill="white">
+          <circle cx="16" cy="12.5" r="3.4" />
+          <path d="M8.5 24c.8-4.2 3.6-6.2 7.5-6.2s6.7 2 7.5 6.2" opacity="0.95" />
+        </g>
+      )
+    case 'mail':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.6" strokeLinejoin="round">
+          <rect x="7.5" y="10" width="17" height="12" rx="2" />
+          <path d="M8 11.5 16 17l8-5.5" />
+        </g>
+      )
+    case 'code':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 11 8.5 16 12 21" />
+          <path d="M20 11l3.5 5L20 21" />
+          <path d="M17.2 10.5 14.8 21.5" />
+        </g>
+      )
+    case 'briefcase':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.6" strokeLinejoin="round">
+          <rect x="7" y="12" width="18" height="11" rx="2" />
+          <path d="M12 12V10.5c0-1 .8-1.8 1.8-1.8h4.4c1 0 1.8.8 1.8 1.8V12" />
+          <path d="M7 16.5h18" />
+        </g>
+      )
+    case 'notes':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round">
+          <rect x="9" y="7.5" width="14" height="17" rx="2" fill="white" fillOpacity="0.18" />
+          <path d="M12 12.5h8M12 16h8M12 19.5h5" />
+        </g>
+      )
+    case 'settings':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.5">
+          <circle cx="16" cy="16" r="3.1" />
+          <path
+            strokeLinecap="round"
+            d="M16 7.2v2.2M16 22.6v2.2M7.2 16h2.2M22.6 16h2.2M9.7 9.7l1.6 1.6M20.7 20.7l1.6 1.6M20.7 9.7l-1.6 1.6M9.7 22.3l1.6-1.6"
+          />
+        </g>
+      )
+    case 'trash':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 12h12l-.9 11.2a2 2 0 0 1-2 1.8h-6.2a2 2 0 0 1-2-1.8L10 12z" />
+          <path d="M8.5 12h15" />
+          <path d="M13 12V9.8c0-.7.5-1.3 1.2-1.3h3.6c.7 0 1.2.6 1.2 1.3V12" />
+          <path d="M14 15.2v5M18 15.2v5" />
+        </g>
+      )
+    case 'layers':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.55" strokeLinejoin="round">
+          <path d="M16 8.5 24 13l-8 4.5L8 13l8-4.5z" />
+          <path d="M8 16.2 16 20.7l8-4.5" />
+          <path d="M8 19.4 16 23.9l8-4.5" />
+        </g>
+      )
+    case 'desktop':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.55" strokeLinejoin="round">
+          <rect x="7" y="8.5" width="18" height="12.5" rx="1.8" />
+          <path d="M11 24.5h10" strokeLinecap="round" />
+          <path d="M16 21v3.5" strokeLinecap="round" />
+        </g>
+      )
+    default: {
+      const _exhaustive: never = kind
+      return _exhaustive
+    }
+  }
+}
+
+export default function MacDockIcon({
+  kind,
+  size = 48,
+  className = '',
+  style,
+}: MacDockIconProps) {
+  const g = GRADIENTS[kind]
+  const uid = useId().replace(/:/g, '')
+  const id = `mac-icon-${kind}-${uid}`
+
+  return (
+    <span
+      className={`mac-dock-icon relative inline-flex shrink-0 ${className}`}
+      style={{
+        width: size,
+        height: size,
+        filter: `drop-shadow(0 4px 8px ${g.depth})`,
+        ...style,
+      }}
+    >
+      <svg
+        viewBox="0 0 32 32"
+        width={size}
+        height={size}
+        aria-hidden
+        className="overflow-visible"
+      >
+        <defs>
+          <linearGradient id={`${id}-face`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={g.from} />
+            <stop offset="48%" stopColor={g.mid} />
+            <stop offset="100%" stopColor={g.to} />
+          </linearGradient>
+          <linearGradient id={`${id}-shine`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
+            <stop offset="40%" stopColor="rgba(255,255,255,0.08)" />
+            <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+          </linearGradient>
+          <clipPath id={`${id}-clip`}>
+            <rect x="1" y="1" width="30" height="30" rx="7" />
+          </clipPath>
+        </defs>
+        <rect
+          x="1"
+          y="1"
+          width="30"
+          height="30"
+          rx="7"
+          fill={`url(#${id}-face)`}
+        />
+        <rect
+          x="1"
+          y="1"
+          width="30"
+          height="30"
+          rx="7"
+          fill={`url(#${id}-shine)`}
+          clipPath={`url(#${id}-clip)`}
+        />
+        <rect
+          x="1.35"
+          y="1.35"
+          width="29.3"
+          height="29.3"
+          rx="6.6"
+          fill="none"
+          stroke="rgba(255,255,255,0.28)"
+          strokeWidth="0.65"
+        />
+        <Glyph kind={kind} />
+      </svg>
+    </span>
+  )
+}

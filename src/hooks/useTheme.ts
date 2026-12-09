@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
+import { MOTION, THEME_BG } from '../os/designTokens'
 
 export type Theme = 'light' | 'dark'
 
-const THEME_COLORS: Record<Theme, string> = {
-  light: '#F4F6FB',
-  dark: '#070A27',
-}
-
-const THEME_MS = 480
+/** Matches --duration-theme. */
+export const THEME_MS = MOTION.theme
 
 function getInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'light'
@@ -32,7 +29,7 @@ function applyThemeToDom(next: Theme) {
 
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) {
-    meta.setAttribute('content', THEME_COLORS[next])
+    meta.setAttribute('content', THEME_BG[next])
   }
 }
 

@@ -9,7 +9,10 @@ import { defineConfig } from 'vite'
 const rootDir = path.dirname(fileURLToPath(import.meta.url))
 const faviconPath = path.join(rootDir, 'favicon.svg')
 const docsDir = path.join(rootDir, 'docs')
-const cvFileName = 'Bunsal - FullStack Application.pdf'
+const cvFileName = 'HUL Bunsal - Full-Stack Application.pdf'
+
+const cvPublicPath = `/docs/${cvFileName}`
+const cvRelativeSrc = path.join('docs', cvFileName)
 
 /** Serve root favicon + gitignored docs/ CV in dev; copy into dist on build. */
 function localStaticAssets(): Plugin {
@@ -55,11 +58,22 @@ function localStaticAssets(): Plugin {
       }
 
       const cvSrc = path.join(docsDir, cvFileName)
-      if (fs.existsSync(cvSrc)) {
-        const cvDestDir = path.join(distDir, 'docs')
-        fs.mkdirSync(cvDestDir, { recursive: true })
-        fs.copyFileSync(cvSrc, path.join(cvDestDir, cvFileName))
+      const cvDest = path.join(distDir, 'docs', cvFileName)
+
+      if (!fs.existsSync(cvSrc)) {
+        this.warn(
+          [
+            `Resume PDF missing at ${cvRelativeSrc}.`,
+            `Local production builds will not serve ${cvPublicPath}.`,
+            'Place the real CV PDF at that path (gitignored) and rebuild.',
+            'Do not commit the PDF or add a placeholder.',
+          ].join(' '),
+        )
+        return
       }
+
+      fs.mkdirSync(path.dirname(cvDest), { recursive: true })
+      fs.copyFileSync(cvSrc, cvDest)
     },
   }
 }

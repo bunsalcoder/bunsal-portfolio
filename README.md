@@ -1,38 +1,228 @@
-# Bunsal — Portfolio
+# BUNSAL OS
 
-Modern personal portfolio for a Full-Stack Developer.
+Personal developer portfolio presented as an interactive desktop operating system simulation.
 
-## Stack
+Open apps from the dock or side navigation, manage windows (focus, minimize, maximize, resize, show desktop), switch themes and accents in System Settings / Control Center, and use desktop interactions such as the context menu, App Switcher, and keyboard shortcuts.
 
-- React + TypeScript
-- Vite
-- Tailwind CSS
-- Motion
-- Font Awesome
+**Session vs persisted state:** Theme, accent, wallpaper, dock/widget visibility, motion prefs, brightness, weather location/cache, world-clock cities, calendar events, and Focus Timer preferences/session state persist in `localStorage`. Window positions, sizes, open/minimized/maximized state, and stacking order are session-only — a reload opens a clean desktop. Within a visit, move/resize/minimize/maximize still behave normally and stay clamped to the usable stage.
 
-## Getting started
+**Applications:** About Me, Projects, Experience, Tech Stack, Resume, Contact, System Settings.
 
-Use Node 20+:
+---
+
+## Technology Stack
+
+| Area | Choice |
+|---|---|
+| UI | React 19 + TypeScript |
+| Build | Vite 8 |
+| Styling | Tailwind CSS 4 |
+| Motion | Motion |
+| Icons | Font Awesome |
+| Contact delivery | EmailJS (`@emailjs/browser`) |
+| Weather | Open-Meteo (free non-commercial forecast + geocoding) |
+| World Clock | Browser `Intl` + IANA timezones (no API) |
+| Calendar | Local month view + personal events (`localStorage`) |
+| System Monitor | Browser runtime / network / optional JS heap (no fabricated hardware) |
+| Focus Timer | Pomodoro-style focus / break timer (deadline-based, local only) |
+
+Package manager: **npm** (`package-lock.json`).
+
+---
+
+## Prerequisites
+
+- **Node.js 20 or newer** (see `.nvmrc` and `package.json` `engines`)
+- **npm** (comes with Node)
+- **Git**
+
+Node 20+ is required. Vite 8 does not run on older Node versions. This repo sets `engines.node: ">=20"` and `.npmrc` `engine-strict=true`, so `npm install` fails on unsupported Node versions.
+
+---
+
+## Installation
 
 ```bash
-nvm use
+git clone https://github.com/bunsalcoder/bunsal-portfolio.git
+cd bunsal-portfolio
+nvm use          # or otherwise switch to Node 20+
 npm install
 npm run dev
 ```
 
-## Scripts
+The dev server is Vite’s default local URL (typically `http://localhost:5173`).
 
-- `npm run dev` — local development
-- `npm run build` — production build
-- `npm run preview` — preview production build
+---
 
-## Content
+## Environment Configuration
 
-Update portfolio content in:
+Contact form delivery uses EmailJS. Create `.env.local` in the project root and fill in the owner’s existing EmailJS values:
 
-- `src/data/site.ts`
-- `src/data/experience.ts`
-- `src/data/projects.ts`
-- `src/data/skills.ts`
+```env
+VITE_EMAILJS_SERVICE_ID=
+VITE_EMAILJS_TEMPLATE_ID=
+VITE_EMAILJS_PUBLIC_KEY=
+```
 
-Project screenshots can be added under each project's `details.screenshots` array.
+- Copy placeholders from `.env.example` if helpful; keep real values only in `.env.local`.
+- **Never commit** `.env.local` (gitignored along with `.env` and `.env.*.local`).
+- The EmailJS **Public Key** is intended for frontend use. **Never** put an EmailJS Private Key in frontend environment variables.
+- Restart the dev server after changing env vars (Vite reads them at startup).
+- If any variable is missing, Contact fails honestly with a not-configured state and suggests mailto instead of pretending success.
+
+Template parameters sent by the app: `to_name`, `from_name`, `from_email`, `reply_to`, `subject`, `message`. Keep the EmailJS dashboard template placeholders aligned with those names.
+
+---
+
+## Weather (Open-Meteo)
+
+The Widget Center weather card uses the free [Open-Meteo](https://open-meteo.com/en/docs) Forecast and Geocoding APIs. **No API key is required.** Open Widget Center from the menu bar grid icon.
+
+- **License:** Open-Meteo’s free API is intended for **non-commercial** use. This portfolio demo qualifies; do not reuse the same client path for a commercial product without Open-Meteo’s commercial terms.
+- **Location:** Visitors choose a city (geocoding search) or allow a **one-time** browser geolocation fix. Coordinates are rounded (~3 decimals) and stored only in `localStorage` (`os-weather`) on the visitor’s device for forecast refresh — they are not sent to any first-party backend.
+- **Units:** Forecasts are requested in metric (°C, km/h, mm). Celsius/Fahrenheit is a display preference under System Settings → Widgets (`weatherTemperatureUnit` in `os-desktop-prefs`).
+- **Refresh:** Successful results are cached locally and refreshed about every 15 minutes while the tab is visible; failed refreshes keep the last valid cache and mark it stale.
+
+---
+
+## World Clock
+
+The Widget Center World Clock card shows live local times for pinned cities using the browser’s native `Intl.DateTimeFormat` API and IANA timezone identifiers. **No API key or network request is required.**
+
+- **Defaults:** Phnom Penh, London, New York, Tokyo.
+- **Management:** Add/search curated cities, remove, and reorder on the widget; duplicate IANA zones are blocked.
+- **Persistence:** Visibility and city list live in `os-desktop-prefs` (`showWorldClockWidget`, `worldClockCities`) via System Settings → Widgets.
+- **Updates:** One shared one-second timer (pauses while the tab is hidden; resyncs on return). Offsets follow DST rules from Intl — never hardcoded.
+
+---
+
+## Calendar
+
+The Widget Center Calendar card shows a compact local-timezone month grid with optional personal events. **No API or backend is required.** Events are never seeded with fictional appointments.
+
+- **Events:** Title + date required; optional start/end time and notes. Create, edit, and delete from the expanded widget.
+- **Persistence:** Event data lives in a dedicated versioned `os-calendar` key (separate from `os-desktop-prefs`). Visibility is `showCalendarWidget` under System Settings → Widgets.
+- **Dates:** Civil `YYYY-MM-DD` keys in the visitor’s local timezone — no UTC day-shift bugs; leap years and month lengths use native `Date` math.
+- **Reminders:** Optional in-session browser notifications for timed events, only after an explicit “Enable reminders” click. They do **not** fire when the tab is closed (no service worker).
+
+---
+
+## System Monitor
+
+The Widget Center System Monitor card surfaces **browser-accessible** runtime and connectivity information only. It does **not** invent CPU, GPU, disk, battery, or physical RAM metrics.
+
+- **Compact view:** Online/offline status, page uptime, optional effective connection type, and JavaScript heap summary when `performance.memory` exists.
+- **Details:** Runtime (uptime, visibility, online), Memory (JS heap used/total — clearly labeled as browser heap, not system RAM), Network (online + Network Information API fields when supported), and Browser environment (name, platform, viewport, pixel ratio).
+- **Lifecycle:** Online/offline, visibility, resize, and connection `change` events; a one-second visibility-aware tick for uptime/heap refresh. Unsupported APIs show Unavailable/Unsupported — never simulated gauges.
+- **Persistence:** Visibility via `showSystemMonitorWidget` in `os-desktop-prefs` (System Settings → Widgets).
+
+---
+
+## Focus Timer
+
+The Widget Center Focus Timer card is a Pomodoro-style productivity timer for Focus, Short Break, and Long Break sessions. **No API or backend is required.**
+
+- **Timing:** Deadline-based (not tick subtraction), so remaining time stays accurate after background tab throttling, visibility changes, and reloads.
+- **Sessions:** Only completed Focus sessions are counted. Switching modes or resetting never fabricates history. After four Focus sessions (configurable), a Long Break is recommended.
+- **Persistence:** Versioned `os-focus-timer` store (preferences, stats, active deadline). Visibility via `showFocusTimerWidget` in `os-desktop-prefs` (System Settings → Widgets).
+- **Notifications:** In-app Notification Center alerts on completion. Optional browser alerts only after an explicit permission click, and only while the tab is open.
+
+---
+
+## Resume PDF Configuration
+
+Expected local path (gitignored):
+
+```text
+docs/HUL Bunsal - Full-Stack Application.pdf
+```
+
+- The PDF is **intentionally excluded from Git** (entire `docs/` directory is gitignored).
+- It is required for the Resume application in local development and for a complete local production build.
+- On `npm run build`, Vite’s `localStaticAssets` plugin copies the PDF into `dist/docs/` when the source file exists. If missing, the build still succeeds but warns; Resume shows an empty state.
+- **Do not commit** the private CV to GitHub.
+- Production hosting still needs a **separate, provider-specific strategy** to supply the PDF at deploy time (not documented here until a host is chosen).
+
+---
+
+## Available Commands
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Typecheck (`tsc -b`) then production build (`vite build`) |
+| `npm run preview` | Serve the production `dist/` output locally |
+| `npm run lint` | Run oxlint |
+| `npm run smoke` | Production smoke build (dummy EmailJS env) + Playwright suite |
+| `npm run test:smoke` | Re-run Playwright against an existing `dist/` / preview |
+
+First-time Playwright setup (once per machine): `npx playwright install chromium`.
+
+---
+
+## Local Production Build
+
+1. **Configure environment** — create `.env.local` with the three `VITE_EMAILJS_*` values (see above).
+2. **Place the resume PDF** at `docs/HUL Bunsal - Full-Stack Application.pdf`.
+3. **Build:**
+   ```bash
+   npm run build
+   ```
+4. **Preview locally:**
+   ```bash
+   npm run preview
+   ```
+5. **Verify:**
+   - **Resume** — PDF loads / downloads at `/docs/HUL Bunsal - Full-Stack Application.pdf`.
+   - **Contact** — form submits when EmailJS env vars are set; without them, not-configured / mailto path remains honest.
+
+A production hosting provider has **not** been selected. Prefer building and previewing locally until deploy tooling is chosen. Keep any future deploy docs provider-neutral until then.
+
+---
+
+## Updating portfolio content
+
+Edit data modules under `src/data/`:
+
+- `site.ts` — name, links, resume file metadata
+- `about.ts` — About Me copy
+- `experience.ts` — roles and timeline
+- `projects.ts` — project cards and details (screenshots under each project’s `details.screenshots`)
+- `skills.ts` — Tech Stack
+- `contact.ts` / `resume.ts` — Contact and Resume copy / document metadata
+
+---
+
+## Keyboard shortcuts
+
+Source of truth: `src/os/keyboard.ts` (`OS_SHORTCUTS`), wired by `src/hooks/useOsKeyboardShortcuts.ts` and the App Switcher. Do not treat this README as ahead of that registry.
+
+Desktop keyboard chords apply only at **viewport width ≥ 1024px** (tablet/mobile stay touch-first). Behavior can vary by **host OS**, **browser**, **keyboard layout**, **browser extensions**, and whether the **browser tab has focus**. A web app **cannot** reliably override native OS shortcuts or reserved browser commands even when it calls `preventDefault`.
+
+**Shared conditions (window-management chords):** ignored while focus is in an editable field (`input` / `textarea` / `select` / contenteditable), while a shell overlay (menubar panel, popover, dialog) is open, or while the App Switcher is open — except App Switcher Tab chords, which are handled before those checks. `Ctrl` is the primary modifier on non-Apple platforms; `Cmd` (Meta) on Apple.
+
+| Shortcut | Action | Context | Limitations & alternatives |
+|---|---|---|---|
+| **Alt + Tab** / **Shift + Alt + Tab** / **Ctrl + Alt + Tab** | Open or cycle the App Switcher among open apps (including minimized). Release **Alt** to confirm, or click an item. While open: **Enter** / **Space** confirm; arrow keys move selection; **Escape** dismisses. | Desktop ≥1024px; ≥1 open app. Tab chords still work in editable fields. Plain **Ctrl+Tab** / **Cmd+Tab** are left to the browser. | **Host OS often steals Alt+Tab** (sometimes Ctrl+Alt+Tab) before the page sees it — cannot be overridden in-browser. When keys reach the page, Alt+Tab cycles forward, Shift+Alt+Tab backward, and **Ctrl+Alt+Tab** is the in-app fallback. Window blur mid-hold cancels without activating. **Alternatives:** bottom Dock, desktop side-nav icons, click a window. |
+| **Escape** | Dismiss App Switcher, desktop context menu, or menubar popovers. Does **not** close app windows. | Shell overlays / App Switcher. | Rarely intercepted. Close/switch apps via traffic lights or Dock instead. |
+| **Ctrl/Cmd + W** | Close the frontmost visible app window. | Desktop ≥1024px; frontmost app; not in editable / overlay / switcher. | Browsers often close the **browser tab** instead; extensions may bind this too. **Alternatives:** traffic-light close; reopen from Dock. |
+| **Ctrl/Cmd + M** | Minimize the frontmost visible app window. | Same as close. | On macOS, **Cmd+M** commonly minimizes the **browser window**. **Alternatives:** traffic-light minimize; Dock icon toggle on the frontmost app. |
+| **Ctrl/Cmd + Shift + M** | Restore minimized app windows. | Desktop ≥1024px; not in editable / overlay / switcher. | Less often reserved, still subject to focus/extensions. **Alternatives:** Dock or App Switcher. |
+| **Ctrl/Cmd + Shift + F** | Toggle maximize / restore for the frontmost app. | Same as close. | May conflict with browser/extension find or fullscreen-style chords. **Alternative:** traffic-light maximize. |
+| **Ctrl/Cmd + Alt + D** | Toggle Show Desktop (hide / restore windows). | Desktop ≥1024px; not in editable / overlay / switcher. | Some OS/browser/extension chords may still intercept Alt+D-style bindings. **Alternatives:** Dock → Show Desktop; empty-desktop context menu → Show Desktop / Restore Windows. |
+| **Ctrl/Cmd + ,** | Open System Settings (Appearance). | Desktop ≥1024px; not in editable / overlay / switcher. | Often reserved for the **browser’s own Settings**. **Alternatives:** Dock → System Settings; side-nav Settings icon; context menu → System Settings. |
+
+---
+
+## Troubleshooting
+
+| Issue | What to check |
+|---|---|
+| Unsupported Node.js version | Use Node 20+ (`nvm use`). `npm install` fails with `EBADENGINE` when `engine-strict` rejects older Node. |
+| Missing dependencies | Run `npm install` from the repo root after cloning or pulling. |
+| Missing EmailJS configuration | Ensure `.env.local` has all three `VITE_EMAILJS_*` values, then restart `npm run dev` / rebuild. |
+| EmailJS template mismatch | Dashboard placeholders must match `to_name`, `from_name`, `from_email`, `reply_to`, `subject`, `message`. Prefer a portfolio-specific template body (not the EmailJS default footer copy). |
+| Missing resume PDF | Place the real file at `docs/HUL Bunsal - Full-Stack Application.pdf`. Dev serves it via middleware; production build copies it into `dist/docs/`. |
+| Production build failures | Confirm Node 20+, a clean `npm install`, and that `tsc -b` / Vite errors are resolved. A missing PDF warns but does not fail the build. |
+| Alt+Tab opens the host OS switcher, not BUNSAL OS | Expected on many systems — the OS intercepts the chord first. Try **Ctrl+Alt+Tab** when the page has focus, or use the Dock / side-nav. See [Keyboard shortcuts](#keyboard-shortcuts). |
+| Ctrl/Cmd+W closes the browser tab | Expected browser reservation. Use the window traffic-light close control instead. |
