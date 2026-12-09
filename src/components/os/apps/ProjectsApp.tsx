@@ -13,6 +13,7 @@ import {
   getProjectById,
   PROJECT_ACCENT_CSS,
   projects,
+  projectsCareerNote,
   projectsEyebrow,
   projectsHeading,
   projectsSubtitle,
@@ -331,6 +332,14 @@ export default function ProjectsApp() {
             <button
               type="button"
               className="projects-jump"
+              onClick={() => openApp('experience')}
+            >
+              Experience
+              <FontAwesomeIcon icon={faArrowRight} />
+            </button>
+            <button
+              type="button"
+              className="projects-jump"
               onClick={() => openApp('contact')}
             >
               Contact
@@ -341,6 +350,16 @@ export default function ProjectsApp() {
 
         {!selected ? (
           <div className="projects-filters">
+            <p className="projects-career-note">
+              {projectsCareerNote}{' '}
+              <button
+                type="button"
+                className="projects-career-link"
+                onClick={() => openApp('experience')}
+              >
+                Open Experience
+              </button>
+            </p>
             <div className="projects-search">
               <FontAwesomeIcon
                 icon={faMagnifyingGlass}

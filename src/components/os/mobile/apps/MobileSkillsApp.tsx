@@ -1,5 +1,6 @@
 import {
   faArrowLeft,
+  faBriefcase,
   faFolderOpen,
   faMagnifyingGlass,
   faXmark,
@@ -8,9 +9,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import {
+  featuredSkills,
   filterTechnologies,
   getCategoryById,
+  getRelatedExperience,
   getRelatedProjects,
+  resolveFeaturedTechnology,
+  skillsCoreDescription,
+  skillsCoreHeading,
   skillsSubtitle,
   techCategories,
   technologies,
@@ -53,7 +59,8 @@ function TechnologyDetail({
 }) {
   const { openApp } = useWindowManager()
   const category = getCategoryById(tech.category)
-  const related = getRelatedProjects(tech)
+  const relatedProjects = getRelatedProjects(tech)
+  const relatedRoles = getRelatedExperience(tech)
   const reducedMotion = useReducedMotion()
 
   return (
@@ -85,10 +92,41 @@ function TechnologyDetail({
         </header>
 
         <section className="os-mapp-section">
-          <h3 className="os-mapp-section-title">Related projects</h3>
-          {related.length > 0 ? (
+          <h3 className="os-mapp-section-title">Used in experience</h3>
+          {relatedRoles.length > 0 ? (
             <ul className="os-mapp-plain-list">
-              {related.map((project) => (
+              {relatedRoles.map((role) => (
+                <li key={role.id}>
+                  <button
+                    type="button"
+                    className="os-mapp-related"
+                    onClick={() => openApp('experience')}
+                  >
+                    <span className="os-mapp-related-icon" aria-hidden>
+                      <FontAwesomeIcon icon={faBriefcase} />
+                    </span>
+                    <span className="os-mapp-related-copy">
+                      <span className="os-mapp-related-name">{role.company}</span>
+                      <span className="os-mapp-related-role">
+                        {role.position} · {role.period}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="os-mapp-body">
+              Not listed on a verified role technology set.
+            </p>
+          )}
+        </section>
+
+        <section className="os-mapp-section">
+          <h3 className="os-mapp-section-title">Related projects</h3>
+          {relatedProjects.length > 0 ? (
+            <ul className="os-mapp-plain-list">
+              {relatedProjects.map((project) => (
                 <li key={project.id}>
                   <button
                     type="button"
@@ -117,6 +155,7 @@ function TechnologyDetail({
 
         <MobileAppJumpRow>
           <MobileAppJump appId="projects" label="Projects" />
+          <MobileAppJump appId="experience" label="Experience" />
         </MobileAppJumpRow>
       </div>
     </motion.div>
@@ -256,6 +295,57 @@ export default function MobileSkillsApp() {
               </div>
             ) : (
               <div className="os-mapp-skill-groups">
+                {!filtersActive ? (
+                  <section
+                    className="os-mapp-skill-group"
+                    aria-labelledby="m-skills-core"
+                  >
+                    <header className="os-mapp-skill-group-header">
+                      <div>
+                        <h3
+                          id="m-skills-core"
+                          className="os-mapp-skill-group-title"
+                        >
+                          {skillsCoreHeading}
+                        </h3>
+                        <p className="os-mapp-body">{skillsCoreDescription}</p>
+                      </div>
+                      <span className="os-mapp-count">
+                        {featuredSkills.length}
+                      </span>
+                    </header>
+                    <div className="os-mapp-skill-grid">
+                      {featuredSkills.map((featured) => {
+                        const resolved = resolveFeaturedTechnology(featured)
+                        return (
+                          <button
+                            key={featured.id}
+                            type="button"
+                            className="os-mapp-skill-item"
+                            disabled={!resolved}
+                            onClick={() => {
+                              if (resolved) setSelectedId(resolved.id)
+                            }}
+                          >
+                            <span
+                              className="os-mapp-skill-icon os-mapp-skill-icon--sm"
+                              style={{
+                                background: `color-mix(in srgb, ${featured.tone} 18%, var(--mobile-surface, var(--surface-elevated)))`,
+                                color: featured.tone,
+                              }}
+                              aria-hidden
+                            >
+                              <FontAwesomeIcon icon={featured.icon} />
+                            </span>
+                            <span className="os-mapp-skill-name">
+                              {featured.name}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </section>
+                ) : null}
                 {grouped.map(({ category: cat, items }) => (
                   <section
                     key={cat.id}

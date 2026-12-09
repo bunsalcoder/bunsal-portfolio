@@ -1,0 +1,104 @@
+# Deploy BUNSAL OS static build to GitHub Pages.
+# Preparation only until Pages + secrets are configured and a push/dispatch is approved.
+#
+# Expected public URL (project site):
+#   https://bunsalcoder.github.io/bunsal-portfolio/
+#
+# Production branch: main
+# Manual run: Actions → "Deploy GitHub Pages" → Run workflow
+
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+env:
+  # Project-site base from repository name bunsal-portfolio.
+  # For a future custom domain at the site root, set this to "/" (repo variable or edit).
+  VITE_BASE_PATH: /bunsal-portfolio/
+  REQUIRE_RESUME_PDF: '1'
+  VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
+  VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
+  VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
+  # Preferred: decrypt committed private/resume.pdf.gpg
+  RESUME_PDF_PASSPHRASE: ${{ secrets.RESUME_PDF_PASSPHRASE }}
+  # Optional fallback if the encrypted file is absent
+  RESUME_PDF_URL: ${{ secrets.RESUME_PDF_URL }}
+  RESUME_PDF_AUTH_HEADER: ${{ secrets.RESUME_PDF_AUTH_HEADER }}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify required EmailJS configuration
+        run: |
+          missing=0
+          for name in VITE_EMAILJS_SERVICE_ID VITE_EMAILJS_TEMPLATE_ID VITE_EMAILJS_PUBLIC_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required repository secret: $name"
+              missing=1
+            else
+              echo "Secret $name is set."
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::Configure the EmailJS public frontend secrets before deploying. Never add the EmailJS Private Key."
+            exit 1
+          fi
+
+      - name: Prepare resume PDF
+        run: node scripts/ci-prepare-resume.mjs
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc -b
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify Pages artifact
+        run: node scripts/ci-verify-pages-build.mjs
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

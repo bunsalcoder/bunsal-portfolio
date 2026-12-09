@@ -13,8 +13,17 @@ export const APP_LABELS = {
 
 export type AppKey = keyof typeof APP_LABELS
 
-export const RESUME_PDF_PATH =
-  '/docs/HUL Bunsal - Full-Stack Application.pdf'
+/** Resume PDF path under Vite `base` (local default `/`). */
+function withViteBase(assetPath: string): string {
+  const raw = process.env.VITE_BASE_PATH?.trim() || '/'
+  const base = raw.endsWith('/') ? raw : `${raw}/`
+  const normalized = assetPath.startsWith('/') ? assetPath.slice(1) : assetPath
+  return `${base}${normalized}`
+}
+
+export const RESUME_PDF_PATH = withViteBase(
+  '/docs/HUL Bunsal - Full-Stack Application.pdf',
+)
 
 /** Collect page errors and failed same-origin app requests during a session. */
 export function attachDiagnostics(page: Page) {

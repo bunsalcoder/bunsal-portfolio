@@ -4,6 +4,10 @@ node_modules/
 # Private CV documents (local only — not pushed to git)
 docs/
 
+# Plaintext resume drop folder / local encrypt passphrase (ciphertext in private/*.gpg is OK to commit)
+private/*.pdf
+.resume-passphrase.local
+
 # Environment secrets
 .env
 .env.local
@@ -12,6 +16,9 @@ docs/
 # Build output
 dist/
 build/
+
+# Local audit / scratch artifacts (screenshots, reports)
+tmp/
 
 # Playwright
 /test-results/

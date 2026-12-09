@@ -1,16 +1,24 @@
+import { publicUrl } from '../os/publicUrl'
+
 export const site = {
   name: 'Bunsal',
   fullName: 'Bunsal',
-  role: 'Software Engineer · Full-Stack Developer',
+  role: 'Full-Stack Developer',
   email: 'hul.bunsal@gmail.com',
   location: 'Based in Phnom Penh, Cambodia',
   locationShort: 'Phnom Penh',
   availability: 'Open to interesting opportunities',
   status: 'Open to opportunities',
-  resumeUrl: '/docs/HUL Bunsal - Full-Stack Application.pdf',
+  resumeUrl: publicUrl('/docs/HUL Bunsal - Full-Stack Application.pdf'),
   resumeFileName: 'HUL Bunsal - Full-Stack Application.pdf',
+  /**
+   * Short first-impression line for desktop greeting / identity surfaces.
+   * Keep factual — no tenure, metrics, or seniority claims.
+   */
+  tagline:
+    'I build reliable web products across Spring Boot, Node.js, Laravel, React, and Vue — APIs, product UI, and realtime features.',
   summary:
-    'I build scalable web applications, entertainment mini-apps, real-time multiplayer features, e-commerce flows, and fundraising systems using Spring Boot, Laravel, Node.js, React, Next.js, Vue, and Nuxt.',
+    'Full-stack developer focused on shipping maintainable web applications: backend services in Java/Spring Boot, Node.js/Express, and Laravel; frontend product UI in React, Next.js, Vue, and Nuxt; plus MySQL/MongoDB data work, Docker-based delivery, WebSocket multiplayer features, and scheduled background jobs.',
   /**
    * Professional profile destinations. Only non-empty values are shown in UI.
    * LinkedIn URL supplied by owner (BUN-011); share/utm query params stripped.
@@ -26,13 +34,13 @@ export const site = {
 export const focusAreas = [
   {
     id: 'realtime',
-    title: 'Real-time systems',
-    note: 'WebSocket multiplayer, live state, turn-based sync',
+    title: 'Realtime systems',
+    note: 'WebSocket multiplayer, live state, and turn-based sync',
   },
   {
     id: 'platforms',
     title: 'Product platforms',
-    note: 'Admin tools, fundraising flows, e-commerce features',
+    note: 'Admin tools, fundraising flows, and e-commerce features',
   },
   {
     id: 'interactive',

@@ -43,7 +43,7 @@ test.describe('Mobile portfolio apps (BUN-053)', () => {
     const about = page.locator('[data-os-mobile-app="about"]')
     await expect(about.getByRole('heading', { name: 'Bunsal', level: 2 })).toBeVisible()
     await expect(
-      about.locator('.os-mapp-role', { hasText: 'Software Engineer' }),
+      about.locator('.os-mapp-role', { hasText: 'Full-Stack Developer' }),
     ).toBeVisible()
     await about.getByRole('button', { name: 'Projects', exact: true }).click()
     await expect(page.locator('[data-os-mobile-app="projects"]')).toHaveAttribute(
@@ -87,16 +87,24 @@ test.describe('Mobile portfolio apps (BUN-053)', () => {
     await openMobileApp(page, 'skills')
     const skills = page.locator('[data-os-mobile-app="skills"]')
     await expect(skills.getByRole('heading', { name: 'Tech Stack', level: 2 })).toBeVisible()
-    await skills.locator('.os-mapp-skill-item').first().click()
+    await expect(skills.getByRole('heading', { name: 'Core stack' })).toBeVisible()
+    // Prefer a catalog tech with public project links (not only Experience).
+    await skills
+      .locator('.os-mapp-skill-group')
+      .filter({ has: page.getByRole('heading', { name: 'Programming Languages' }) })
+      .getByRole('button', { name: 'TypeScript' })
+      .click()
     await expect(skills.getByRole('button', { name: 'Tech Stack' })).toBeVisible()
-    const related = skills.getByRole('button').filter({ has: page.locator('.os-mapp-related-name') }).first()
-    if (await related.count()) {
-      await related.click()
-      await expect(page.locator('[data-os-mobile-app="projects"]')).toHaveAttribute(
-        'data-active',
-        'true',
-      )
-    }
+    const relatedProject = skills
+      .getByRole('button')
+      .filter({ has: page.locator('.os-mapp-related-name', { hasText: /Rean/i }) })
+      .first()
+    await expect(relatedProject).toBeVisible()
+    await relatedProject.click()
+    await expect(page.locator('[data-os-mobile-app="projects"]')).toHaveAttribute(
+      'data-active',
+      'true',
+    )
   })
 
   test('Resume shows download or honest unavailable state', async ({ page }) => {
@@ -104,7 +112,7 @@ test.describe('Mobile portfolio apps (BUN-053)', () => {
     const resume = page.locator('[data-os-mobile-app="resume"]')
     await expect(resume.getByRole('heading', { name: /Resume/ })).toBeVisible()
     const download = resume.getByRole('link', { name: /Download PDF/ })
-    const missing = resume.getByText(/Resume document not added yet/)
+    const missing = resume.getByText(/Resume PDF is unavailable right now/)
     await expect(download.or(missing)).toBeVisible()
   })
 

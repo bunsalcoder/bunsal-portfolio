@@ -1,5 +1,6 @@
 import {
   faArrowLeft,
+  faBriefcase,
   faFolderOpen,
   faMagnifyingGlass,
   faXmark,
@@ -8,9 +9,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import {
+  featuredSkills,
   filterTechnologies,
   getCategoryById,
+  getRelatedExperience,
   getRelatedProjects,
+  resolveFeaturedTechnology,
+  skillsCoreDescription,
+  skillsCoreHeading,
   skillsEyebrow,
   skillsHeading,
   skillsSubtitle,
@@ -83,7 +89,8 @@ function TechnologyDetail({
 }) {
   const { openApp } = useWindowManager()
   const category = getCategoryById(tech.category)
-  const related = getRelatedProjects(tech)
+  const relatedProjects = getRelatedProjects(tech)
+  const relatedRoles = getRelatedExperience(tech)
   const reducedMotion = useReducedMotion()
 
   return (
@@ -114,10 +121,42 @@ function TechnologyDetail({
       </div>
 
       <section className="skills-detail-section">
-        <h4 className="skills-detail-heading">Related projects</h4>
-        {related.length > 0 ? (
+        <h4 className="skills-detail-heading">Used in experience</h4>
+        {relatedRoles.length > 0 ? (
           <ul className="skills-related-list">
-            {related.map((project) => (
+            {relatedRoles.map((role) => (
+              <li key={role.id}>
+                <button
+                  type="button"
+                  className="skills-related-item"
+                  onClick={() => openApp('experience')}
+                >
+                  <span className="skills-related-icon" aria-hidden>
+                    <FontAwesomeIcon icon={faBriefcase} />
+                  </span>
+                  <span className="skills-related-copy">
+                    <span className="skills-related-name">{role.company}</span>
+                    <span className="skills-related-role">
+                      {role.position} · {role.period}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="skills-detail-empty">
+            Not listed on a verified role technology set — check related
+            projects below when available.
+          </p>
+        )}
+      </section>
+
+      <section className="skills-detail-section">
+        <h4 className="skills-detail-heading">Related projects</h4>
+        {relatedProjects.length > 0 ? (
+          <ul className="skills-related-list">
+            {relatedProjects.map((project) => (
               <li key={project.id}>
                 <button
                   type="button"
@@ -301,6 +340,64 @@ export default function SkillsApp() {
                 </div>
               ) : (
                 <div key="grid" className="skills-groups motion-smooth">
+                  {!filtersActive ? (
+                    <section
+                      className="skills-group skills-group--core"
+                      aria-labelledby="skills-core-heading"
+                    >
+                      <header className="skills-group-header">
+                        <div>
+                          <h3
+                            id="skills-core-heading"
+                            className="skills-group-title"
+                          >
+                            {skillsCoreHeading}
+                          </h3>
+                          <p className="skills-group-desc">
+                            {skillsCoreDescription}
+                          </p>
+                        </div>
+                        <span className="skills-group-count">
+                          {featuredSkills.length}
+                        </span>
+                      </header>
+                      <div className="skills-core-grid">
+                        {featuredSkills.map((featured) => {
+                          const resolved = resolveFeaturedTechnology(featured)
+                          return (
+                            <button
+                              key={featured.id}
+                              type="button"
+                              className="skills-core-chip"
+                              onClick={() => {
+                                if (resolved) setSelectedId(resolved.id)
+                              }}
+                              disabled={!resolved}
+                            >
+                              <span
+                                className="skills-tech-icon skills-tech-icon--sm"
+                                style={{
+                                  background: `color-mix(in srgb, ${featured.tone} 18%, var(--surface-elevated))`,
+                                  color: featured.tone,
+                                }}
+                                aria-hidden
+                              >
+                                <FontAwesomeIcon icon={featured.icon} />
+                              </span>
+                              <span className="skills-core-copy">
+                                <span className="skills-core-name">
+                                  {featured.name}
+                                </span>
+                                <span className="skills-core-detail">
+                                  {featured.detail}
+                                </span>
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </section>
+                  ) : null}
                   {grouped.map(({ category: cat, items }) => (
                     <section
                       key={cat.id}

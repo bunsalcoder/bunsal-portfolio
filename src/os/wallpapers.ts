@@ -1,3 +1,5 @@
+import { publicUrl } from './publicUrl'
+
 export type WallpaperKind = 'css' | 'photo' | 'live'
 
 export type CssWallpaperId = 'midnight' | 'cobalt' | 'violet' | 'horizon'
@@ -66,32 +68,32 @@ export const PHOTO_WALLPAPERS: WallpaperMeta[] = [
     label: 'Abyss Navy',
     description: 'Deep navy mist with a soft upper light bloom.',
     kind: 'photo',
-    src: '/wallpapers/abyss-navy.jpg',
-    thumbSrc: '/wallpapers/abyss-navy-thumb.jpg',
+    src: publicUrl('/wallpapers/abyss-navy.jpg'),
+    thumbSrc: publicUrl('/wallpapers/abyss-navy-thumb.jpg'),
   },
   {
     id: 'photo-charcoal',
     label: 'Charcoal Beam',
     description: 'Charcoal depth with a muted cobalt light shaft.',
     kind: 'photo',
-    src: '/wallpapers/charcoal-cobalt.jpg',
-    thumbSrc: '/wallpapers/charcoal-cobalt-thumb.jpg',
+    src: publicUrl('/wallpapers/charcoal-cobalt.jpg'),
+    thumbSrc: publicUrl('/wallpapers/charcoal-cobalt-thumb.jpg'),
   },
   {
     id: 'photo-violet',
     label: 'Violet Veil',
     description: 'Quiet violet dusk haze over midnight navy.',
     kind: 'photo',
-    src: '/wallpapers/violet-dusk.jpg',
-    thumbSrc: '/wallpapers/violet-dusk-thumb.jpg',
+    src: publicUrl('/wallpapers/violet-dusk.jpg'),
+    thumbSrc: publicUrl('/wallpapers/violet-dusk-thumb.jpg'),
   },
   {
     id: 'photo-horizon',
     label: 'Horizon Mist',
     description: 'Low cobalt horizon glow with generous calm space.',
     kind: 'photo',
-    src: '/wallpapers/horizon-mist.jpg',
-    thumbSrc: '/wallpapers/horizon-mist-thumb.jpg',
+    src: publicUrl('/wallpapers/horizon-mist.jpg'),
+    thumbSrc: publicUrl('/wallpapers/horizon-mist-thumb.jpg'),
   },
 ]
 
@@ -103,10 +105,10 @@ export const LIVE_WALLPAPERS: WallpaperMeta[] = [
     description:
       'Dark-mode live wallpaper — deep midnight silk with soft cobalt and violet light.',
     kind: 'live',
-    webmSrc: '/wallpapers/live/midnight-flow.webm',
-    mp4Src: '/wallpapers/live/midnight-flow.mp4',
-    posterSrc: '/wallpapers/live/midnight-flow.jpg',
-    thumbSrc: '/wallpapers/live/midnight-flow-thumb.jpg',
+    webmSrc: publicUrl('/wallpapers/live/midnight-flow.webm'),
+    mp4Src: publicUrl('/wallpapers/live/midnight-flow.mp4'),
+    posterSrc: publicUrl('/wallpapers/live/midnight-flow.jpg'),
+    thumbSrc: publicUrl('/wallpapers/live/midnight-flow-thumb.jpg'),
   },
   {
     id: 'live-aurora-mist',
@@ -114,10 +116,10 @@ export const LIVE_WALLPAPERS: WallpaperMeta[] = [
     description:
       'Light-mode live wallpaper — bright silver, pale blue, and lavender atmosphere.',
     kind: 'live',
-    webmSrc: '/wallpapers/live/aurora-mist.webm',
-    mp4Src: '/wallpapers/live/aurora-mist.mp4',
-    posterSrc: '/wallpapers/live/aurora-mist.jpg',
-    thumbSrc: '/wallpapers/live/aurora-mist-thumb.jpg',
+    webmSrc: publicUrl('/wallpapers/live/aurora-mist.webm'),
+    mp4Src: publicUrl('/wallpapers/live/aurora-mist.mp4'),
+    posterSrc: publicUrl('/wallpapers/live/aurora-mist.jpg'),
+    thumbSrc: publicUrl('/wallpapers/live/aurora-mist-thumb.jpg'),
   },
   {
     id: 'live-azure-dragon',
@@ -125,10 +127,10 @@ export const LIVE_WALLPAPERS: WallpaperMeta[] = [
     description:
       'Dark-mode live wallpaper — centered serpentine azure dragon through midnight sapphire mist.',
     kind: 'live',
-    webmSrc: '/wallpapers/live/azure-dragon.webm',
-    mp4Src: '/wallpapers/live/azure-dragon.mp4',
-    posterSrc: '/wallpapers/live/azure-dragon.jpg',
-    thumbSrc: '/wallpapers/live/azure-dragon-thumb.jpg',
+    webmSrc: publicUrl('/wallpapers/live/azure-dragon.webm'),
+    mp4Src: publicUrl('/wallpapers/live/azure-dragon.mp4'),
+    posterSrc: publicUrl('/wallpapers/live/azure-dragon.jpg'),
+    thumbSrc: publicUrl('/wallpapers/live/azure-dragon-thumb.jpg'),
   },
   {
     id: 'live-celestial-dragon',
@@ -136,10 +138,10 @@ export const LIVE_WALLPAPERS: WallpaperMeta[] = [
     description:
       'Light-mode live wallpaper — centered serpentine celestial dragon in soft volumetric pearl clouds.',
     kind: 'live',
-    webmSrc: '/wallpapers/live/celestial-dragon.webm',
-    mp4Src: '/wallpapers/live/celestial-dragon.mp4',
-    posterSrc: '/wallpapers/live/celestial-dragon.jpg',
-    thumbSrc: '/wallpapers/live/celestial-dragon-thumb.jpg',
+    webmSrc: publicUrl('/wallpapers/live/celestial-dragon.webm'),
+    mp4Src: publicUrl('/wallpapers/live/celestial-dragon.mp4'),
+    posterSrc: publicUrl('/wallpapers/live/celestial-dragon.jpg'),
+    thumbSrc: publicUrl('/wallpapers/live/celestial-dragon-thumb.jpg'),
   },
 ]
 

@@ -23,6 +23,7 @@ import {
   aboutIntro,
   aboutLanguages,
   aboutNav,
+  aboutPhilosophy,
   type AboutSectionId,
 } from '../../../data/about'
 import { experience } from '../../../data/experience'
@@ -273,7 +274,7 @@ export default function AboutApp() {
           <SectionBlock id="profile" delay={0.04}>
             <SectionHeader
               title="Professional Profile"
-              description="A concise look at how I work across the stack."
+              description="How I work across backend services, product UI, and delivery."
             />
             <div className="about-bio">
               {aboutBio.map((paragraph, index) => (
@@ -379,9 +380,10 @@ export default function AboutApp() {
 
           <SectionBlock id="interests" delay={0.1}>
             <SectionHeader
-              title="Personal Interests"
-              description="Areas I follow alongside professional work."
+              title="Interests & Approach"
+              description="What I like building, and how I prefer to work with teams."
             />
+            <p className="about-body">{aboutPhilosophy}</p>
             {aboutInterests.length > 0 ? (
               <div className="about-interests">
                 {aboutInterests.map((interest) => (
@@ -393,13 +395,24 @@ export default function AboutApp() {
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className="about-placeholder">
-                <p className="about-body">
-                  Personal interests will be added here.
-                </p>
-              </div>
-            )}
+            ) : null}
+            <div className="about-sidebar-actions about-cta-row">
+              <button
+                type="button"
+                className="about-contact-btn"
+                onClick={() => openApp('projects')}
+              >
+                View projects
+              </button>
+              <button
+                type="button"
+                className="about-contact-btn about-contact-btn--accent"
+                onClick={() => openApp('contact')}
+              >
+                <FontAwesomeIcon icon={faEnvelope} />
+                Get in touch
+              </button>
+            </div>
           </SectionBlock>
         </div>
       </div>

@@ -31,6 +31,7 @@ import {
   faVial,
   faWrench,
 } from '@fortawesome/free-solid-svg-icons'
+import { experience } from './experience'
 import { projects } from './projects'
 
 export type TechCategoryId =
@@ -85,7 +86,12 @@ export const skillsEyebrow = 'TECHNICAL EXPERTISE'
 export const skillsHeading = 'Tech Stack'
 
 export const skillsSubtitle =
-  'Technologies and tools I use to build digital products.'
+  'Core full-stack technologies first, then supporting tools used across product and learning work. No proficiency scores — only verified stack items.'
+
+export const skillsCoreHeading = 'Core stack'
+
+export const skillsCoreDescription =
+  'Primary technologies I use most often for APIs, product UI, data, and delivery.'
 
 export const techCategories: TechCategory[] = [
   {
@@ -592,91 +598,66 @@ export const skillCategories: SkillCategory[] = [
   },
 ]
 
-/** Highlighted stack — no invented proficiency percentages */
+/**
+ * Highlighted core stack — no invented proficiency percentages.
+ * Kept shorter so hierarchy is obvious vs the full catalog.
+ */
 export const featuredSkills: FeaturedSkill[] = [
-  {
-    id: 'react',
-    name: 'React',
-    detail: 'Interfaces · product UI',
-    icon: faReact,
-    tone: '#61DAFB',
-  },
-  {
-    id: 'next',
-    name: 'Next.js',
-    detail: 'Interfaces · app platforms',
-    icon: faReact,
-    tone: '#A78BFF',
-  },
-  {
-    id: 'vue',
-    name: 'Vue / Nuxt',
-    detail: 'Interfaces · SPA & SSR',
-    icon: faVuejs,
-    tone: '#42B883',
-  },
-  {
-    id: 'typescript',
-    name: 'TypeScript',
-    detail: 'Interfaces · typed clients',
-    icon: faJs,
-    tone: '#3178C6',
-  },
   {
     id: 'spring',
     name: 'Spring Boot',
-    detail: 'Services · Java APIs',
+    detail: 'Java APIs & services',
     icon: faLeaf,
     tone: '#6DB33F',
   },
   {
     id: 'node',
     name: 'Node.js',
-    detail: 'Services · Nest & Express',
+    detail: 'Express & Nest services',
     icon: faNodeJs,
     tone: '#68A063',
   },
   {
     id: 'laravel',
     name: 'Laravel',
-    detail: 'Services · PHP platforms',
+    detail: 'PHP product platforms',
     icon: faLaravel,
     tone: '#FF2D20',
   },
   {
-    id: 'java',
-    name: 'Java',
-    detail: 'Services · backend logic',
-    icon: faJava,
-    tone: '#ED8B00',
+    id: 'react',
+    name: 'React / Next.js',
+    detail: 'Product UI & app shells',
+    icon: faReact,
+    tone: '#61DAFB',
+  },
+  {
+    id: 'vue',
+    name: 'Vue / Nuxt',
+    detail: 'SPA & SSR interfaces',
+    icon: faVuejs,
+    tone: '#42B883',
+  },
+  {
+    id: 'typescript',
+    name: 'TypeScript',
+    detail: 'Typed application code',
+    icon: faJs,
+    tone: '#3178C6',
   },
   {
     id: 'sql',
-    name: 'MySQL / Postgres',
-    detail: 'Data · relational stores',
+    name: 'MySQL / MongoDB',
+    detail: 'Relational & document data',
     icon: faDatabase,
     tone: '#336791',
   },
   {
     id: 'docker',
     name: 'Docker',
-    detail: 'Delivery · containers',
+    detail: 'Containers & labs',
     icon: faDocker,
     tone: '#2496ED',
-  },
-  {
-    id: 'git',
-    name: 'Git & GitHub',
-    detail: 'Delivery · versioning',
-    icon: faGithub,
-    tone: '#F5F6FF',
-  },
-  {
-    id: 'aws',
-    name: 'AWS / Azure',
-    detail: 'Delivery · cloud targets',
-    icon: faAws,
-    tone: '#FF9900',
   },
 ]
 
@@ -711,6 +692,23 @@ export function getCategoryById(
 export function getRelatedProjects(tech: Technology) {
   return projects.filter((project) =>
     project.technologies.some((label) => technologyMatchesLabel(tech, label)),
+  )
+}
+
+/** Roles that list this technology — helps visitors connect stack to career work. */
+export function getRelatedExperience(tech: Technology) {
+  return experience.filter((item) =>
+    item.technologies.some((label) => technologyMatchesLabel(tech, label)),
+  )
+}
+
+/** Map a featured chip to a catalog technology when names/aliases overlap. */
+export function resolveFeaturedTechnology(
+  featured: FeaturedSkill,
+): Technology | undefined {
+  const needles = featured.name.split('/').map((part) => part.trim())
+  return technologies.find((tech) =>
+    needles.some((needle) => technologyMatchesLabel(tech, needle)),
   )
 }
 

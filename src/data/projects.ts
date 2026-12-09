@@ -1,3 +1,5 @@
+import { publicUrl } from '../os/publicUrl'
+
 export type ProjectAccentTone = 'primary' | 'secondary' | 'cyan'
 
 export type ProjectCategory =
@@ -39,7 +41,7 @@ export const projects: Project[] = [
     id: 'rean-algorithm',
     name: 'Rean Algorithm',
     shortDescription:
-      'Interactive algorithm learning app with sorting, searching, and array/string demos in React.',
+      'Interactive algorithm learning app — categorized lessons plus visual sorting, searching, and array/string demos.',
     category: 'Frontend',
     role: 'Creator · Frontend',
     technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Vitest', 'GitHub Pages'],
@@ -52,16 +54,17 @@ export const projects: Project[] = [
     },
     details: {
       overview:
-        'A React learning app for algorithms and data structures — roadmap pages, category lessons, and visual demos for sorting, searching, and array/string patterns.',
+        'A React learning app for algorithms and data structures. Learners follow a roadmap of categories, open lesson pages, and run visual demos for sorting, searching, and common array/string patterns.',
       problem:
-        'Algorithm study is often abstract; learners benefit from step-oriented demos and a clear learning path in the browser.',
+        'Algorithm study is often abstract. Without a clear path and step-oriented demos, it is hard to connect theory to what the code actually does.',
       solution:
-        'Built a Vite + React + TypeScript app with categorized algorithms, comparison views, visualizer demos, and static deployment to GitHub Pages.',
-      role: 'Implemented the learning UI, algorithm modules, routing, and Pages-ready build setup.',
+        'Built a Vite + React + TypeScript app with categorized modules, comparison views, visualizer demos, Vitest coverage for core helpers, and a static GitHub Pages deploy.',
+      role:
+        'Designed and implemented the learning UI, algorithm modules, routing, visual demos, and Pages-ready build setup as the sole creator.',
       challenges:
-        'Organizing many algorithm modules into a readable roadmap while keeping demos approachable.',
+        'Keeping many algorithm modules readable as a roadmap while making demos approachable, and holding visualization state clear enough to follow without overwhelming the learner.',
       result:
-        'A live algorithm learning experience with interactive demos on GitHub Pages.',
+        'A live algorithm learning experience with interactive demos published on GitHub Pages.',
       features: [
         'Categorized algorithm roadmap and lessons',
         'Visual demos for sorting and searching',
@@ -70,7 +73,7 @@ export const projects: Project[] = [
       ],
       screenshots: [
         {
-          src: '/projects/rean-algorithm.png',
+          src: publicUrl('/projects/rean-algorithm.png'),
           alt: 'Rean Algorithm homepage showing algorithm categories and learning roadmap.',
         },
       ],
@@ -80,7 +83,7 @@ export const projects: Project[] = [
     id: 'rean-linux',
     name: 'Rean Linux',
     shortDescription:
-      'Modern Linux learning platform foundation built with Next.js — from beginner topics toward advanced workflows.',
+      'Next.js foundation for a practical Linux learning platform — from beginner topics toward advanced workflows.',
     category: 'Web Applications',
     role: 'Creator · Full-Stack',
     technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'GitHub Pages'],
@@ -92,16 +95,17 @@ export const projects: Project[] = [
     },
     details: {
       overview:
-        'Rean means “Learn” in Khmer. Rean Linux is a practical Linux learning platform intended to cover fundamentals, terminal work, administration, networking, DevOps, and security.',
+        'Rean means “Learn” in Khmer. Rean Linux is a practical Linux learning platform intended to cover fundamentals, terminal work, administration, networking, DevOps, and security — starting from a clean application shell.',
       problem:
-        'Linux education materials are often fragmented; the project needs a clean, scalable app foundation before deep content grows.',
+        'Linux education materials are often fragmented across blogs and notes. Growing a durable curriculum needs a scalable app foundation before deep content lands.',
       solution:
         'Shipped a Next.js App Router foundation with TypeScript, Tailwind, accessible UI primitives, static export, and GitHub Actions deploying to GitHub Pages.',
-      role: 'Built the application shell, config architecture, tooling, and Pages deploy workflow.',
+      role:
+        'Owned the application shell, config architecture, UI primitives, tooling, and Pages deploy workflow as the sole creator.',
       challenges:
-        'Keeping the platform simple and performant while leaving room for a scalable MDX content tree.',
+        'Keeping the platform simple and performant while leaving room for a scalable MDX content tree and static hosting constraints.',
       result:
-        'A live static learning shell ready to grow lesson content on GitHub Pages.',
+        'A live static learning shell on GitHub Pages, ready to grow lesson content without reworking the app structure.',
       features: [
         'Next.js App Router foundation',
         'Accessible UI primitives with Tailwind',
@@ -110,7 +114,7 @@ export const projects: Project[] = [
       ],
       screenshots: [
         {
-          src: '/projects/rean-linux.png',
+          src: publicUrl('/projects/rean-linux.png'),
           alt: 'Rean Linux homepage showing the learning path and Linux category sections.',
         },
       ],
@@ -120,7 +124,7 @@ export const projects: Project[] = [
     id: 'rean-docker',
     name: 'Rean Docker',
     shortDescription:
-      'Docker learning path with a full handbook, runnable labs, and a responsive bilingual static site.',
+      'Docker learning path with a guided handbook, runnable labs, and a bilingual static site.',
     category: 'Full-Stack',
     role: 'Creator · Full-Stack',
     technologies: ['HTML', 'JavaScript', 'CSS', 'Python', 'Docker', 'Makefile', 'GitHub Pages'],
@@ -132,16 +136,17 @@ export const projects: Project[] = [
     },
     details: {
       overview:
-        'Learn Docker from absolute beginner to advanced — guided handbook chapters, labs, Compose workflows, security habits, and a static learning UI.',
+        'Learn Docker from absolute beginner to advanced — guided handbook chapters, labs, Compose workflows, security habits, and a static learning UI with English and Khmer content.',
       problem:
-        'Container tooling is hard to learn without structured lessons and labs that stay aligned with the handbook.',
+        'Container tooling is hard to learn without structured lessons and labs that stay aligned with the handbook as content grows.',
       solution:
-        'Combined Markdown curriculum, lab folders, EN/KM content, sync/check scripts, and CI that publishes to GitHub Pages after checks pass.',
-      role: 'Owned curriculum structure, site reader, content sync tooling, and deploy gates.',
+        'Combined Markdown curriculum, lab folders, EN/KM content, sync/check scripts, and CI that publishes to GitHub Pages only after content checks pass.',
+      role:
+        'Owned curriculum structure, site reader, content sync tooling, bilingual layout, and deploy gates as the sole creator.',
       challenges:
         'Preventing English/Khmer content drift and failing deploys when handbook, labs, or site links fall out of sync.',
       result:
-        'A live Docker learning site with handbook + labs people can open and follow.',
+        'A live Docker learning site with handbook and labs people can open and follow end to end.',
       features: [
         'Guided handbook chapters',
         'Runnable lab folders',
@@ -150,7 +155,7 @@ export const projects: Project[] = [
       ],
       screenshots: [
         {
-          src: '/projects/rean-docker.png',
+          src: publicUrl('/projects/rean-docker.png'),
           alt: 'Rean Docker homepage showing the Docker learning chapters and labs.',
         },
       ],
@@ -160,7 +165,7 @@ export const projects: Project[] = [
     id: 'rean-git',
     name: 'Rean Git',
     shortDescription:
-      'Hands-on Git learning site — handbook chapters, labs, and bilingual English/Khmer content.',
+      'Hands-on Git learning site — handbook chapters, practice labs, and bilingual English/Khmer content.',
     category: 'Full-Stack',
     role: 'Creator · Full-Stack',
     technologies: ['JavaScript', 'HTML', 'CSS', 'Python', 'Shell', 'GitHub Pages'],
@@ -174,12 +179,13 @@ export const projects: Project[] = [
       overview:
         'A guided Git learning platform from beginner through advanced workflows: everyday commands, stash/rebase/bisect, collaboration patterns, and how Git stores history.',
       problem:
-        'Git is easy to use poorly and hard to learn deeply without a structured path and practice labs.',
+        'Git is easy to use poorly and hard to learn deeply without a structured path and practice labs that stay in sync with the handbook.',
       solution:
         'Built a static learning site with handbook chapters, runnable lab instructions, EN/KM localization, search, and CI content checks deployed on GitHub Pages.',
-      role: 'Designed the curriculum structure, site reader, lab catalog, sync scripts, and deployment pipeline.',
+      role:
+        'Designed the curriculum structure, site reader, lab catalog, sync scripts, and deployment pipeline as the sole creator.',
       challenges:
-        'Keeping handbook sources, generated site Markdown, Khmer structure, and live Pages content in sync without drift.',
+        'Keeping handbook sources, generated site Markdown, Khmer structure, and live Pages content in sync without silent drift.',
       result:
         'A live bilingual Git learning experience people can open immediately and practice against.',
       features: [
@@ -190,7 +196,7 @@ export const projects: Project[] = [
       ],
       screenshots: [
         {
-          src: '/projects/rean-git.png',
+          src: publicUrl('/projects/rean-git.png'),
           alt: 'Rean Git homepage showing the learning path and chapter/lab list.',
         },
       ],
@@ -201,7 +207,11 @@ export const projects: Project[] = [
 export const projectsEyebrow = 'SELECTED WORK'
 export const projectsHeading = 'Projects'
 export const projectsSubtitle =
-  "Selected work, experiments, and things I've built."
+  'Public learning products with live demos and source. Professional product delivery — including realtime games and fundraising platforms — lives in Experience.'
+
+/** Short note shown above the project grid to route visitors to career product work. */
+export const projectsCareerNote =
+  'Looking for client and product work? Open Experience for mini-games, fundraising, e-commerce, and platform contributions.'
 
 export const PROJECT_ACCENT_CSS: Record<ProjectAccentTone, string> = {
   primary: 'var(--accent-primary)',

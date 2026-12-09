@@ -5,10 +5,10 @@ export const contactEyebrow = "LET'S CONNECT"
 export const contactHeading = 'Get in Touch'
 
 export const contactSubtitle =
-  "Have a project, opportunity, or idea? I'd love to hear from you."
+  'Open to roles, collaborations, and technical conversations about full-stack product work.'
 
 export const contactInvitation =
-  'Reach out for collaborations, roles, or technical conversations — I reply when I can give a thoughtful answer.'
+  'Email or send a short message with context and timeline. I reply when I can give a thoughtful answer — usually within a few business days.'
 
 /** Short title shown in the Contact profile (matches desktop profile widget). */
 export const contactTitle = 'Full-Stack Developer'

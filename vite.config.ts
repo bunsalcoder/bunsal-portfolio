@@ -11,8 +11,20 @@ const faviconPath = path.join(rootDir, 'favicon.svg')
 const docsDir = path.join(rootDir, 'docs')
 const cvFileName = 'HUL Bunsal - Full-Stack Application.pdf'
 
-const cvPublicPath = `/docs/${cvFileName}`
 const cvRelativeSrc = path.join('docs', cvFileName)
+
+/**
+ * Vite `base` for GitHub Pages project sites (`/REPO/`) vs local/custom-domain (`/`).
+ * Set `VITE_BASE_PATH` in CI (e.g. `/bunsal-portfolio/`). Omit or `/` for local and custom domains.
+ */
+function resolveBasePath(): string {
+  const raw = process.env.VITE_BASE_PATH
+  if (raw === undefined || raw === '') return '/'
+  return raw.endsWith('/') ? raw : `${raw}/`
+}
+
+const basePath = resolveBasePath()
+const basePrefix = basePath === '/' ? '' : basePath.replace(/\/$/, '')
 
 /** Serve root favicon + gitignored docs/ CV in dev; copy into dist on build. */
 function localStaticAssets(): Plugin {
@@ -21,15 +33,19 @@ function localStaticAssets(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = decodeURIComponent((req.url ?? '').split('?')[0] ?? '')
+        const pathWithoutBase =
+          basePrefix && url.startsWith(basePrefix)
+            ? url.slice(basePrefix.length) || '/'
+            : url
 
-        if (url === '/favicon.svg' && fs.existsSync(faviconPath)) {
+        if (pathWithoutBase === '/favicon.svg' && fs.existsSync(faviconPath)) {
           res.setHeader('Content-Type', 'image/svg+xml')
           fs.createReadStream(faviconPath).pipe(res)
           return
         }
 
-        if (url.startsWith('/docs/')) {
-          const relative = url.slice('/docs/'.length)
+        if (pathWithoutBase.startsWith('/docs/')) {
+          const relative = pathWithoutBase.slice('/docs/'.length)
           const filePath = path.normalize(path.join(docsDir, relative))
           if (
             filePath.startsWith(docsDir) &&
@@ -57,18 +73,33 @@ function localStaticAssets(): Plugin {
         fs.copyFileSync(faviconPath, path.join(distDir, 'favicon.svg'))
       }
 
+      // GitHub Pages serves custom 404.html for unknown paths under the site.
+      // Compatible with this app (no client routes — same shell boots from any path).
+      const indexHtml = path.join(distDir, 'index.html')
+      const notFoundHtml = path.join(distDir, '404.html')
+      if (fs.existsSync(indexHtml) && !fs.existsSync(notFoundHtml)) {
+        fs.copyFileSync(indexHtml, notFoundHtml)
+      }
+
       const cvSrc = path.join(docsDir, cvFileName)
       const cvDest = path.join(distDir, 'docs', cvFileName)
+      const requireResume = process.env.REQUIRE_RESUME_PDF === '1'
+      const cvPublicPath = `${basePath}docs/${cvFileName}`
 
       if (!fs.existsSync(cvSrc)) {
-        this.warn(
-          [
-            `Resume PDF missing at ${cvRelativeSrc}.`,
-            `Local production builds will not serve ${cvPublicPath}.`,
-            'Place the real CV PDF at that path (gitignored) and rebuild.',
-            'Do not commit the PDF or add a placeholder.',
-          ].join(' '),
-        )
+        const message = [
+          `Resume PDF missing at ${cvRelativeSrc}.`,
+          `Production builds will not serve ${cvPublicPath}.`,
+          'Place the real CV PDF at that path (gitignored) and rebuild.',
+          'Do not commit the PDF or add a placeholder.',
+        ].join(' ')
+
+        if (requireResume) {
+          this.error(message)
+          return
+        }
+
+        this.warn(message)
         return
       }
 
@@ -79,5 +110,6 @@ function localStaticAssets(): Plugin {
 }
 
 export default defineConfig({
+  base: basePath,
   plugins: [react(), tailwindcss(), localStaticAssets()],
 })

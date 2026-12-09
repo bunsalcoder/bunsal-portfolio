@@ -6,7 +6,7 @@ export const resumeEyebrow = 'PROFESSIONAL DOCUMENT'
 export const resumeHeading = 'Resume'
 
 export const resumeSubtitle =
-  'Professional experience, skills, and selected work.'
+  'Download or open the CV PDF — experience, skills, and selected work in one document.'
 
 /** Where the real CV PDF must live for local serving and production builds. */
 export const resumeAssetPath = `docs/${site.resumeFileName}`
@@ -30,3 +30,11 @@ export const resumeZoomSteps = [
 ] as const
 
 export type ResumeZoomPercent = (typeof resumeZoomSteps)[number]
+
+/** Visitor-facing copy when the PDF probe fails — honest, no fake preview. */
+export const resumeUnavailable = {
+  title: 'Resume PDF is unavailable right now',
+  visitorCopy:
+    'The downloadable CV is not reachable in this environment. You can still review Experience and Projects here, or contact me for the latest resume.',
+  ownerHint: `Owner setup: place the real CV PDF at ${resumeAssetPath} so download and preview can use it.`,
+} as const

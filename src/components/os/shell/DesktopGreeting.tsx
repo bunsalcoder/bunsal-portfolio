@@ -23,6 +23,9 @@ export default function DesktopGreeting() {
           {site.role}
         </p>
         <p className="os-desktop-greeting-desc text-pretty text-text-secondary">
+          {site.tagline}
+        </p>
+        <p className="os-desktop-greeting-meta text-pretty text-text-muted">
           {site.location} · {site.availability}
         </p>
         <div
