@@ -1,0 +1,407 @@
+import { faGithub } from '@fortawesome/free-brands-svg-icons'
+import {
+  faArrowLeft,
+  faArrowRight,
+  faCheck,
+  faExternalLink,
+  faMagnifyingGlass,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  getProjectById,
+  PROJECT_ACCENT_CSS,
+  projects,
+  projectsEyebrow,
+  projectsHeading,
+  projectsSubtitle,
+  type Project,
+  type ProjectCategory,
+} from '../../../data/projects'
+import { useWindowManager } from '../../../os/WindowManagerContext'
+import Window from '../shell/Window'
+
+const ALL = 'all' as const
+
+type CategoryFilter = typeof ALL | ProjectCategory
+
+function collectCategories(items: Project[]): ProjectCategory[] {
+  const order: ProjectCategory[] = [
+    'Web Applications',
+    'Frontend',
+    'Full-Stack',
+    'Experiments',
+  ]
+  const present = new Set(items.map((p) => p.category))
+  return order.filter((c) => present.has(c))
+}
+
+function collectTechnologies(items: Project[]): string[] {
+  const counts = new Map<string, number>()
+  for (const project of items) {
+    for (const tech of project.technologies) {
+      counts.set(tech, (counts.get(tech) ?? 0) + 1)
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([tech]) => tech)
+}
+
+function ProjectCard({
+  project,
+  onOpen,
+}: {
+  project: Project
+  onOpen: (id: string) => void
+}) {
+  const thumb = project.details.screenshots[0]
+  const accent = PROJECT_ACCENT_CSS[project.accentTone]
+
+  return (
+    <button
+      type="button"
+      className="projects-card"
+      style={{ ['--project-accent' as string]: accent }}
+      onClick={() => onOpen(project.id)}
+    >
+      <div className="projects-card-thumb">
+        {thumb ? (
+          <img src={thumb.src} alt={thumb.alt} />
+        ) : (
+          <span className="projects-card-thumb-mark" aria-hidden>
+            {project.name.slice(0, 2).toUpperCase()}
+          </span>
+        )}
+      </div>
+      <div className="projects-card-body">
+        <div className="projects-card-top">
+          <span className="projects-card-category">{project.category}</span>
+          {project.verified ? (
+            <span className="projects-verified">
+              <FontAwesomeIcon icon={faCheck} />
+              Verified
+            </span>
+          ) : null}
+        </div>
+        <h3 className="projects-card-title">{project.name}</h3>
+        <p className="projects-card-desc">{project.shortDescription}</p>
+        <div className="projects-card-tags">
+          {project.technologies.slice(0, 4).map((tech) => (
+            <span key={tech} className="projects-tag">
+              {tech}
+            </span>
+          ))}
+        </div>
+        <span className="projects-card-action">
+          View details
+          <FontAwesomeIcon icon={faArrowRight} />
+        </span>
+      </div>
+    </button>
+  )
+}
+
+function ProjectDetail({
+  project,
+  onBack,
+}: {
+  project: Project
+  onBack: () => void
+}) {
+  const thumb = project.details.screenshots[0]
+  const accent = PROJECT_ACCENT_CSS[project.accentTone]
+  const { overview, problem, solution, role, features, result } = project.details
+
+  return (
+    <div
+      className="projects-detail"
+      style={{ ['--project-accent' as string]: accent }}
+    >
+      <button type="button" className="projects-back" onClick={onBack}>
+        <FontAwesomeIcon icon={faArrowLeft} />
+        Back to projects
+      </button>
+
+      <div className="projects-detail-hero">
+        <div className="projects-detail-preview">
+          {thumb ? (
+            <img src={thumb.src} alt={thumb.alt} />
+          ) : (
+            <span className="projects-detail-preview-mark" aria-hidden>
+              {project.name.slice(0, 2).toUpperCase()}
+            </span>
+          )}
+        </div>
+        <div className="projects-detail-meta">
+          <div className="projects-card-top">
+            <span className="projects-card-category">{project.category}</span>
+            {project.verified ? (
+              <span className="projects-verified">
+                <FontAwesomeIcon icon={faCheck} />
+                Verified
+              </span>
+            ) : null}
+          </div>
+          <h3 className="projects-detail-title">{project.name}</h3>
+          <p className="projects-detail-role">{project.role}</p>
+          <p className="projects-detail-body">{project.shortDescription}</p>
+          <div className="projects-detail-links">
+            {project.links?.live ? (
+              <a
+                href={project.links.live}
+                target="_blank"
+                rel="noreferrer"
+                className="projects-link projects-link--primary"
+              >
+                <FontAwesomeIcon icon={faExternalLink} />
+                Live demo
+              </a>
+            ) : null}
+            {project.links?.github ? (
+              <a
+                href={project.links.github}
+                target="_blank"
+                rel="noreferrer"
+                className="projects-link"
+              >
+                <FontAwesomeIcon icon={faGithub} />
+                GitHub
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      <section className="projects-detail-section">
+        <h4 className="projects-detail-heading">Overview</h4>
+        <p className="projects-detail-body">{overview}</p>
+      </section>
+
+      <section className="projects-detail-section">
+        <h4 className="projects-detail-heading">Purpose</h4>
+        <p className="projects-detail-body">{problem}</p>
+        <p className="projects-detail-body">{solution}</p>
+      </section>
+
+      {features.length > 0 ? (
+        <section className="projects-detail-section">
+          <h4 className="projects-detail-heading">Main features</h4>
+          <ul className="projects-feature-list">
+            {features.map((feature) => (
+              <li key={feature}>{feature}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="projects-detail-section">
+        <h4 className="projects-detail-heading">Technology stack</h4>
+        <div className="projects-stack">
+          {project.technologies.map((tech) => (
+            <span key={tech} className="projects-tag">
+              {tech}
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section className="projects-detail-section">
+        <h4 className="projects-detail-heading">My contribution</h4>
+        <p className="projects-detail-body">{role}</p>
+      </section>
+
+      <section className="projects-detail-section">
+        <h4 className="projects-detail-heading">Result</h4>
+        <p className="projects-detail-body">{result}</p>
+      </section>
+    </div>
+  )
+}
+
+export default function ProjectsApp() {
+  const { projectsDeepLink, clearProjectsDeepLink } = useWindowManager()
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<CategoryFilter>(ALL)
+  const [technology, setTechnology] = useState<string>(ALL)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [seenDeepLinkRequestId, setSeenDeepLinkRequestId] = useState<
+    number | null
+  >(null)
+
+  const categories = useMemo(() => collectCategories(projects), [])
+  const technologies = useMemo(() => collectTechnologies(projects), [])
+
+  // Skills → Projects deep link: apply valid IDs during render; ignore invalid.
+  if (
+    projectsDeepLink != null &&
+    projectsDeepLink.requestId !== seenDeepLinkRequestId
+  ) {
+    setSeenDeepLinkRequestId(projectsDeepLink.requestId)
+    const match = getProjectById(projectsDeepLink.projectId)
+    if (match) {
+      setSelectedId(match.id)
+    }
+  }
+
+  // Clear the one-shot request after it has been observed.
+  useEffect(() => {
+    if (!projectsDeepLink) return
+    clearProjectsDeepLink()
+  }, [projectsDeepLink, clearProjectsDeepLink])
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return projects.filter((project) => {
+      if (category !== ALL && project.category !== category) return false
+      if (technology !== ALL && !project.technologies.includes(technology)) {
+        return false
+      }
+      if (!q) return true
+      const haystack = `${project.name} ${project.shortDescription} ${project.technologies.join(' ')}`.toLowerCase()
+      return haystack.includes(q)
+    })
+  }, [category, technology, query])
+
+  const selected = selectedId ? (getProjectById(selectedId) ?? null) : null
+
+  const filtersActive =
+    category !== ALL || technology !== ALL || query.trim().length > 0
+
+  const clearFilters = () => {
+    setQuery('')
+    setCategory(ALL)
+    setTechnology(ALL)
+  }
+
+  return (
+    <Window id="projects" bodyClassName="flex min-h-0 flex-col overflow-hidden p-0">
+      <div className="projects-shell">
+        <header className="projects-header">
+          <div className="projects-header-copy">
+            <p className="projects-eyebrow">{projectsEyebrow}</p>
+            <h2 className="projects-title">{projectsHeading}</h2>
+            <p className="projects-subtitle">{projectsSubtitle}</p>
+          </div>
+          <span className="projects-count">
+            {selected
+              ? '1 selected'
+              : `${filtered.length} of ${projects.length}`}
+          </span>
+        </header>
+
+        {!selected ? (
+          <div className="projects-filters">
+            <div className="projects-search">
+              <FontAwesomeIcon
+                icon={faMagnifyingGlass}
+                className="projects-search-icon"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by name or description"
+                className="projects-search-input"
+                aria-label="Search projects"
+              />
+            </div>
+
+            <div className="projects-filter-row">
+              <span className="projects-filter-label">Category</span>
+              <button
+                type="button"
+                className={`projects-chip ${category === ALL ? 'projects-chip--active' : ''}`}
+                onClick={() => setCategory(ALL)}
+              >
+                All
+              </button>
+              {categories.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={`projects-chip ${category === item ? 'projects-chip--active' : ''}`}
+                  onClick={() => setCategory(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+
+            <div className="projects-filter-row">
+              <span className="projects-filter-label">Tech</span>
+              <button
+                type="button"
+                className={`projects-chip projects-chip--tech ${technology === ALL ? 'projects-chip--active' : ''}`}
+                onClick={() => setTechnology(ALL)}
+              >
+                All
+              </button>
+              {technologies.slice(0, 8).map((tech) => (
+                <button
+                  key={tech}
+                  type="button"
+                  className={`projects-chip projects-chip--tech ${technology === tech ? 'projects-chip--active' : ''}`}
+                  onClick={() => setTechnology(tech)}
+                >
+                  {tech}
+                </button>
+              ))}
+              {filtersActive ? (
+                <button
+                  type="button"
+                  className="projects-clear"
+                  onClick={clearFilters}
+                >
+                  <FontAwesomeIcon icon={faXmark} className="mr-1" />
+                  Clear filters
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="projects-main scrollbar-thin">
+          <div className="projects-main-inner">
+            {selected ? (
+              <div className="projects-panel motion-smooth">
+                <ProjectDetail
+                  project={selected}
+                  onBack={() => setSelectedId(null)}
+                />
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="projects-empty motion-smooth">
+                <p className="projects-empty-title">No projects match</p>
+                <p className="projects-empty-desc">
+                  Try a different search term or clear the category and
+                  technology filters.
+                </p>
+                {filtersActive ? (
+                  <button
+                    type="button"
+                    className="projects-back"
+                    onClick={clearFilters}
+                  >
+                    Clear filters
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              <div className="projects-grid motion-smooth">
+                {filtered.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onOpen={setSelectedId}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </Window>
+  )
+}

@@ -1,12 +1,23 @@
+export type ProjectAccentTone = 'primary' | 'secondary' | 'cyan'
+
+export type ProjectCategory =
+  | 'Frontend'
+  | 'Full-Stack'
+  | 'Web Applications'
+  | 'Experiments'
+
 export type Project = {
   id: string
   name: string
   shortDescription: string
-  category: string
+  category: ProjectCategory
   role: string
   technologies: string[]
-  accent: string
+  /** Maps to shared OS accent tokens — never a one-off hex palette. */
+  accentTone: ProjectAccentTone
   featured?: boolean
+  /** Verified when live and/or GitHub links are confirmed public. */
+  verified?: boolean
   links?: {
     live?: string
     github?: string
@@ -18,6 +29,7 @@ export type Project = {
     role: string
     challenges: string
     result: string
+    features: string[]
     screenshots: { src: string; alt: string }[]
   }
 }
@@ -28,11 +40,12 @@ export const projects: Project[] = [
     name: 'Rean Algorithm',
     shortDescription:
       'Interactive algorithm learning app with sorting, searching, and array/string demos in React.',
-    category: 'Learning',
+    category: 'Frontend',
     role: 'Creator · Frontend',
     technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Vitest', 'GitHub Pages'],
-    accent: '#8B35FF',
+    accentTone: 'secondary',
     featured: true,
+    verified: true,
     links: {
       live: 'https://bunsalcoder.github.io/rean-algorithm/',
       github: 'https://github.com/bunsalcoder/rean-algorithm',
@@ -49,7 +62,18 @@ export const projects: Project[] = [
         'Organizing many algorithm modules into a readable roadmap while keeping demos approachable.',
       result:
         'A live algorithm learning experience with interactive demos on GitHub Pages.',
-      screenshots: [],
+      features: [
+        'Categorized algorithm roadmap and lessons',
+        'Visual demos for sorting and searching',
+        'Array and string pattern walkthroughs',
+        'Static GitHub Pages deployment',
+      ],
+      screenshots: [
+        {
+          src: '/projects/rean-algorithm.png',
+          alt: 'Rean Algorithm homepage showing algorithm categories and learning roadmap.',
+        },
+      ],
     },
   },
   {
@@ -57,10 +81,11 @@ export const projects: Project[] = [
     name: 'Rean Linux',
     shortDescription:
       'Modern Linux learning platform foundation built with Next.js — from beginner topics toward advanced workflows.',
-    category: 'Learning',
+    category: 'Web Applications',
     role: 'Creator · Full-Stack',
     technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'GitHub Pages'],
-    accent: '#6845F5',
+    accentTone: 'primary',
+    verified: true,
     links: {
       live: 'https://bunsalcoder.github.io/rean-linux/',
       github: 'https://github.com/bunsalcoder/rean-linux',
@@ -77,7 +102,18 @@ export const projects: Project[] = [
         'Keeping the platform simple and performant while leaving room for a scalable MDX content tree.',
       result:
         'A live static learning shell ready to grow lesson content on GitHub Pages.',
-      screenshots: [],
+      features: [
+        'Next.js App Router foundation',
+        'Accessible UI primitives with Tailwind',
+        'Static export for GitHub Pages',
+        'GitHub Actions deploy workflow',
+      ],
+      screenshots: [
+        {
+          src: '/projects/rean-linux.png',
+          alt: 'Rean Linux homepage showing the learning path and Linux category sections.',
+        },
+      ],
     },
   },
   {
@@ -85,10 +121,11 @@ export const projects: Project[] = [
     name: 'Rean Docker',
     shortDescription:
       'Docker learning path with a full handbook, runnable labs, and a responsive bilingual static site.',
-    category: 'Learning',
+    category: 'Full-Stack',
     role: 'Creator · Full-Stack',
     technologies: ['HTML', 'JavaScript', 'CSS', 'Python', 'Docker', 'Makefile', 'GitHub Pages'],
-    accent: '#2878FF',
+    accentTone: 'primary',
+    verified: true,
     links: {
       live: 'https://bunsalcoder.github.io/rean-docker/',
       github: 'https://github.com/bunsalcoder/rean-docker',
@@ -105,7 +142,18 @@ export const projects: Project[] = [
         'Preventing English/Khmer content drift and failing deploys when handbook, labs, or site links fall out of sync.',
       result:
         'A live Docker learning site with handbook + labs people can open and follow.',
-      screenshots: [],
+      features: [
+        'Guided handbook chapters',
+        'Runnable lab folders',
+        'English and Khmer content',
+        'CI checks before Pages deploy',
+      ],
+      screenshots: [
+        {
+          src: '/projects/rean-docker.png',
+          alt: 'Rean Docker homepage showing the Docker learning chapters and labs.',
+        },
+      ],
     },
   },
   {
@@ -113,10 +161,11 @@ export const projects: Project[] = [
     name: 'Rean Git',
     shortDescription:
       'Hands-on Git learning site — handbook chapters, labs, and bilingual English/Khmer content.',
-    category: 'Learning',
+    category: 'Full-Stack',
     role: 'Creator · Full-Stack',
     technologies: ['JavaScript', 'HTML', 'CSS', 'Python', 'Shell', 'GitHub Pages'],
-    accent: '#36DDF5',
+    accentTone: 'cyan',
+    verified: true,
     links: {
       live: 'https://bunsalcoder.github.io/rean-git/',
       github: 'https://github.com/bunsalcoder/rean-git',
@@ -133,7 +182,33 @@ export const projects: Project[] = [
         'Keeping handbook sources, generated site Markdown, Khmer structure, and live Pages content in sync without drift.',
       result:
         'A live bilingual Git learning experience people can open immediately and practice against.',
-      screenshots: [],
+      features: [
+        'Beginner-to-advanced handbook',
+        'Practice lab catalog',
+        'English and Khmer localization',
+        'Search and CI content checks',
+      ],
+      screenshots: [
+        {
+          src: '/projects/rean-git.png',
+          alt: 'Rean Git homepage showing the learning path and chapter/lab list.',
+        },
+      ],
     },
   },
 ]
+
+export const projectsEyebrow = 'SELECTED WORK'
+export const projectsHeading = 'Projects'
+export const projectsSubtitle =
+  "Selected work, experiments, and things I've built."
+
+export const PROJECT_ACCENT_CSS: Record<ProjectAccentTone, string> = {
+  primary: 'var(--accent-primary)',
+  secondary: 'var(--accent-2)',
+  cyan: 'var(--cyan)',
+}
+
+export function getProjectById(id: string): Project | undefined {
+  return projects.find((project) => project.id === id)
+}

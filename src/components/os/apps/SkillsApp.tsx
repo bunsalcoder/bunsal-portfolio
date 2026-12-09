@@ -1,0 +1,331 @@
+import {
+  faArrowLeft,
+  faFolderOpen,
+  faMagnifyingGlass,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useMemo, useState } from 'react'
+import {
+  filterTechnologies,
+  getCategoryById,
+  getRelatedProjects,
+  skillsEyebrow,
+  skillsHeading,
+  skillsSubtitle,
+  techCategories,
+  technologies,
+  type TechCategoryId,
+  type Technology,
+} from '../../../data/skills'
+import { useWindowManager } from '../../../os/WindowManagerContext'
+import Window from '../shell/Window'
+
+const ALL = 'all' as const
+
+type CategoryFilter = typeof ALL | TechCategoryId
+
+function TechnologyIcon({
+  tech,
+  size = 'md',
+}: {
+  tech: Technology
+  size?: 'sm' | 'md' | 'lg'
+}) {
+  return (
+    <span
+      className={`skills-tech-icon skills-tech-icon--${size}`}
+      style={{
+        background: `color-mix(in srgb, ${tech.tone} 18%, var(--surface-elevated))`,
+        color: tech.tone,
+      }}
+      aria-hidden
+    >
+      <FontAwesomeIcon icon={tech.icon} />
+    </span>
+  )
+}
+
+function TechnologyCard({
+  tech,
+  selected,
+  onSelect,
+}: {
+  tech: Technology
+  selected: boolean
+  onSelect: (id: string) => void
+}) {
+  return (
+    <button
+      type="button"
+      className={`skills-tech ${selected ? 'skills-tech--selected' : ''}`}
+      onClick={() => onSelect(tech.id)}
+      aria-pressed={selected}
+    >
+      <TechnologyIcon tech={tech} />
+      <span className="skills-tech-copy">
+        <span className="skills-tech-name">{tech.name}</span>
+        <span className="skills-tech-desc">{tech.description}</span>
+      </span>
+    </button>
+  )
+}
+
+function TechnologyDetail({
+  tech,
+  onBack,
+}: {
+  tech: Technology
+  onBack: () => void
+}) {
+  const { openApp } = useWindowManager()
+  const category = getCategoryById(tech.category)
+  const related = getRelatedProjects(tech)
+  const reducedMotion = useReducedMotion()
+
+  return (
+    <motion.div
+      className="skills-detail"
+      initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reducedMotion ? undefined : { opacity: 0, y: 6 }}
+      transition={{
+        duration: reducedMotion ? 0 : 0.24,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      <button type="button" className="skills-back" onClick={onBack}>
+        <FontAwesomeIcon icon={faArrowLeft} />
+        Back to stack
+      </button>
+
+      <div className="skills-detail-hero">
+        <TechnologyIcon tech={tech} size="lg" />
+        <div className="skills-detail-meta">
+          {category ? (
+            <span className="skills-detail-category">{category.title}</span>
+          ) : null}
+          <h3 className="skills-detail-title">{tech.name}</h3>
+          <p className="skills-detail-desc">{tech.description}</p>
+        </div>
+      </div>
+
+      <section className="skills-detail-section">
+        <h4 className="skills-detail-heading">Related projects</h4>
+        {related.length > 0 ? (
+          <ul className="skills-related-list">
+            {related.map((project) => (
+              <li key={project.id}>
+                <button
+                  type="button"
+                  className="skills-related-item"
+                  onClick={() =>
+                    openApp('projects', { projectId: project.id })
+                  }
+                >
+                  <span className="skills-related-icon" aria-hidden>
+                    <FontAwesomeIcon icon={faFolderOpen} />
+                  </span>
+                  <span className="skills-related-copy">
+                    <span className="skills-related-name">{project.name}</span>
+                    <span className="skills-related-role">{project.role}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="skills-detail-empty">
+            No public projects currently list this technology.
+          </p>
+        )}
+      </section>
+    </motion.div>
+  )
+}
+
+export default function SkillsApp() {
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<CategoryFilter>(ALL)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+
+  const filtered = useMemo(
+    () => filterTechnologies(technologies, query, category),
+    [query, category],
+  )
+
+  const grouped = useMemo(() => {
+    return techCategories
+      .map((cat) => ({
+        category: cat,
+        items: filtered.filter((tech) => tech.category === cat.id),
+      }))
+      .filter((group) => group.items.length > 0)
+  }, [filtered])
+
+  const selected = selectedId
+    ? (technologies.find((tech) => tech.id === selectedId) ?? null)
+    : null
+
+  const filtersActive = category !== ALL || query.trim().length > 0
+
+  const clearFilters = () => {
+    setQuery('')
+    setCategory(ALL)
+  }
+
+  const setCategoryFilter = (id: CategoryFilter) => {
+    setSelectedId(null)
+    setCategory(id)
+  }
+
+  return (
+    <Window id="skills" bodyClassName="flex min-h-0 flex-col overflow-hidden p-0">
+      <div className="skills-shell">
+        <header className="skills-header">
+          <div className="skills-header-copy">
+            <p className="skills-eyebrow">{skillsEyebrow}</p>
+            <h2 className="skills-title">{skillsHeading}</h2>
+            <p className="skills-subtitle">{skillsSubtitle}</p>
+          </div>
+          <span className="skills-count" aria-live="polite">
+            {selected
+              ? '1 selected'
+              : `${filtered.length} of ${technologies.length}`}
+          </span>
+        </header>
+
+        {!selected ? (
+          <div className="skills-filters">
+            <div className="skills-search">
+              <FontAwesomeIcon
+                icon={faMagnifyingGlass}
+                className="skills-search-icon"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value)
+                  setSelectedId(null)
+                }}
+                placeholder="Search technologies"
+                className="skills-search-input"
+                aria-label="Search technologies"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className="skills-search-clear"
+                  aria-label="Clear search"
+                  onClick={() => setQuery('')}
+                >
+                  <FontAwesomeIcon icon={faXmark} />
+                </button>
+              ) : null}
+            </div>
+
+            <div className="skills-filter-row" aria-label="Technology categories">
+              <span className="skills-filter-label">Category</span>
+              <button
+                type="button"
+                className={`skills-chip ${category === ALL ? 'skills-chip--active' : ''}`}
+                onClick={() => setCategoryFilter(ALL)}
+              >
+                All
+              </button>
+              {techCategories.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`skills-chip ${category === cat.id ? 'skills-chip--active' : ''}`}
+                  onClick={() => setCategoryFilter(cat.id)}
+                  title={cat.title}
+                >
+                  {cat.shortTitle}
+                </button>
+              ))}
+              {filtersActive ? (
+                <button
+                  type="button"
+                  className="skills-clear"
+                  onClick={clearFilters}
+                >
+                  <FontAwesomeIcon icon={faXmark} className="mr-1" />
+                  Clear filters
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="skills-main scrollbar-thin">
+          <div className="skills-main-inner">
+            <AnimatePresence mode="wait" initial={false}>
+              {selected ? (
+                <TechnologyDetail
+                  key={selected.id}
+                  tech={selected}
+                  onBack={() => setSelectedId(null)}
+                />
+              ) : filtered.length === 0 ? (
+                <div key="empty" className="skills-empty motion-smooth">
+                  <p className="skills-empty-title">No technologies match</p>
+                  <p className="skills-empty-desc">
+                    Try another search term or clear the category filter.
+                  </p>
+                  {filtersActive ? (
+                    <button
+                      type="button"
+                      className="skills-back"
+                      onClick={clearFilters}
+                    >
+                      Clear filters
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <div key="grid" className="skills-groups motion-smooth">
+                  {grouped.map(({ category: cat, items }) => (
+                    <section
+                      key={cat.id}
+                      className="skills-group"
+                      data-skills-category={cat.id}
+                      aria-labelledby={`skills-cat-${cat.id}`}
+                    >
+                      <header className="skills-group-header">
+                        <div>
+                          <h3
+                            id={`skills-cat-${cat.id}`}
+                            className="skills-group-title"
+                          >
+                            {cat.title}
+                          </h3>
+                          <p className="skills-group-desc">{cat.description}</p>
+                        </div>
+                        <span className="skills-group-count">
+                          {items.length}
+                        </span>
+                      </header>
+                      <div className="skills-grid">
+                        {items.map((tech) => (
+                          <TechnologyCard
+                            key={tech.id}
+                            tech={tech}
+                            selected={selectedId === tech.id}
+                            onSelect={setSelectedId}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </Window>
+  )
+}

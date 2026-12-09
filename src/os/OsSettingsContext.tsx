@@ -1,0 +1,397 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { applyAccent, DEFAULT_ACCENT } from './accents'
+import type {
+  AccentId,
+  DesktopIconSize,
+  DesktopPreferences,
+  OsControls,
+  SettingsSectionId,
+  ThemePreference,
+} from './types'
+import {
+  BRIGHTNESS,
+  DEFAULT_DESKTOP_PREFERENCES,
+  DEFAULT_OS_CONTROLS,
+  DOCK_ICON_SIZE,
+} from './types'
+import { resolveWorldClockCities } from './worldClock/cities'
+import { sanitizeWidgetCenterOrder } from './widgets/center'
+import {
+  getLiveWallpaperForTheme,
+  getLiveWallpaperPair,
+  getThemeForLiveWallpaper,
+  getWallpaperMeta,
+  isWallpaperId,
+  type WallpaperId,
+} from './wallpapers'
+import { useTheme, type Theme } from '../hooks/useTheme'
+
+type OsSettingsValue = {
+  themePreference: ThemePreference
+  setThemePreference: (pref: ThemePreference) => void
+  accent: AccentId
+  setAccent: (id: AccentId) => void
+  controls: OsControls
+  setControl: <K extends keyof OsControls>(key: K, value: OsControls[K]) => void
+  desktop: DesktopPreferences
+  setDesktop: <K extends keyof DesktopPreferences>(
+    key: K,
+    value: DesktopPreferences[K],
+  ) => void
+  setWallpaper: (id: WallpaperId) => void
+  settingsSection: SettingsSectionId
+  setSettingsSection: (section: SettingsSectionId) => void
+  resolvedTheme: Theme
+}
+
+const OsSettingsContext = createContext<OsSettingsValue | null>(null)
+
+const ACCENT_KEY = 'os-accent'
+const THEME_PREF_KEY = 'os-theme-pref'
+const DESKTOP_PREFS_KEY = 'os-desktop-prefs'
+const CONTROLS_KEY = 'os-controls'
+
+function readAccent(): AccentId {
+  const stored = localStorage.getItem(ACCENT_KEY)
+  if (
+    stored === 'violet' ||
+    stored === 'blue' ||
+    stored === 'cyan' ||
+    stored === 'pink' ||
+    stored === 'orange' ||
+    stored === 'green'
+  ) {
+    return stored
+  }
+  return DEFAULT_ACCENT
+}
+
+function readThemePref(): ThemePreference {
+  const stored = localStorage.getItem(THEME_PREF_KEY)
+  if (stored === 'light' || stored === 'dark' || stored === 'auto') return stored
+  return 'dark'
+}
+
+function clampDockIconSize(value: number) {
+  return Math.min(
+    DOCK_ICON_SIZE.max,
+    Math.max(DOCK_ICON_SIZE.min, Math.round(value)),
+  )
+}
+
+function isDesktopIconSize(value: unknown): value is DesktopIconSize {
+  return value === 'sm' || value === 'md' || value === 'lg'
+}
+
+function isTemperatureUnit(
+  value: unknown,
+): value is DesktopPreferences['weatherTemperatureUnit'] {
+  return value === 'celsius' || value === 'fahrenheit'
+}
+
+function cloneDefaultDesktopPreferences(): DesktopPreferences {
+  return {
+    ...DEFAULT_DESKTOP_PREFERENCES,
+    worldClockCities: resolveWorldClockCities(undefined),
+    widgetOrder: sanitizeWidgetCenterOrder(
+      DEFAULT_DESKTOP_PREFERENCES.widgetOrder,
+    ),
+  }
+}
+
+function readDesktopPreferences(): DesktopPreferences {
+  try {
+    const raw = localStorage.getItem(DESKTOP_PREFS_KEY)
+    if (!raw) return cloneDefaultDesktopPreferences()
+    const parsed = JSON.parse(raw) as Partial<DesktopPreferences>
+    return {
+      wallpaperId: isWallpaperId(parsed.wallpaperId)
+        ? parsed.wallpaperId
+        : DEFAULT_DESKTOP_PREFERENCES.wallpaperId,
+      showDesktopShortcuts:
+        typeof parsed.showDesktopShortcuts === 'boolean'
+          ? parsed.showDesktopShortcuts
+          : DEFAULT_DESKTOP_PREFERENCES.showDesktopShortcuts,
+      showWidgets:
+        typeof parsed.showWidgets === 'boolean'
+          ? parsed.showWidgets
+          : DEFAULT_DESKTOP_PREFERENCES.showWidgets,
+      showGreeting:
+        typeof parsed.showGreeting === 'boolean'
+          ? parsed.showGreeting
+          : DEFAULT_DESKTOP_PREFERENCES.showGreeting,
+      showProfileWidget:
+        typeof parsed.showProfileWidget === 'boolean'
+          ? parsed.showProfileWidget
+          : DEFAULT_DESKTOP_PREFERENCES.showProfileWidget,
+      showWeatherWidget:
+        typeof parsed.showWeatherWidget === 'boolean'
+          ? parsed.showWeatherWidget
+          : DEFAULT_DESKTOP_PREFERENCES.showWeatherWidget,
+      weatherTemperatureUnit: isTemperatureUnit(parsed.weatherTemperatureUnit)
+        ? parsed.weatherTemperatureUnit
+        : DEFAULT_DESKTOP_PREFERENCES.weatherTemperatureUnit,
+      showWorldClockWidget:
+        typeof parsed.showWorldClockWidget === 'boolean'
+          ? parsed.showWorldClockWidget
+          : DEFAULT_DESKTOP_PREFERENCES.showWorldClockWidget,
+      worldClockCities: resolveWorldClockCities(parsed.worldClockCities),
+      showCalendarWidget:
+        typeof parsed.showCalendarWidget === 'boolean'
+          ? parsed.showCalendarWidget
+          : DEFAULT_DESKTOP_PREFERENCES.showCalendarWidget,
+      showSystemMonitorWidget:
+        typeof parsed.showSystemMonitorWidget === 'boolean'
+          ? parsed.showSystemMonitorWidget
+          : DEFAULT_DESKTOP_PREFERENCES.showSystemMonitorWidget,
+      showFocusTimerWidget:
+        typeof parsed.showFocusTimerWidget === 'boolean'
+          ? parsed.showFocusTimerWidget
+          : DEFAULT_DESKTOP_PREFERENCES.showFocusTimerWidget,
+      widgetOrder: sanitizeWidgetCenterOrder(parsed.widgetOrder),
+      dockVisible:
+        typeof parsed.dockVisible === 'boolean'
+          ? parsed.dockVisible
+          : DEFAULT_DESKTOP_PREFERENCES.dockVisible,
+      dockIconSize:
+        typeof parsed.dockIconSize === 'number'
+          ? clampDockIconSize(parsed.dockIconSize)
+          : DEFAULT_DESKTOP_PREFERENCES.dockIconSize,
+      dockMagnification:
+        typeof parsed.dockMagnification === 'boolean'
+          ? parsed.dockMagnification
+          : DEFAULT_DESKTOP_PREFERENCES.dockMagnification,
+      reduceMotion:
+        typeof parsed.reduceMotion === 'boolean'
+          ? parsed.reduceMotion
+          : DEFAULT_DESKTOP_PREFERENCES.reduceMotion,
+      desktopIconSize: isDesktopIconSize(parsed.desktopIconSize)
+        ? parsed.desktopIconSize
+        : DEFAULT_DESKTOP_PREFERENCES.desktopIconSize,
+      windowAnimations:
+        typeof parsed.windowAnimations === 'boolean'
+          ? parsed.windowAnimations
+          : DEFAULT_DESKTOP_PREFERENCES.windowAnimations,
+    }
+  } catch {
+    return cloneDefaultDesktopPreferences()
+  }
+}
+
+function clampBrightness(value: number) {
+  return Math.min(
+    BRIGHTNESS.max,
+    Math.max(BRIGHTNESS.min, Math.round(value)),
+  )
+}
+
+function readControls(): OsControls {
+  try {
+    const raw = localStorage.getItem(CONTROLS_KEY)
+    if (!raw) return { ...DEFAULT_OS_CONTROLS }
+    const parsed = JSON.parse(raw) as Partial<OsControls>
+    return {
+      brightness:
+        typeof parsed.brightness === 'number'
+          ? clampBrightness(parsed.brightness)
+          : DEFAULT_OS_CONTROLS.brightness,
+    }
+  } catch {
+    return { ...DEFAULT_OS_CONTROLS }
+  }
+}
+
+function resolvePref(pref: ThemePreference): Theme {
+  if (pref === 'auto') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light'
+  }
+  return pref
+}
+
+export function OsSettingsProvider({ children }: { children: ReactNode }) {
+  const { theme, setTheme } = useTheme()
+  const [themePreference, setThemePreferenceState] =
+    useState<ThemePreference>(readThemePref)
+  const [accent, setAccentState] = useState<AccentId>(readAccent)
+  const [controls, setControls] = useState<OsControls>(readControls)
+  const [desktop, setDesktopState] = useState<DesktopPreferences>(
+    readDesktopPreferences,
+  )
+  const [settingsSection, setSettingsSection] =
+    useState<SettingsSectionId>('appearance')
+  const themeWallpaperReadyRef = useRef(false)
+
+  useEffect(() => {
+    applyAccent(accent, theme)
+  }, [accent, theme])
+
+  useEffect(() => {
+    const resolved = resolvePref(themePreference)
+    if (resolved !== theme) setTheme(resolved)
+  }, [themePreference, theme, setTheme])
+
+  useEffect(() => {
+    if (themePreference !== 'auto') return
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => setTheme(mq.matches ? 'dark' : 'light')
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [themePreference, setTheme])
+
+  // Theme changes drive the active live wallpaper couple (Flow, Dragon, …).
+  // Skip the initial mount so a manually chosen CSS/photo wallpaper can persist
+  // across reload; still fix a mismatched live couple on boot (e.g. Celestial
+  // Dragon while dark → Azure Dragon).
+  useEffect(() => {
+    if (!themeWallpaperReadyRef.current) {
+      themeWallpaperReadyRef.current = true
+      setDesktopState((prev) => {
+        const pairedTheme = getThemeForLiveWallpaper(prev.wallpaperId)
+        if (pairedTheme && pairedTheme !== theme) {
+          return {
+            ...prev,
+            wallpaperId: getLiveWallpaperForTheme(theme, prev.wallpaperId),
+          }
+        }
+        return prev
+      })
+      return
+    }
+
+    setDesktopState((prev) => {
+      // Only swap within a live couple; leave CSS/photo selections alone.
+      if (!getLiveWallpaperPair(prev.wallpaperId)) return prev
+      const nextWallpaper = getLiveWallpaperForTheme(theme, prev.wallpaperId)
+      return prev.wallpaperId === nextWallpaper
+        ? prev
+        : { ...prev, wallpaperId: nextWallpaper }
+    })
+  }, [theme])
+
+  useEffect(() => {
+    localStorage.setItem(DESKTOP_PREFS_KEY, JSON.stringify(desktop))
+    document.documentElement.dataset.wallpaper = desktop.wallpaperId
+    document.documentElement.dataset.wallpaperKind = getWallpaperMeta(
+      desktop.wallpaperId,
+    ).kind
+    document.documentElement.dataset.reduceMotion = desktop.reduceMotion
+      ? 'true'
+      : 'false'
+    document.documentElement.style.setProperty(
+      '--dock-icon-size',
+      `${desktop.dockIconSize}px`,
+    )
+  }, [desktop])
+
+  useEffect(() => {
+    localStorage.setItem(CONTROLS_KEY, JSON.stringify(controls))
+  }, [controls])
+
+  const setThemePreference = useCallback((pref: ThemePreference) => {
+    localStorage.setItem(THEME_PREF_KEY, pref)
+    setThemePreferenceState(pref)
+  }, [])
+
+  const setAccent = useCallback((id: AccentId) => {
+    localStorage.setItem(ACCENT_KEY, id)
+    setAccentState(id)
+  }, [])
+
+  const setControl = useCallback(
+    <K extends keyof OsControls>(key: K, value: OsControls[K]) => {
+      setControls((prev) => {
+        const nextValue =
+          key === 'brightness' && typeof value === 'number'
+            ? (clampBrightness(value) as OsControls[K])
+            : value
+        return { ...prev, [key]: nextValue }
+      })
+    },
+    [],
+  )
+
+  const setDesktop = useCallback(
+    <K extends keyof DesktopPreferences>(
+      key: K,
+      value: DesktopPreferences[K],
+    ) => {
+      setDesktopState((prev) => {
+        let nextValue = value
+        if (key === 'dockIconSize' && typeof value === 'number') {
+          nextValue = clampDockIconSize(value) as DesktopPreferences[K]
+        } else if (key === 'widgetOrder') {
+          nextValue = sanitizeWidgetCenterOrder(
+            value,
+          ) as DesktopPreferences[K]
+        }
+        return { ...prev, [key]: nextValue }
+      })
+    },
+    [],
+  )
+
+  const setWallpaper = useCallback(
+    (id: WallpaperId) => {
+      setDesktopState((prev) => ({ ...prev, wallpaperId: id }))
+      const pairedTheme = getThemeForLiveWallpaper(id)
+      if (pairedTheme) {
+        localStorage.setItem(THEME_PREF_KEY, pairedTheme)
+        setThemePreferenceState(pairedTheme)
+      }
+    },
+    [],
+  )
+
+  const value = useMemo(
+    () => ({
+      themePreference,
+      setThemePreference,
+      accent,
+      setAccent,
+      controls,
+      setControl,
+      desktop,
+      setDesktop,
+      setWallpaper,
+      settingsSection,
+      setSettingsSection,
+      resolvedTheme: theme,
+    }),
+    [
+      themePreference,
+      setThemePreference,
+      accent,
+      setAccent,
+      controls,
+      setControl,
+      desktop,
+      setDesktop,
+      setWallpaper,
+      settingsSection,
+      theme,
+    ],
+  )
+
+  return (
+    <OsSettingsContext.Provider value={value}>{children}</OsSettingsContext.Provider>
+  )
+}
+
+export function useOsSettings() {
+  const ctx = useContext(OsSettingsContext)
+  if (!ctx) {
+    throw new Error('useOsSettings must be used within OsSettingsProvider')
+  }
+  return ctx
+}
