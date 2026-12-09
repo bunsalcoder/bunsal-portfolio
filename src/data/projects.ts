@@ -212,3 +212,12 @@ export const PROJECT_ACCENT_CSS: Record<ProjectAccentTone, string> = {
 export function getProjectById(id: string): Project | undefined {
   return projects.find((project) => project.id === id)
 }
+
+/** Featured projects first; stable order otherwise. */
+export function sortProjectsForBrowse(items: Project[]): Project[] {
+  return [...items].sort((a, b) => {
+    const featuredDelta = Number(Boolean(b.featured)) - Number(Boolean(a.featured))
+    if (featuredDelta !== 0) return featuredDelta
+    return 0
+  })
+}

@@ -4,7 +4,14 @@ import profileDark from '../../../assets/profile.jpg'
 import profileLight from '../../../assets/profile-light.jpg'
 import { site } from '../../../data/site'
 import { verifiedSocialLinks } from '../../../data/social'
+import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+
+const PROFILE_SHORTCUTS: { id: string; label: string; appId: AppId }[] = [
+  { id: 'projects', label: 'Projects', appId: 'projects' },
+  { id: 'resume', label: 'Resume', appId: 'resume' },
+  { id: 'contact', label: 'Contact', appId: 'contact' },
+]
 
 export default function ProfileWidget() {
   const { openApp } = useWindowManager()
@@ -43,7 +50,7 @@ export default function ProfileWidget() {
           <FontAwesomeIcon icon={faCheck} />
         </span>
       </div>
-      <p className="type-label mt-0.5 text-text-muted">Full-Stack Developer</p>
+      <p className="type-label mt-0.5 text-text-muted">{site.role}</p>
 
       <div className="mt-3 flex items-center justify-center gap-1.5">
         {verifiedSocialLinks.map((s) => (
@@ -57,6 +64,22 @@ export default function ProfileWidget() {
           >
             <FontAwesomeIcon icon={s.icon} className="text-[13px]" />
           </a>
+        ))}
+      </div>
+
+      <div
+        className="os-profile-shortcuts"
+        aria-label="Portfolio shortcuts"
+      >
+        {PROFILE_SHORTCUTS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="os-profile-shortcut"
+            onClick={() => openApp(item.appId)}
+          >
+            {item.label}
+          </button>
         ))}
       </div>
     </aside>

@@ -209,6 +209,44 @@ export async function openAppSwitcher(page: Page) {
   return switcher
 }
 
+/** Open Spotlight via Ctrl+K. */
+export async function openSpotlight(page: Page) {
+  await page.keyboard.press('Control+KeyK')
+  const dialog = page.getByRole('dialog', { name: 'Spotlight Search' })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+/**
+ * Open Mission Control via Ctrl+Shift+ArrowUp.
+ * (Ctrl+Shift+M remains Restore Minimized Windows.)
+ * Blurs editable fields first — the chord intentionally ignores typing targets.
+ */
+export async function openMissionControl(page: Page) {
+  await page.evaluate(() => {
+    const el = document.activeElement
+    if (el instanceof HTMLElement) el.blur()
+  })
+  await page.keyboard.press('Control+Shift+ArrowUp')
+  const dialog = page.getByRole('dialog', { name: 'Mission Control' })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+export async function closeMissionControl(page: Page) {
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByRole('dialog', { name: 'Mission Control' }),
+  ).toHaveCount(0)
+}
+
+export async function closeSpotlight(page: Page) {
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByRole('dialog', { name: 'Spotlight Search' }),
+  ).toHaveCount(0)
+}
+
 export async function confirmAppSwitcher(page: Page) {
   await page.keyboard.up('Alt')
   await page.keyboard.up('Control')

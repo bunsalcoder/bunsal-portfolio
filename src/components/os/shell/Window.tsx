@@ -161,13 +161,16 @@ export default function Window({
     toggleMaximize,
     setWindowRect,
     isActive,
+    isOnActiveDesktop,
   } = useWindowManager()
   const reduced = useOsReducedMotion()
   const win = windows[id]
   const meta = APP_BY_ID[id]
   /** Keep the frame mounted while the app is open so minimize can disable hits immediately. */
   const mounted = win.open
-  const shown = mounted && !win.minimized
+  const onActiveDesktop = isOnActiveDesktop(id)
+  /** Hidden on inactive virtual desktops without closing or remounting the app. */
+  const shown = mounted && !win.minimized && onActiveDesktop
   const active = isActive(id)
 
   const [desktop, setDesktop] = useState(() => isDesktopViewport())
@@ -347,7 +350,9 @@ export default function Window({
           aria-hidden={shown ? undefined : true}
           data-active={active ? 'true' : 'false'}
           data-maximized={win.maximized ? 'true' : 'false'}
-          data-minimized={shown ? 'false' : 'true'}
+          data-minimized={win.minimized ? 'true' : 'false'}
+          data-desktop-id={win.desktopId}
+          data-desktop-hidden={onActiveDesktop ? 'false' : 'true'}
           initial={reduced ? false : { opacity: 0, scale: 0.985 }}
           animate={{
             opacity: shown ? 1 : 0,

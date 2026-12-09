@@ -9,6 +9,8 @@
 
 export type ShortcutId =
   | 'switchApps'
+  | 'spotlight'
+  | 'missionControl'
   | 'escape'
   | 'closeWindow'
   | 'minimizeWindow'
@@ -16,6 +18,9 @@ export type ShortcutId =
   | 'toggleMaximize'
   | 'showDesktop'
   | 'openSettings'
+  | 'nextDesktop'
+  | 'previousDesktop'
+  | 'createDesktop'
 
 export type ShortcutDef = {
   id: ShortcutId
@@ -51,12 +56,34 @@ export const OS_SHORTCUTS: readonly ShortcutDef[] = [
       'Host OS often intercepts Alt+Tab (and sometimes Ctrl+Alt+Tab) before the page receives the event — a browser app cannot override that. When keys reach the page, Alt+Tab / Shift+Alt+Tab cycle forward/back; Ctrl+Alt+Tab is the in-app fallback chord. If the window blurs mid-hold (typical OS takeover), the in-app switcher cancels without activating. Alternatives: bottom Dock, desktop side-nav icons, or click a window titlebar.',
   },
   {
+    id: 'spotlight',
+    label: 'Ctrl + K / Super + Space',
+    action:
+      'Open or close Spotlight universal search. Search applications, projects, portfolio destinations, and desktop actions. Arrow keys move the selection; Enter opens the selected result; Escape closes.',
+    context:
+      'All viewports. Ignored while typing in inputs/textareas/contenteditable outside Spotlight itself. Ctrl+K is the reliable chord; Super/Meta+Space is attempted when the browser delivers it.',
+    enabled: true,
+    note:
+      'Host OS and browsers often intercept Super/Meta+Space (system Spotlight, launcher, or input-source switching) before the page receives it — that cannot be overridden in-browser. Prefer Ctrl+K, or the Dock / mobile dock Search button. Key repeat on the open chord is ignored to avoid flicker.',
+  },
+  {
+    id: 'missionControl',
+    label: 'Ctrl/Cmd + Shift + ↑',
+    action:
+      'Open or close Mission Control (open window overview). Select a preview to focus and restore a window; use per-card actions to minimize, maximize/restore, or close. Arrow keys move the selection; Enter focuses; Escape closes.',
+    context:
+      'All viewports. Ignored while typing in inputs/textareas/contenteditable outside Mission Control itself. Also available from the desktop context menu and Spotlight actions.',
+    enabled: true,
+    note:
+      'Ctrl/Cmd+Shift+M remains Restore Minimized Windows. Prefer Ctrl/Cmd+Shift+ArrowUp for Mission Control to avoid that conflict. Host OS gestures (trackpad Mission Control) are not available in-browser.',
+  },
+  {
     id: 'escape',
     label: 'Escape',
     action:
-      'Dismiss the App Switcher, desktop context menu, or menubar popover panels. Does not close application windows.',
+      'Dismiss Spotlight, Launchpad, Mission Control, the App Switcher, desktop context menu, or menubar popover panels. Does not close application windows.',
     context:
-      'Desktop shell overlays and the App Switcher. Window-management chords elsewhere skip editable fields; Escape for the switcher is also handled by the switcher overlay itself.',
+      'Desktop shell overlays, Spotlight, Launchpad, Mission Control, and the App Switcher. Window-management chords elsewhere skip editable fields; Escape for overlays is also handled by the overlays themselves.',
     enabled: true,
     note:
       'Rarely intercepted. Prefer traffic-light close / Dock for closing or switching apps.',
@@ -120,6 +147,39 @@ export const OS_SHORTCUTS: readonly ShortcutDef[] = [
     enabled: true,
     note:
       'Often reserved by the browser for its own Settings / Preferences page; preventDefault is attempted but may not win. Alternatives: Dock → System Settings, desktop side-nav Settings icon, or empty-desktop context menu → System Settings.',
+  },
+  {
+    id: 'nextDesktop',
+    label: 'Ctrl + Alt + →',
+    action:
+      'Switch to the next virtual desktop (wraps from last to first). Windows on other desktops stay open and retain state.',
+    context:
+      'All viewports. Ignored while typing in inputs/textareas/contenteditable. Also available from the menubar workspace indicator and Mission Control desktop strip.',
+    enabled: true,
+    note:
+      'Uses Ctrl+Alt (not Cmd) so macOS Mission Control / Spaces chords are less likely to collide. Host OS may still intercept some Ctrl+Alt combinations. Alternatives: menubar desktop indicator, Mission Control strip.',
+  },
+  {
+    id: 'previousDesktop',
+    label: 'Ctrl + Alt + ←',
+    action:
+      'Switch to the previous virtual desktop (wraps from first to last). Windows on other desktops stay open and retain state.',
+    context:
+      'All viewports. Ignored while typing in inputs/textareas/contenteditable. Also available from the menubar workspace indicator and Mission Control desktop strip.',
+    enabled: true,
+    note:
+      'Paired with Ctrl+Alt+→. Prefer the menubar workspace control when the host OS steals the chord.',
+  },
+  {
+    id: 'createDesktop',
+    label: 'Ctrl + Shift + Alt + N',
+    action:
+      'Create a new virtual desktop and switch to it (up to the soft maximum).',
+    context:
+      'All viewports. Ignored while typing in inputs/textareas/contenteditable, and while shell overlays that own keys are open.',
+    enabled: true,
+    note:
+      'Falls back to Mission Control “New Desktop” or the menubar workspace menu when the chord is unavailable.',
   },
 ] as const
 

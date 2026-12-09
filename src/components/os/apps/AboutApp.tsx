@@ -1,6 +1,8 @@
 import {
+  faArrowRight,
   faBriefcase,
   faEnvelope,
+  faFileLines,
   faGraduationCap,
   faLanguage,
   faLocationDot,
@@ -25,6 +27,7 @@ import {
 } from '../../../data/about'
 import { experience } from '../../../data/experience'
 import { education, focusAreas, site } from '../../../data/site'
+import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import Window from '../shell/Window'
 
@@ -74,6 +77,27 @@ function SectionHeader({
         <p className="about-section-desc">{description}</p>
       ) : null}
     </header>
+  )
+}
+
+function AppJump({
+  appId,
+  label,
+  onOpen,
+}: {
+  appId: AppId
+  label: string
+  onOpen: (id: AppId) => void
+}) {
+  return (
+    <button
+      type="button"
+      className="about-app-jump"
+      onClick={() => onOpen(appId)}
+    >
+      <span>{label}</span>
+      <FontAwesomeIcon icon={faArrowRight} />
+    </button>
   )
 }
 
@@ -149,7 +173,7 @@ export default function AboutApp() {
         </div>
         <div className="about-identity-copy">
           <p className="about-identity-name">{site.name}</p>
-          <p className="about-identity-role">Full-Stack Developer</p>
+          <p className="about-identity-role">{site.role}</p>
           <p className="about-identity-status">
             <span className="about-status-dot" aria-hidden />
             {site.status}
@@ -185,14 +209,24 @@ export default function AboutApp() {
           <FontAwesomeIcon icon={faLanguage} className="about-meta-icon" />
           <span>{aboutLanguages}</span>
         </div>
-        <button
-          type="button"
-          className="about-contact-btn"
-          onClick={() => openApp('contact')}
-        >
-          <FontAwesomeIcon icon={faEnvelope} />
-          Contact
-        </button>
+        <div className="about-sidebar-actions">
+          <button
+            type="button"
+            className="about-contact-btn"
+            onClick={() => openApp('resume')}
+          >
+            <FontAwesomeIcon icon={faFileLines} />
+            Resume
+          </button>
+          <button
+            type="button"
+            className="about-contact-btn about-contact-btn--accent"
+            onClick={() => openApp('contact')}
+          >
+            <FontAwesomeIcon icon={faEnvelope} />
+            Contact
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -243,8 +277,14 @@ export default function AboutApp() {
                 <ul className="about-focus-list">
                   {focusAreas.map((area) => (
                     <li key={area.id}>
-                      <span className="about-focus-title">{area.title}</span>
-                      <span className="about-focus-note">{area.note}</span>
+                      <button
+                        type="button"
+                        className="about-focus-link"
+                        onClick={() => openApp('projects')}
+                      >
+                        <span className="about-focus-title">{area.title}</span>
+                        <span className="about-focus-note">{area.note}</span>
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -271,13 +311,13 @@ export default function AboutApp() {
           <SectionBlock id="journey" delay={0.06}>
             <SectionHeader
               title="Career Journey"
-              description="Verified roles and periods from the portfolio."
+              description="Verified roles and periods — full detail lives in Experience."
             />
-            <ol className="about-timeline">
+            <ol className="about-timeline about-timeline--compact">
               {experience.map((item) => (
                 <li key={item.id} className="about-timeline-item">
                   <span className="about-timeline-dot" aria-hidden />
-                  <div className="about-timeline-card">
+                  <div className="about-timeline-card about-timeline-card--compact">
                     <div className="about-timeline-top">
                       <div>
                         <h4 className="about-timeline-role">{item.position}</h4>
@@ -285,38 +325,28 @@ export default function AboutApp() {
                       </div>
                       <p className="about-timeline-period">{item.period}</p>
                     </div>
-                    <p className="about-timeline-desc">{item.description}</p>
-                    {item.highlights.length > 0 ? (
-                      <ul className="about-timeline-highlights">
-                        {item.highlights.slice(0, 3).map((highlight) => (
-                          <li key={highlight}>{highlight}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    <div className="about-chip-row">
-                      {item.technologies.slice(0, 6).map((tech) => (
-                        <span key={tech} className="about-chip">
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
                   </div>
                 </li>
               ))}
             </ol>
+            <AppJump
+              appId="experience"
+              label="Open Experience"
+              onOpen={openApp}
+            />
           </SectionBlock>
 
           <SectionBlock id="expertise" delay={0.08}>
             <SectionHeader
               title="Technical Expertise"
-              description="Technologies used across roles and public projects."
+              description="A snapshot of technologies used across roles and public projects."
             />
-            <div className="about-expertise-grid">
-              {aboutExpertise.map((category) => (
+            <div className="about-expertise-grid about-expertise-grid--teaser">
+              {aboutExpertise.slice(0, 4).map((category) => (
                 <div key={category.id} className="about-expertise-group">
                   <h4 className="about-expertise-title">{category.title}</h4>
                   <div className="about-chip-row">
-                    {category.skills.map((skill) => (
+                    {category.skills.slice(0, 5).map((skill) => (
                       <span key={skill} className="about-chip about-chip--tech">
                         {skill}
                       </span>
@@ -325,6 +355,11 @@ export default function AboutApp() {
                 </div>
               ))}
             </div>
+            <AppJump
+              appId="skills"
+              label="Open Tech Stack"
+              onOpen={openApp}
+            />
           </SectionBlock>
 
           <SectionBlock id="interests" delay={0.1}>

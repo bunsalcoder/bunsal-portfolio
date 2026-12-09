@@ -1,7 +1,9 @@
 import { faBluetooth } from '@fortawesome/free-brands-svg-icons'
 import {
   faBell,
+  faLayerGroup,
   faMoon,
+  faPlus,
   faSliders,
   faSun,
   faTableCells,
@@ -12,7 +14,6 @@ import {
   useCallback,
   useEffect,
   useId,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -20,15 +21,16 @@ import {
 import { APP_BY_ID } from '../../../os/apps'
 import { useNotifications } from '../../../os/NotificationContext'
 import { useOsSettings } from '../../../os/OsSettingsContext'
-import type { AppId } from '../../../os/types'
+import {
+  useShellPanels,
+  type ShellPanelId,
+} from '../../../os/ShellPanelsContext'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import ControlCenter from './ControlCenter'
 import NotificationCenter from './NotificationCenter'
 import WidgetCenter from './WidgetCenter'
 
 const MENUS = ['File', 'Edit', 'View', 'Window'] as const
-
-type PanelId = 'menu' | 'theme' | 'notify' | 'widgets' | 'control' | null
 
 function formatClock(date: Date) {
   return date.toLocaleString(undefined, {
@@ -38,23 +40,6 @@ function formatClock(date: Date) {
     hour: 'numeric',
     minute: '2-digit',
   })
-}
-
-function useFrontmostApp(
-  windows: ReturnType<typeof useWindowManager>['windows'],
-): AppId | null {
-  return useMemo(() => {
-    let topId: AppId | null = null
-    let topZ = -1
-    for (const id of Object.keys(windows) as AppId[]) {
-      const w = windows[id]
-      if (w.open && !w.minimized && w.zIndex > topZ) {
-        topZ = w.zIndex
-        topId = id
-      }
-    }
-    return topId
-  }, [windows])
 }
 
 function MenubarPanel({
@@ -90,16 +75,34 @@ export default function MenuBar() {
     resolvedTheme,
     setSettingsSection,
   } = useOsSettings()
-  const { windows, openApp } = useWindowManager()
+  const {
+    openApp,
+    frontmostAppId,
+    desktops,
+    activeDesktopId,
+    activeDesktop,
+    switchDesktop,
+    createDesktop,
+    canCreateDesktop,
+  } = useWindowManager()
   const { unreadCount } = useNotifications()
-  const frontmost = useFrontmostApp(windows)
+  const {
+    openPanel,
+    setOpenPanel,
+    togglePanel: toggleShellPanel,
+  } = useShellPanels()
+  const frontmost = frontmostAppId
   const [now, setNow] = useState(() => new Date())
-  const [openPanel, setOpenPanel] = useState<PanelId>(null)
   const [activeMenu, setActiveMenu] = useState<(typeof MENUS)[number] | null>(
     null,
   )
   const barRef = useRef<HTMLElement>(null)
   const reactId = useId()
+  const activeDesktopIndex = Math.max(
+    0,
+    desktops.findIndex((desk) => desk.id === activeDesktopId),
+  )
+  const spacesLabel = activeDesktop?.name ?? 'Desktop'
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30_000)
@@ -135,12 +138,15 @@ export default function MenuBar() {
       window.removeEventListener('mousedown', onPointer)
       window.removeEventListener('keydown', onKey, true)
     }
-  }, [openPanel])
+  }, [openPanel, setOpenPanel])
 
-  const togglePanel = useCallback((panel: Exclude<PanelId, null>) => {
-    setOpenPanel((prev) => (prev === panel ? null : panel))
-    setActiveMenu(null)
-  }, [])
+  const togglePanel = useCallback(
+    (panel: Exclude<ShellPanelId, null>) => {
+      toggleShellPanel(panel)
+      setActiveMenu(null)
+    },
+    [toggleShellPanel],
+  )
 
   const activeName = frontmost ? APP_BY_ID[frontmost].title : 'Desktop'
   const themeLabel = resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'
@@ -170,6 +176,86 @@ export default function MenuBar() {
         >
           {activeName}
         </span>
+
+        <div className="relative">
+          <button
+            type="button"
+            id={`${reactId}-spaces`}
+            aria-label={`Virtual desktop: ${spacesLabel}`}
+            aria-expanded={openPanel === 'spaces'}
+            aria-controls={`${reactId}-spaces-panel`}
+            title={`${spacesLabel} (${activeDesktopIndex + 1}/${Math.max(desktops.length, 1)})`}
+            onClick={() => togglePanel('spaces')}
+            className={`type-menubar flex max-w-[9.5rem] items-center gap-1.5 rounded-md px-1.5 py-1 text-text-muted transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text sm:max-w-[11rem] ${
+              openPanel === 'spaces'
+                ? 'bg-[color-mix(in_srgb,var(--text)_10%,transparent)] text-text'
+                : ''
+            }`}
+          >
+            <FontAwesomeIcon icon={faLayerGroup} className="text-[11px]" />
+            <span className="truncate font-medium">{spacesLabel}</span>
+            <span
+              className="hidden tabular-nums text-text-soft sm:inline"
+              aria-hidden
+            >
+              {activeDesktopIndex + 1}/{Math.max(desktops.length, 1)}
+            </span>
+          </button>
+          {openPanel === 'spaces' ? (
+            <MenubarPanel
+              id={`${reactId}-spaces-panel`}
+              labelledBy={`${reactId}-spaces`}
+              align="left"
+            >
+              <p className="type-label mb-2 text-text-soft">Desktops</p>
+              <div
+                className="flex flex-col gap-1"
+                role="listbox"
+                aria-label="Virtual desktops"
+              >
+                {desktops.map((desk, index) => {
+                  const selected = desk.id === activeDesktopId
+                  return (
+                    <button
+                      key={desk.id}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      data-desktop-id={desk.id}
+                      onClick={() => {
+                        switchDesktop(desk.id)
+                        setOpenPanel(null)
+                      }}
+                      className={`type-label flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left transition-colors duration-[var(--duration-fast)] ${
+                        selected
+                          ? 'bg-[var(--accent-muted)] text-text'
+                          : 'bg-[color-mix(in_srgb,var(--text)_6%,transparent)] text-text-muted hover:text-text'
+                      }`}
+                    >
+                      <span className="min-w-0 truncate">{desk.name}</span>
+                      <span className="shrink-0 tabular-nums text-text-soft">
+                        {index + 1}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+              {canCreateDesktop ? (
+                <button
+                  type="button"
+                  className="type-description mt-2 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-text-muted transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-text"
+                  onClick={() => {
+                    createDesktop()
+                    setOpenPanel(null)
+                  }}
+                >
+                  <FontAwesomeIcon icon={faPlus} className="text-[10px]" />
+                  New Desktop
+                </button>
+              ) : null}
+            </MenubarPanel>
+          ) : null}
+        </div>
 
         <nav className="relative hidden items-center gap-0.5 lg:flex" aria-label="Menu">
           {MENUS.map((label) => {

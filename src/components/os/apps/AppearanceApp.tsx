@@ -500,7 +500,7 @@ export default function AppearanceApp() {
           </PrefCard>
           <PrefCard
             title="Desktop greeting"
-            description="Center greeting message on large screens."
+            description="Show greeting message on large screens."
           >
             <Toggle
               label="Desktop greeting"
@@ -801,7 +801,7 @@ export default function AppearanceApp() {
       content = (
         <SectionFrame
           title="Keyboard"
-          description="Desktop shortcuts from the shared OS_SHORTCUTS registry. Chords apply on viewports ≥1024px; native OS or browser shortcuts may intercept combinations before the page receives them."
+          description="Desktop shortcuts from the shared OS_SHORTCUTS registry. Window-management chords apply on viewports ≥1024px; Spotlight (Ctrl+K) works on all viewports. Native OS or browser shortcuts may intercept combinations before the page receives them."
         >
           <div className="settings-note">
             App Switcher: prefer{' '}
