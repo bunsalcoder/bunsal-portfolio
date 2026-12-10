@@ -120,3 +120,17 @@ export function moveWidgetCenterOrder(
   next[index] = swap
   return next
 }
+
+/**
+ * Mobile dashboard presentation order — keeps relative preference order but
+ * demotes System Monitor so Weather / World Clock / Calendar / Focus Timer
+ * stay more prominent. Does not mutate persisted desktop prefs.
+ */
+export function mobileDashboardWidgetOrder(
+  order: readonly WidgetCenterId[],
+): WidgetCenterId[] {
+  const sanitized = sanitizeWidgetCenterOrder(order)
+  const primary = sanitized.filter((id) => id !== 'systemMonitor')
+  const secondary = sanitized.filter((id) => id === 'systemMonitor')
+  return [...primary, ...secondary]
+}

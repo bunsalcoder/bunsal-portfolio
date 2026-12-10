@@ -10,11 +10,13 @@ import MobileGreeting from './MobileGreeting'
 
 type MobileHomeScreenProps = {
   onOpenApp: (id: AppId) => void
+  onOpenWidgets: () => void
   visible: boolean
 }
 
 export default function MobileHomeScreen({
   onOpenApp,
+  onOpenWidgets,
   visible,
 }: MobileHomeScreenProps) {
   const { windows } = useWindowManager()
@@ -25,7 +27,18 @@ export default function MobileHomeScreen({
       aria-hidden={visible ? undefined : true}
     >
       <div className="os-mobile-home-header">
-        <MobileGreeting />
+        <div className="os-mobile-home-header-row">
+          <MobileGreeting />
+          <button
+            type="button"
+            className="os-mobile-widgets-entry"
+            aria-label="Widgets"
+            onClick={onOpenWidgets}
+          >
+            <MacDockIcon kind="widgets" size={40} />
+            <span className="os-mobile-widgets-entry-label">Widgets</span>
+          </button>
+        </div>
       </div>
 
       <div className="os-mobile-home-scroll">

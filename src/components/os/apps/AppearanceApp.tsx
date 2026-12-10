@@ -286,10 +286,20 @@ export default function AppearanceApp() {
     setSettingsStartInDetail(false)
   }, [])
 
+  // Touch-first mobile Settings: hide keyboard shortcut docs/config from nav
+  // and search. Desktop keeps the full Keyboard section unchanged.
+  const settingsNav = useMemo(
+    () =>
+      presentation === 'mobile'
+        ? NAV.filter((item) => item.id !== 'keyboard')
+        : NAV,
+    [presentation],
+  )
+
   const filteredNav = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return NAV
-    return NAV.filter((item) => {
+    if (!q) return settingsNav
+    return settingsNav.filter((item) => {
       if (
         item.label.toLowerCase().includes(q) ||
         item.id.toLowerCase().includes(q)
@@ -306,7 +316,13 @@ export default function AppearanceApp() {
       }
       return false
     })
-  }, [query])
+  }, [query, settingsNav])
+
+  // Keyboard content is desktop-only; keep mobile on a touch-relevant section.
+  const activeSection: SettingsSectionId =
+    presentation === 'mobile' && settingsSection === 'keyboard'
+      ? 'appearance'
+      : settingsSection
 
   const sidebar = (
     <div className="settings-sidebar">
@@ -336,7 +352,7 @@ export default function AppearanceApp() {
 
       <nav className="settings-nav" aria-label="Settings categories">
         {filteredNav.map((item) => {
-          const active = settingsSection === item.id
+          const active = activeSection === item.id
           return (
             <button
               key={item.id}
@@ -357,7 +373,7 @@ export default function AppearanceApp() {
   )
 
   let content: ReactNode
-  switch (settingsSection) {
+  switch (activeSection) {
     case 'appearance':
       content = (
         <SectionFrame
@@ -899,7 +915,7 @@ export default function AppearanceApp() {
       )
       break
     default: {
-      const _exhaustive: never = settingsSection
+      const _exhaustive: never = activeSection
       content = _exhaustive
       break
     }
@@ -923,7 +939,7 @@ export default function AppearanceApp() {
           nav={filteredNav}
           query={query}
           onQueryChange={setQuery}
-          section={settingsSection}
+          section={activeSection}
           onSelectSection={setSettingsSection}
           content={content}
           onHome={() => mobileShell?.goHome()}
