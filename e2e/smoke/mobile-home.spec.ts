@@ -124,9 +124,9 @@ test.describe('Mobile home screen & dock (BUN-054)', () => {
 
     await page
       .getByRole('navigation', { name: 'Mobile Dock' })
-      .getByRole('button', { name: 'Projects' })
+      .getByRole('button', { name: 'Resume' })
       .click()
-    await expect(page.locator('[data-os-mobile-app="projects"]')).toBeVisible()
+    await expect(page.locator('[data-os-mobile-app="resume"]')).toBeVisible()
   })
 
   test('desktop shell remains unchanged at desktop viewport', async ({

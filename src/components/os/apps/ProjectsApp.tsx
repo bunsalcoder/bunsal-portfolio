@@ -3,6 +3,7 @@ import {
   faArrowLeft,
   faArrowRight,
   faCheck,
+  faChevronDown,
   faExternalLink,
   faMagnifyingGlass,
   faXmark,
@@ -249,6 +250,7 @@ export default function ProjectsApp() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryFilter>(ALL)
   const [technology, setTechnology] = useState<string>(ALL)
+  const [techFiltersOpen, setTechFiltersOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [seenDeepLinkRequestId, setSeenDeepLinkRequestId] = useState<
     number | null
@@ -291,8 +293,12 @@ export default function ProjectsApp() {
 
   const selected = selectedId ? (getProjectById(selectedId) ?? null) : null
 
-  const filtersActive =
-    category !== ALL || technology !== ALL || query.trim().length > 0
+  const queryActive = query.trim().length > 0
+  const categoryActive = category !== ALL
+  const technologyActive = technology !== ALL
+  const filtersActive = categoryActive || technologyActive || queryActive
+  const activeFilterCount =
+    (categoryActive ? 1 : 0) + (technologyActive ? 1 : 0) + (queryActive ? 1 : 0)
 
   const clearFilters = () => {
     setQuery('')
@@ -360,22 +366,44 @@ export default function ProjectsApp() {
                 Open Experience
               </button>
             </p>
-            <div className="projects-search">
-              <FontAwesomeIcon
-                icon={faMagnifyingGlass}
-                className="projects-search-icon"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name or description"
-                className="projects-search-input"
-                aria-label="Search projects"
-              />
+
+            <div className="projects-filter-toolbar">
+              <div className="projects-search">
+                <FontAwesomeIcon
+                  icon={faMagnifyingGlass}
+                  className="projects-search-icon"
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search by name or description"
+                  className="projects-search-input"
+                  aria-label="Search projects"
+                />
+              </div>
+              {filtersActive ? (
+                <div className="projects-filter-meta">
+                  <span className="projects-filter-count" aria-live="polite">
+                    {activeFilterCount} active
+                  </span>
+                  <button
+                    type="button"
+                    className="projects-clear"
+                    onClick={clearFilters}
+                  >
+                    <FontAwesomeIcon icon={faXmark} className="mr-1" />
+                    Reset
+                  </button>
+                </div>
+              ) : null}
             </div>
 
-            <div className="projects-filter-row">
+            <div
+              className="projects-filter-row projects-filter-row--primary"
+              role="group"
+              aria-label="Category"
+            >
               <span className="projects-filter-label">Category</span>
               <button
                 type="button"
@@ -396,34 +424,59 @@ export default function ProjectsApp() {
               ))}
             </div>
 
-            <div className="projects-filter-row">
-              <span className="projects-filter-label">Tech</span>
-              <button
-                type="button"
-                className={`projects-chip projects-chip--tech ${technology === ALL ? 'projects-chip--active' : ''}`}
-                onClick={() => setTechnology(ALL)}
-              >
-                All
-              </button>
-              {technologies.slice(0, 8).map((tech) => (
-                <button
-                  key={tech}
-                  type="button"
-                  className={`projects-chip projects-chip--tech ${technology === tech ? 'projects-chip--active' : ''}`}
-                  onClick={() => setTechnology(tech)}
-                >
-                  {tech}
-                </button>
-              ))}
-              {filtersActive ? (
+            <div className="projects-tech-panel">
+              <div className="projects-tech-summary">
                 <button
                   type="button"
-                  className="projects-clear"
-                  onClick={clearFilters}
+                  className={`projects-more-toggle${techFiltersOpen ? ' projects-more-toggle--open' : ''}`}
+                  aria-expanded={techFiltersOpen}
+                  aria-controls="projects-tech-filters"
+                  onClick={() => setTechFiltersOpen((open) => !open)}
                 >
-                  <FontAwesomeIcon icon={faXmark} className="mr-1" />
-                  Clear filters
+                  More filters
+                  {technologyActive && !techFiltersOpen ? (
+                    <span className="projects-more-badge">1</span>
+                  ) : null}
+                  <FontAwesomeIcon icon={faChevronDown} aria-hidden />
                 </button>
+                {technologyActive && !techFiltersOpen ? (
+                  <button
+                    type="button"
+                    className="projects-chip projects-chip--tech projects-chip--active"
+                    onClick={() => setTechFiltersOpen(true)}
+                    aria-label={`Technology filter: ${technology}. Expand to change.`}
+                  >
+                    {technology}
+                  </button>
+                ) : null}
+              </div>
+
+              {techFiltersOpen ? (
+                <div
+                  id="projects-tech-filters"
+                  className="projects-filter-row projects-filter-row--tech motion-smooth"
+                  role="group"
+                  aria-label="Technology"
+                >
+                  <span className="projects-filter-label">Tech</span>
+                  <button
+                    type="button"
+                    className={`projects-chip projects-chip--tech ${technology === ALL ? 'projects-chip--active' : ''}`}
+                    onClick={() => setTechnology(ALL)}
+                  >
+                    All
+                  </button>
+                  {technologies.map((tech) => (
+                    <button
+                      key={tech}
+                      type="button"
+                      className={`projects-chip projects-chip--tech ${technology === tech ? 'projects-chip--active' : ''}`}
+                      onClick={() => setTechnology(tech)}
+                    >
+                      {tech}
+                    </button>
+                  ))}
+                </div>
               ) : null}
             </div>
           </div>

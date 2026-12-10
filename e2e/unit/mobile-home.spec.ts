@@ -45,11 +45,11 @@ test.describe('Mobile home / library catalog (BUN-054)', () => {
   })
 
   test('trims dock apps intentionally on narrow widths', () => {
-    expect(mobileDockAppsForWidth(320)).toEqual(['about', 'projects'])
+    expect(mobileDockAppsForWidth(320)).toEqual(['projects', 'resume'])
     expect(mobileDockAppsForWidth(380)).toEqual([
-      'about',
       'projects',
-      'experience',
+      'resume',
+      'contact',
     ])
     expect(mobileDockAppsForWidth(430)).toEqual([...MOBILE_DOCK_APPS])
   })

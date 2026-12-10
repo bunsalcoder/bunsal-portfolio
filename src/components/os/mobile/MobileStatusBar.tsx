@@ -1,3 +1,5 @@
+import { faSliders } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useState } from 'react'
 
 function formatTime(date: Date) {
@@ -34,6 +36,7 @@ export default function MobileStatusBar({
         type="button"
         className="os-mobile-status-cc"
         aria-label="Open Control Center"
+        title="Control Center"
         onClick={onOpenControlCenter}
       >
         <span className="os-mobile-status-pill" aria-hidden>
@@ -41,7 +44,9 @@ export default function MobileStatusBar({
           <span className="os-mobile-status-signal os-mobile-status-signal--mid" />
           <span className="os-mobile-status-signal os-mobile-status-signal--hi" />
         </span>
-        <span className="os-mobile-status-cc-label">CC</span>
+        <span className="os-mobile-status-cc-glyph" aria-hidden>
+          <FontAwesomeIcon icon={faSliders} />
+        </span>
       </button>
     </header>
   )

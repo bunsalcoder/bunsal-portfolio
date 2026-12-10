@@ -42,33 +42,35 @@ export default function MobileHomeScreen({
       </div>
 
       <div className="os-mobile-home-scroll">
-        <ul className="os-mobile-app-grid" aria-label="Applications">
-          {MOBILE_HOME_APPS.map((id) => {
-            const app = APP_BY_ID[id]
-            const running = windows[id].open
-            return (
-              <li key={id} className="os-mobile-app-cell">
-                <button
-                  type="button"
-                  className="os-mobile-app-icon"
-                  aria-label={mobileAppShortLabel(id)}
-                  aria-pressed={running}
-                  onClick={() => onOpenApp(id)}
-                >
-                  <span className="os-mobile-app-glyph">
-                    <MacDockIcon kind={app.macIcon} size={56} />
-                    {running ? (
-                      <span className="os-mobile-app-running" aria-hidden />
-                    ) : null}
-                  </span>
-                  <span className="os-mobile-app-label">
-                    {mobileAppShortLabel(id)}
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="os-mobile-home-stage">
+          <ul className="os-mobile-app-grid" aria-label="Applications">
+            {MOBILE_HOME_APPS.map((id) => {
+              const app = APP_BY_ID[id]
+              const running = windows[id].open
+              return (
+                <li key={id} className="os-mobile-app-cell">
+                  <button
+                    type="button"
+                    className="os-mobile-app-icon"
+                    aria-label={mobileAppShortLabel(id)}
+                    aria-pressed={running}
+                    onClick={() => onOpenApp(id)}
+                  >
+                    <span className="os-mobile-app-glyph">
+                      <MacDockIcon kind={app.macIcon} size={56} />
+                      {running ? (
+                        <span className="os-mobile-app-running" aria-hidden />
+                      ) : null}
+                    </span>
+                    <span className="os-mobile-app-label">
+                      {mobileAppShortLabel(id)}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </div>
     </div>
   )

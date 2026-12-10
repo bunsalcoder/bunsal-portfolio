@@ -3,7 +3,7 @@ import {
   faBriefcase,
   faEnvelope,
   faFileLines,
-  faFolderOpen,
+  faLaptopCode,
   faGear,
   faLayerGroup,
   faUser,
@@ -30,7 +30,7 @@ type NotificationCenterProps = {
 
 const SOURCE_ICON: Record<NotificationSource, IconDefinition> = {
   system: faGear,
-  projects: faFolderOpen,
+  projects: faLaptopCode,
   about: faUser,
   experience: faBriefcase,
   skills: faLayerGroup,

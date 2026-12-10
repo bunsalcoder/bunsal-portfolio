@@ -7,10 +7,9 @@ import { verifiedSocialLinks } from '../../../data/social'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 
+/** Profile focuses on reach-out; Projects/Resume remain on Dock and desktop shortcuts. */
 const PROFILE_SHORTCUTS: { id: string; label: string; appId: AppId }[] = [
-  { id: 'projects', label: 'Projects', appId: 'projects' },
-  { id: 'resume', label: 'Resume', appId: 'resume' },
-  { id: 'contact', label: 'Contact', appId: 'contact' },
+  { id: 'contact', label: 'Get in touch', appId: 'contact' },
 ]
 
 export default function ProfileWidget() {

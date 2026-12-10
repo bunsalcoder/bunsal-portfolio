@@ -280,3 +280,38 @@ export function offsetRect(
     stage,
   )
 }
+
+/**
+ * Subtle open cascade for newly launched windows.
+ * Steps wrap so large stacks stay inside the stage instead of marching off-screen.
+ */
+export const WINDOW_CASCADE = {
+  stepX: 36,
+  stepY: 32,
+  maxSteps: 6,
+} as const
+
+/**
+ * Place a first-open window with a cascade offset based on how many windows
+ * are already open on the desktop. Restores / focus / reopen use saved rects
+ * instead — call this only for virgin session geometry.
+ */
+export function cascadeOpenRect(
+  preferred: PreferredWindowSize = DEFAULT_PREFERRED_SIZE,
+  openCountOnDesktop = 0,
+  stage?: HTMLElement | null,
+): WindowRect {
+  const base = createDefaultRect(preferred, stage)
+  const step =
+    ((openCountOnDesktop % WINDOW_CASCADE.maxSteps) +
+      WINDOW_CASCADE.maxSteps) %
+    WINDOW_CASCADE.maxSteps
+  if (step === 0) return base
+  return offsetRect(
+    base,
+    step * WINDOW_CASCADE.stepX,
+    step * WINDOW_CASCADE.stepY,
+    preferred,
+    stage,
+  )
+}

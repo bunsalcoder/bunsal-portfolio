@@ -2,6 +2,7 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import {
   faArrowLeft,
   faCheck,
+  faChevronDown,
   faExternalLink,
   faMagnifyingGlass,
   faXmark,
@@ -35,6 +36,18 @@ function collectCategories(items: Project[]): ProjectCategory[] {
   ]
   const present = new Set(items.map((p) => p.category))
   return order.filter((c) => present.has(c))
+}
+
+function collectTechnologies(items: Project[]): string[] {
+  const counts = new Map<string, number>()
+  for (const project of items) {
+    for (const tech of project.technologies) {
+      counts.set(tech, (counts.get(tech) ?? 0) + 1)
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([tech]) => tech)
 }
 
 function ProjectCard({
@@ -224,7 +237,10 @@ export default function MobileProjectsApp({
 }: MobileProjectsAppProps) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryFilter>(ALL)
+  const [technology, setTechnology] = useState<string>(ALL)
+  const [techFiltersOpen, setTechFiltersOpen] = useState(false)
   const categories = useMemo(() => collectCategories(projects), [])
+  const technologies = useMemo(() => collectTechnologies(projects), [])
 
   const selected = selectedId
     ? (projects.find((p) => p.id === selectedId) ?? null)
@@ -234,13 +250,16 @@ export default function MobileProjectsApp({
     const q = query.trim().toLowerCase()
     const matched = projects.filter((project) => {
       if (category !== ALL && project.category !== category) return false
+      if (technology !== ALL && !project.technologies.includes(technology)) {
+        return false
+      }
       if (!q) return true
       const haystack =
         `${project.name} ${project.shortDescription} ${project.technologies.join(' ')}`.toLowerCase()
       return haystack.includes(q)
     })
     return sortProjectsForBrowse(matched)
-  }, [category, query])
+  }, [category, technology, query])
 
   if (selected) {
     return (
@@ -248,83 +267,164 @@ export default function MobileProjectsApp({
     )
   }
 
-  const filtersActive = category !== ALL || query.trim().length > 0
+  const queryActive = query.trim().length > 0
+  const categoryActive = category !== ALL
+  const technologyActive = technology !== ALL
+  const filtersActive = categoryActive || technologyActive || queryActive
+  const activeFilterCount =
+    (categoryActive ? 1 : 0) + (technologyActive ? 1 : 0) + (queryActive ? 1 : 0)
+
+  const clearFilters = () => {
+    setQuery('')
+    setCategory(ALL)
+    setTechnology(ALL)
+  }
 
   return (
-    <MobileAppScroll aria-label="Projects">
-      <header className="os-mapp-intro">
-        <h2 className="os-mapp-intro-title">Selected work</h2>
-        <p className="os-mapp-intro-desc">{projectsSubtitle}</p>
-        <p className="os-mapp-count" aria-live="polite">
-          {filtered.length} of {projects.length}
+    <MobileAppScroll
+      aria-label="Projects"
+      className="os-mapp-projects-browse"
+    >
+      <header className="os-mapp-intro os-mapp-intro--compact">
+        <div className="os-mapp-intro-row">
+          <h2 className="os-mapp-intro-title">Selected work</h2>
+          <p className="os-mapp-count" aria-live="polite">
+            {filtered.length}/{projects.length}
+          </p>
+        </div>
+        <p className="os-mapp-intro-desc os-mapp-intro-desc--tight">
+          {projectsSubtitle}
         </p>
-        <MobileAppJumpRow>
-          <MobileAppJump appId="experience" label="Experience" />
-          <MobileAppJump appId="contact" label="Contact" />
-        </MobileAppJumpRow>
       </header>
 
-      <div className="os-mapp-search">
-        <FontAwesomeIcon
-          icon={faMagnifyingGlass}
-          className="os-mapp-search-icon"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search projects"
-          className="os-mapp-search-input"
-          aria-label="Search projects"
-        />
-        {query ? (
-          <button
-            type="button"
-            className="os-mapp-search-clear"
-            aria-label="Clear search"
-            onClick={() => setQuery('')}
-          >
-            <FontAwesomeIcon icon={faXmark} />
-          </button>
-        ) : null}
-      </div>
+      <div className="os-mapp-projects-controls">
+        <div className="os-mapp-search os-mapp-search--compact">
+          <FontAwesomeIcon
+            icon={faMagnifyingGlass}
+            className="os-mapp-search-icon"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search projects"
+            className="os-mapp-search-input"
+            aria-label="Search projects"
+          />
+          {query ? (
+            <button
+              type="button"
+              className="os-mapp-search-clear"
+              aria-label="Clear search"
+              onClick={() => setQuery('')}
+            >
+              <FontAwesomeIcon icon={faXmark} />
+            </button>
+          ) : null}
+        </div>
 
-      <div className="os-mapp-filter-row" aria-label="Project categories">
-        <button
-          type="button"
-          className={`os-mapp-filter-chip${category === ALL ? ' os-mapp-filter-chip--active' : ''}`}
-          onClick={() => setCategory(ALL)}
+        <div
+          className="os-mapp-filter-row"
+          role="group"
+          aria-label="Project categories"
         >
-          All
-        </button>
-        {categories.map((item) => (
           <button
-            key={item}
             type="button"
-            className={`os-mapp-filter-chip${category === item ? ' os-mapp-filter-chip--active' : ''}`}
-            onClick={() => setCategory(item)}
+            className={`os-mapp-filter-chip${category === ALL ? ' os-mapp-filter-chip--active' : ''}`}
+            onClick={() => setCategory(ALL)}
           >
-            {item}
+            All
           </button>
-        ))}
+          {categories.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={`os-mapp-filter-chip${category === item ? ' os-mapp-filter-chip--active' : ''}`}
+              onClick={() => setCategory(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        <div className="os-mapp-tech-panel">
+          <div className="os-mapp-tech-summary">
+            <button
+              type="button"
+              className={`os-mapp-more-toggle${techFiltersOpen ? ' os-mapp-more-toggle--open' : ''}`}
+              aria-expanded={techFiltersOpen}
+              aria-controls="os-mapp-tech-filters"
+              onClick={() => setTechFiltersOpen((open) => !open)}
+            >
+              More filters
+              {technologyActive && !techFiltersOpen ? (
+                <span className="os-mapp-more-badge">1</span>
+              ) : null}
+              <FontAwesomeIcon icon={faChevronDown} aria-hidden />
+            </button>
+            {filtersActive ? (
+              <button
+                type="button"
+                className="os-mapp-filter-reset"
+                onClick={clearFilters}
+              >
+                Reset
+                {activeFilterCount > 0 ? (
+                  <span className="os-mapp-more-badge">{activeFilterCount}</span>
+                ) : null}
+              </button>
+            ) : null}
+          </div>
+
+          {technologyActive && !techFiltersOpen ? (
+            <button
+              type="button"
+              className="os-mapp-filter-chip os-mapp-filter-chip--active os-mapp-filter-chip--tech"
+              onClick={() => setTechFiltersOpen(true)}
+              aria-label={`Technology filter: ${technology}. Expand to change.`}
+            >
+              {technology}
+            </button>
+          ) : null}
+
+          {techFiltersOpen ? (
+            <div
+              id="os-mapp-tech-filters"
+              className="os-mapp-filter-row os-mapp-filter-row--wrap motion-smooth"
+              role="group"
+              aria-label="Technology"
+            >
+              <button
+                type="button"
+                className={`os-mapp-filter-chip os-mapp-filter-chip--tech${technology === ALL ? ' os-mapp-filter-chip--active' : ''}`}
+                onClick={() => setTechnology(ALL)}
+              >
+                All
+              </button>
+              {technologies.map((tech) => (
+                <button
+                  key={tech}
+                  type="button"
+                  className={`os-mapp-filter-chip os-mapp-filter-chip--tech${technology === tech ? ' os-mapp-filter-chip--active' : ''}`}
+                  onClick={() => setTechnology(tech)}
+                >
+                  {tech}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
         <div className="os-mapp-empty">
           <p className="os-mapp-empty-title">No projects match</p>
           <p className="os-mapp-empty-desc">
-            Try another search or clear the category filter.
+            Try another search or clear the category and technology filters.
           </p>
           {filtersActive ? (
-            <button
-              type="button"
-              className="os-mapp-back"
-              onClick={() => {
-                setQuery('')
-                setCategory(ALL)
-              }}
-            >
+            <button type="button" className="os-mapp-back" onClick={clearFilters}>
               Clear filters
             </button>
           ) : null}
@@ -342,6 +442,7 @@ export default function MobileProjectsApp({
       )}
 
       <MobileAppJumpRow>
+        <MobileAppJump appId="experience" label="Experience" />
         <MobileAppJump appId="contact" label="Contact" />
         <MobileAppJump appId="skills" label="Tech Stack" />
       </MobileAppJumpRow>

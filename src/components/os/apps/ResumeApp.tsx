@@ -6,6 +6,7 @@ import {
   faExpand,
   faCompress,
   faPrint,
+  faRotateRight,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -31,7 +32,8 @@ import { useWindowManager } from '../../../os/WindowManagerContext'
 import MobileResumeApp from '../mobile/apps/MobileResumeApp'
 import Window from '../shell/Window'
 
-type DocStatus = 'checking' | 'ready' | 'missing'
+type DocStatus = 'checking' | 'ready' | 'missing' | 'failed'
+type PreviewStatus = 'idle' | 'loading' | 'shown' | 'failed'
 type FitMode = 'custom' | 'width' | 'page'
 
 const PAGE_ASPECT =
@@ -40,6 +42,7 @@ const PAGE_ASPECT =
 const BASE_PAGE_WIDTH = 794
 const PAGE_GAP = 16
 const VIEWPORT_PAD = 24
+const PREVIEW_LOAD_TIMEOUT_MS = 12_000
 
 function nearestZoom(value: number): ResumeZoomPercent {
   let best: ResumeZoomPercent = resumeZoomSteps[0]
@@ -179,10 +182,67 @@ function ResumeToolbar({
   )
 }
 
+function ResumeEmptyState({
+  onRetry,
+  onOpenExperience,
+  onOpenContact,
+  showDownload,
+}: {
+  onRetry: () => void
+  onOpenExperience: () => void
+  onOpenContact: () => void
+  showDownload: boolean
+}) {
+  return (
+    <div className="resume-empty" role="status">
+      <div className="resume-empty-icon" aria-hidden>
+        <FontAwesomeIcon icon={faFileLines} />
+      </div>
+      <h4 className="resume-empty-title">{resumeUnavailable.title}</h4>
+      <p className="resume-empty-copy">{resumeUnavailable.visitorCopy}</p>
+      <div className="resume-empty-actions">
+        <button
+          type="button"
+          className="resume-tool resume-tool--accent"
+          onClick={onRetry}
+        >
+          <FontAwesomeIcon icon={faRotateRight} className="resume-tool-icon" />
+          <span className="resume-tool-label">{resumeUnavailable.retryLabel}</span>
+        </button>
+        {showDownload ? (
+          <a
+            href={site.resumeUrl}
+            download={site.resumeFileName}
+            className="resume-tool"
+          >
+            <FontAwesomeIcon icon={faDownload} className="resume-tool-icon" />
+            <span className="resume-tool-label">Download</span>
+          </a>
+        ) : null}
+        <button type="button" className="resume-tool" onClick={onOpenExperience}>
+          {resumeUnavailable.openExperienceLabel}
+        </button>
+        <button
+          type="button"
+          className="resume-tool"
+          onClick={onOpenContact}
+        >
+          {resumeUnavailable.contactLabel}
+        </button>
+      </div>
+      {import.meta.env.DEV ? (
+        <p className="resume-empty-hint">{resumeUnavailable.ownerHint}</p>
+      ) : null}
+    </div>
+  )
+}
+
 export default function ResumeApp() {
   const { mode: presentation } = useOsPresentation()
   const { openApp } = useWindowManager()
   const [status, setStatus] = useState<DocStatus>('checking')
+  const [previewStatus, setPreviewStatus] = useState<PreviewStatus>('idle')
+  const [probeKey, setProbeKey] = useState(0)
   const [zoomPercent, setZoomPercent] = useState(100)
   const [fitMode, setFitMode] = useState<FitMode>('width')
   const viewportRef = useRef<HTMLDivElement>(null)
@@ -194,18 +254,41 @@ export default function ResumeApp() {
     pageHeight * resumeDocument.pageCount +
     PAGE_GAP * (resumeDocument.pageCount - 1)
 
+  const runProbe = useCallback(() => {
+    setStatus('checking')
+    setPreviewStatus('idle')
+    setProbeKey((key) => key + 1)
+  }, [])
+
   useEffect(() => {
     if (presentation === 'mobile') return
     const controller = new AbortController()
     void probeResumeDocument(resumeDocument.url, controller.signal).then(
       (ok) => {
-        if (!controller.signal.aborted) {
-          setStatus(ok ? 'ready' : 'missing')
+        if (controller.signal.aborted) return
+        if (ok) {
+          setStatus('ready')
+          setPreviewStatus('loading')
+          return
         }
+        setStatus('missing')
+        setPreviewStatus('idle')
       },
     )
     return () => controller.abort()
-  }, [presentation])
+  }, [presentation, probeKey])
+
+  useEffect(() => {
+    if (status !== 'ready' || previewStatus !== 'loading') return
+    // Some browsers never fire iframe error for PDF plugins; clear the pending
+    // veil so a reachable document is not stuck behind a loading mask.
+    const timer = window.setTimeout(() => {
+      setPreviewStatus((current) =>
+        current === 'loading' ? 'shown' : current,
+      )
+    }, PREVIEW_LOAD_TIMEOUT_MS)
+    return () => window.clearTimeout(timer)
+  }, [status, previewStatus, probeKey])
 
   const applyFit = useCallback((mode: FitMode) => {
     const { width, height } = viewportSizeRef.current
@@ -320,6 +403,8 @@ export default function ResumeApp() {
   } satisfies CSSProperties
 
   const viewerSrc = `${resumeDocument.url}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`
+  const showPreview = status === 'ready'
+  const showEmpty = status === 'missing' || status === 'failed'
 
   if (presentation === 'mobile') {
     return (
@@ -383,42 +468,37 @@ export default function ResumeApp() {
             </div>
           ) : null}
 
-          {status === 'missing' ? (
-            <div className="resume-empty" role="status">
-              <div className="resume-empty-icon" aria-hidden>
-                <FontAwesomeIcon icon={faFileLines} />
-              </div>
-              <h4 className="resume-empty-title">{resumeUnavailable.title}</h4>
-              <p className="resume-empty-copy">{resumeUnavailable.visitorCopy}</p>
-              <div className="resume-empty-actions">
-                <button
-                  type="button"
-                  className="resume-tool"
-                  onClick={() => openApp('experience')}
-                >
-                  Open Experience
-                </button>
-                <button
-                  type="button"
-                  className="resume-tool resume-tool--accent"
-                  onClick={() => openApp('contact')}
-                >
-                  Contact
-                </button>
-              </div>
-              <p className="resume-empty-hint">{resumeUnavailable.ownerHint}</p>
-            </div>
+          {showEmpty ? (
+            <ResumeEmptyState
+              onRetry={runProbe}
+              onOpenExperience={() => openApp('experience')}
+              onOpenContact={() => openApp('contact')}
+              showDownload={status === 'failed'}
+            />
           ) : null}
 
-          {status === 'ready' ? (
+          {showPreview ? (
             <div className="resume-stage" style={stageStyle}>
               <div className="resume-paper" style={paperStyle}>
+                {previewStatus === 'loading' ? (
+                  <div className="resume-preview-pending" role="status">
+                    Preparing preview…
+                  </div>
+                ) : null}
                 <iframe
+                  key={probeKey}
                   ref={iframeRef}
                   className="resume-frame"
                   title={`${site.name} resume`}
                   src={viewerSrc}
                   loading="lazy"
+                  onLoad={() => {
+                    setPreviewStatus('shown')
+                  }}
+                  onError={() => {
+                    setPreviewStatus('failed')
+                    setStatus('failed')
+                  }}
                 />
               </div>
             </div>

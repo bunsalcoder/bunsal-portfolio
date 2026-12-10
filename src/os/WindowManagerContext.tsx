@@ -29,6 +29,7 @@ import {
   type VirtualDesktopsStore,
 } from './virtualDesktops'
 import {
+  cascadeOpenRect,
   clampWindowRect,
   createDefaultRect,
   createMaximizedRect,
@@ -235,6 +236,44 @@ function isOnDesktop(win: WindowState, desktopId: DesktopId) {
   return win.desktopId === desktopId
 }
 
+/** Open windows on a desktop (minimized still count toward cascade stacking). */
+function countOpenOnDesktop(
+  windows: Record<AppId, WindowState>,
+  desktopId: DesktopId,
+): number {
+  let count = 0
+  for (const id of Object.keys(windows) as AppId[]) {
+    const win = windows[id]
+    if (win.open && isOnDesktop(win, desktopId)) count += 1
+  }
+  return count
+}
+
+/**
+ * First launch this session keeps WINDOW_Z_BASE until brought to front.
+ * Reopen / restore reuse the saved rect instead of cascading again.
+ */
+function resolveOpenRect(
+  state: State,
+  id: AppId,
+  stage: HTMLElement | null,
+): WindowRect {
+  const win = state.windows[id]
+  const preferred = APP_BY_ID[id].preferredSize
+  if (win.zIndex === WINDOW_Z_BASE) {
+    return cascadeOpenRect(
+      preferred,
+      countOpenOnDesktop(state.windows, state.activeDesktopId),
+      stage,
+    )
+  }
+  return clampWindowRect(
+    win.rect.width > 0 ? win.rect : initialRectFor(id, stage),
+    preferred,
+    stage,
+  )
+}
+
 /** Frontmost visible window on the active virtual desktop. */
 function frontmostVisibleId(
   windows: Record<AppId, WindowState>,
@@ -288,7 +327,6 @@ function reducer(state: State, action: Action): State {
     case 'open': {
       const win = state.windows[action.id]
       const stage = getStageElement()
-      const preferred = APP_BY_ID[action.id].preferredSize
 
       if (win.open) {
         // Already open elsewhere: switch to its desktop and focus — no duplicate.
@@ -302,16 +340,11 @@ function reducer(state: State, action: Action): State {
         })
       }
 
-      const rect = clampWindowRect(
-        win.rect.width > 0 ? win.rect : initialRectFor(action.id, stage),
-        preferred,
-        stage,
-      )
       return bringToFront(state, action.id, {
         open: true,
         minimized: false,
         desktopId: state.activeDesktopId,
-        rect,
+        rect: resolveOpenRect(state, action.id, stage),
       })
     }
     case 'close': {
@@ -381,12 +414,11 @@ function reducer(state: State, action: Action): State {
           })
         }
         const stage = getStageElement()
-        const preferred = APP_BY_ID[action.id].preferredSize
         return bringToFront(state, action.id, {
           open: true,
           minimized: false,
           desktopId: state.activeDesktopId,
-          rect: clampWindowRect(win.rect, preferred, stage),
+          rect: resolveOpenRect(state, action.id, stage),
         })
       }
 
