@@ -1,7 +1,7 @@
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AnimatePresence, motion } from 'motion/react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
 import { MOTION } from '../../../os/designTokens'
@@ -41,6 +41,17 @@ export default function MobileLibrary({
   )
   const searching = query.trim().length > 0
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose, open])
+
   return (
     <AnimatePresence
       onExitComplete={() => {
@@ -54,8 +65,8 @@ export default function MobileLibrary({
           aria-label="App Library"
           data-os-overlay="true"
           initial={reduced ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          animate={{ opacity: 1, pointerEvents: 'auto' }}
+          exit={{ opacity: 0, pointerEvents: 'none' }}
           transition={reduced ? { duration: 0 } : { duration: MOTION.fast / 1000 }}
         >
           <button
@@ -68,7 +79,11 @@ export default function MobileLibrary({
             className="os-mobile-library-sheet"
             initial={reduced ? false : { y: 40, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={reduced ? { opacity: 0 } : { y: 24, opacity: 0 }}
+            exit={
+              reduced
+                ? { opacity: 0, pointerEvents: 'none' }
+                : { y: 24, opacity: 0, pointerEvents: 'none' }
+            }
             transition={
               reduced
                 ? { duration: 0 }

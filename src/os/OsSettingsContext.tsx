@@ -4,7 +4,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -106,6 +105,15 @@ function cloneDefaultDesktopPreferences(): DesktopPreferences {
       DEFAULT_DESKTOP_PREFERENCES.widgetOrder,
     ),
   }
+}
+
+/** Keep a stored live wallpaper on the wallpaper that matches the saved theme. */
+function alignLiveWallpaper(prefs: DesktopPreferences): DesktopPreferences {
+  const pair = getLiveWallpaperPair(prefs.wallpaperId)
+  if (!pair) return prefs
+  const next = pair[resolvePref(readThemePref())]
+  if (next === prefs.wallpaperId) return prefs
+  return { ...prefs, wallpaperId: next }
 }
 
 function readDesktopPreferences(): DesktopPreferences {
@@ -225,12 +233,11 @@ export function OsSettingsProvider({ children }: { children: ReactNode }) {
     useState<ThemePreference>(readThemePref)
   const [accent, setAccentState] = useState<AccentId>(readAccent)
   const [controls, setControls] = useState<OsControls>(readControls)
-  const [desktop, setDesktopState] = useState<DesktopPreferences>(
-    readDesktopPreferences,
+  const [desktop, setDesktopState] = useState<DesktopPreferences>(() =>
+    alignLiveWallpaper(readDesktopPreferences()),
   )
   const [settingsSection, setSettingsSection] =
     useState<SettingsSectionId>('appearance')
-  const themeWallpaperReadyRef = useRef(false)
 
   useEffect(() => {
     applyAccent(accent, theme)
@@ -250,34 +257,21 @@ export function OsSettingsProvider({ children }: { children: ReactNode }) {
   }, [themePreference, setTheme])
 
   // Theme changes drive the active live wallpaper couple (Flow, Dragon, …).
-  // Skip the initial mount so a manually chosen CSS/photo wallpaper can persist
-  // across reload; still fix a mismatched live couple on boot (e.g. Celestial
-  // Dragon while dark → Azure Dragon).
+  // Wait until the resolved theme matches the preference so a one-frame
+  // system-theme mismatch cannot fetch the other couple's video.
+  // CSS and photo selections are left alone.
   useEffect(() => {
-    if (!themeWallpaperReadyRef.current) {
-      themeWallpaperReadyRef.current = true
-      setDesktopState((prev) => {
-        const pairedTheme = getThemeForLiveWallpaper(prev.wallpaperId)
-        if (pairedTheme && pairedTheme !== theme) {
-          return {
-            ...prev,
-            wallpaperId: getLiveWallpaperForTheme(theme, prev.wallpaperId),
-          }
-        }
-        return prev
-      })
-      return
-    }
+    const resolved = resolvePref(themePreference)
+    if (theme !== resolved) return
 
     setDesktopState((prev) => {
-      // Only swap within a live couple; leave CSS/photo selections alone.
       if (!getLiveWallpaperPair(prev.wallpaperId)) return prev
-      const nextWallpaper = getLiveWallpaperForTheme(theme, prev.wallpaperId)
+      const nextWallpaper = getLiveWallpaperForTheme(resolved, prev.wallpaperId)
       return prev.wallpaperId === nextWallpaper
         ? prev
         : { ...prev, wallpaperId: nextWallpaper }
     })
-  }, [theme])
+  }, [theme, themePreference])
 
   useEffect(() => {
     localStorage.setItem(DESKTOP_PREFS_KEY, JSON.stringify(desktop))

@@ -80,7 +80,7 @@ export const APPS: AppMeta[] = [
     macIcon: 'mail',
     preferredSize: {
       width: 1000,
-      height: 700,
+      height: 640,
       minWidth: 700,
       minHeight: 500,
     },

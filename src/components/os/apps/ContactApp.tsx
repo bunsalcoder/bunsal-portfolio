@@ -401,6 +401,7 @@ export default function ContactApp() {
                   transition={transition}
                   aria-busy={submitting}
                 >
+                  <div className="contact-form-scroll">
                   <div className="contact-form-intro">
                     <h3 className="contact-form-heading">
                       {deliveryConfigured
@@ -518,7 +519,7 @@ export default function ContactApp() {
                         value={values.message}
                         onChange={updateField('message')}
                         maxLength={messageMax}
-                        rows={6}
+                        rows={4}
                         required
                         disabled={submitting}
                         aria-invalid={Boolean(errors.message)}
@@ -529,6 +530,7 @@ export default function ContactApp() {
                         }
                       />
                     </Field>
+                  </div>
                   </div>
 
                   {status.kind === 'error' ? (

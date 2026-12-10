@@ -83,7 +83,7 @@ export default function Wallpaper() {
               muted
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               poster={meta.posterSrc}
             >
               {meta.webmSrc ? (

@@ -792,13 +792,13 @@
   /* Desktop greeting — lower-left composition (BUN-050)                        */
   /* -------------------------------------------------------------------------- */
 
-  .os-desktop-greeting {
+  .os-desktop-greeting-stack {
     /* Large screens only — keep mobile/tablet desktop behavior unchanged. */
     display: none;
   }
 
   @media (min-width: 1024px) {
-    .os-desktop-greeting {
+    .os-desktop-greeting-stack {
       /* Clear the labeled shortcut column; keep clear of Dock + profile card. */
       left: calc(var(--desktop-shortcut-inset) + 5.85rem);
       right: calc(
@@ -806,11 +806,14 @@
       );
       bottom: calc(var(--dock-h) + 2.5rem);
       top: auto;
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-start;
+      display: grid;
       max-width: min(26rem, 40vw);
       z-index: var(--z-desktop-chrome);
+    }
+
+    .os-desktop-greeting-stack > .os-desktop-greeting-halo,
+    .os-desktop-greeting-stack > .os-desktop-greeting {
+      grid-area: 1 / 1;
     }
   }
 
@@ -822,13 +825,14 @@
     animation: os-desktop-greeting-in var(--duration-smooth) var(--ease-out) both;
   }
 
-  /* Soft localized contrast — no hard rectangle; blends into wallpaper. */
-  .os-desktop-greeting-copy::before {
-    content: '';
-    position: absolute;
-    inset: -26% -16% -36% -28%;
-    z-index: -1;
+  /* Soft localized contrast. Painted on a sibling so the greeting box
+     scrollHeight stays equal to its text (a negative inset on the copy
+     was counted as overflow: 344 vs 253 at 1440×900). */
+  .os-desktop-greeting-halo {
+    z-index: 0;
     pointer-events: none;
+    transform: scale(1.44, 1.62);
+    transform-origin: 63.6% 41.9%;
     background: radial-gradient(
       ellipse 82% 76% at 18% 54%,
       color-mix(in srgb, var(--desktop-bg) 82%, transparent) 0%,
@@ -836,6 +840,11 @@
       color-mix(in srgb, var(--desktop-bg) 18%, transparent) 68%,
       transparent 82%
     );
+  }
+
+  .os-desktop-greeting {
+    position: relative;
+    z-index: 1;
   }
 
   /* Dual-luminance halo: readable on both light and dark photo wallpapers. */
@@ -984,7 +993,7 @@
   }
 
   @media (min-width: 1024px) and (max-width: 1279px) {
-    .os-desktop-greeting {
+    .os-desktop-greeting-stack {
       left: calc(var(--desktop-shortcut-inset) + 5.5rem);
       right: calc(var(--desktop-widget-w) + var(--desktop-widget-inset) + 0.75rem);
       bottom: calc(var(--dock-h) + 2rem);
@@ -998,14 +1007,14 @@
   }
 
   @media (min-width: 1280px) {
-    .os-desktop-greeting {
+    .os-desktop-greeting-stack {
       left: calc(var(--desktop-shortcut-inset) + 6rem);
       max-width: min(28rem, 36vw);
     }
   }
 
   @media (max-height: 720px) {
-    .os-desktop-greeting {
+    .os-desktop-greeting-stack {
       bottom: calc(var(--dock-h) + 2.15rem);
     }
 
@@ -7892,15 +7901,17 @@
     flex: 1;
     grid-template-columns: minmax(15.5rem, 0.92fr) minmax(0, 1.2fr);
     gap: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
+    overflow: hidden;
   }
 
   .contact-profile {
     display: flex;
     min-width: 0;
+    min-height: 0;
     flex-direction: column;
     gap: 1rem;
+    overflow: auto;
+    overscroll-behavior: contain;
     padding: 1.125rem 1.125rem 1.25rem;
     border-right: 0.5px solid var(--divider);
     background: var(--surface-sidebar);
@@ -8181,7 +8192,8 @@
     min-width: 0;
     min-height: 0;
     flex-direction: column;
-    padding: 1.125rem 1.25rem 1.25rem;
+    overflow: hidden;
+    padding: 0.9rem 1.15rem 0.85rem;
     background: var(--surface);
   }
 
@@ -8191,10 +8203,23 @@
     min-height: 0;
     flex: 1;
     flex-direction: column;
+    overflow: hidden;
+  }
+
+  .contact-success {
+    overflow: auto;
+  }
+
+  .contact-form-scroll {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 0.35rem;
   }
 
   .contact-form-intro {
-    margin-bottom: 1rem;
+    margin-bottom: 0.7rem;
   }
 
   .contact-form-heading {
@@ -8215,7 +8240,7 @@
 
   .contact-form-grid {
     display: grid;
-    gap: 0.85rem;
+    gap: 0.65rem;
   }
 
   .contact-field {
@@ -8254,7 +8279,7 @@
   }
 
   .contact-textarea {
-    min-height: 8.5rem;
+    min-height: 5.5rem;
     padding: 0.7rem 0.75rem;
     resize: vertical;
   }
@@ -8382,10 +8407,14 @@
 
   .contact-form-actions {
     display: flex;
+    flex-shrink: 0;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.65rem;
-    margin-top: 1.125rem;
+    margin-top: 0.35rem;
+    padding-top: 0.75rem;
+    border-top: 0.5px solid var(--divider);
+    background: var(--surface);
   }
 
   .contact-submit,
@@ -10858,6 +10887,15 @@
     z-index: 80;
     display: flex;
     flex-direction: column;
+  }
+
+  /* Library sits above the home grid and stops at the dock so dock taps
+     stay on the dock while the sheet is open or fading out. */
+  .os-mobile-library-root {
+    bottom: calc(
+      var(--mobile-dock-gap) + var(--mobile-dock-bar-height) +
+        var(--mobile-dock-inset-bottom)
+    );
   }
 
   .os-mobile-cc-backdrop,
