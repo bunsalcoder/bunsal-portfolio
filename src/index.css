@@ -1873,7 +1873,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 1rem 1.1rem 0.85rem;
+    padding: 1rem 1.55rem 0.85rem;
     border-bottom: 0.5px solid var(--divider);
   }
 
@@ -1881,7 +1881,7 @@
     flex: 1 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1rem 1.1rem 1.15rem;
+    padding: 1.05rem 1.55rem 1.35rem;
   }
 
   .widget-center-grid {
@@ -1994,6 +1994,19 @@
     padding: 0;
     box-shadow: var(--elevation-lg);
     animation: notification-center-in var(--duration-normal) var(--ease-out);
+  }
+
+  @media (min-width: 1024px) {
+    .notification-center {
+      /* Bell sits left of clock/CC; nudge left for profile breathing room. */
+      right: 5.5rem;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    .notification-center {
+      right: 6.25rem;
+    }
   }
 
   .notification-center-header {
@@ -3122,14 +3135,45 @@
     font-size: 0.7rem;
     font-weight: 600;
     padding: 0.28rem 0.55rem;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .os-spotlight-footer-confirm:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--spotlight-accent) 88%, #000);
+  }
+
+  .os-spotlight-footer-confirm:focus-visible {
+    outline: 2px solid var(--spotlight-accent);
+    outline-offset: 2px;
   }
 
   .os-spotlight-footer-confirm:disabled {
-    opacity: 0.45;
+    cursor: not-allowed;
+    background: color-mix(in srgb, var(--spotlight-text) 8%, var(--spotlight-surface-2));
+    color: var(--spotlight-text-2);
+    box-shadow: inset 0 0 0 0.5px var(--spotlight-border);
+    opacity: 1;
+  }
+
+  .dark .os-spotlight-footer-confirm:disabled {
+    background: color-mix(in srgb, var(--spotlight-text) 10%, var(--spotlight-surface-2));
+    color: color-mix(in srgb, var(--spotlight-text-2) 88%, transparent);
   }
 
   .os-spotlight-footer--touch {
     justify-content: flex-end;
+  }
+
+  .os-spotlight-footer--touch .os-spotlight-footer-confirm {
+    min-height: 2.15rem;
+    min-width: 4.25rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.78rem;
   }
 
   @media (max-width: 767px) {
@@ -10630,7 +10674,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.25rem;
+    gap: 0.4rem;
   }
 
   .os-mobile-nav-btn {
@@ -11099,13 +11143,13 @@
     margin-bottom: 0.75rem;
   }
 
-  .os-mobile-cc-eyebrow {
+  .os-mobile-cc-eyebrow,
+  .os-mobile-cc-title {
     margin: 0;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 650;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--mobile-text-2);
+    letter-spacing: -0.01em;
+    color: var(--mobile-text);
   }
 
   .os-mobile-cc-close {
@@ -11466,6 +11510,15 @@
     display: flex;
     flex-direction: column;
     gap: 1.15rem;
+  }
+
+  .os-mapp-contact > .os-mapp-scroll-inner {
+    padding-top: 1.35rem;
+    gap: 1.25rem;
+  }
+
+  .os-mapp-contact .os-mapp-hero--compact {
+    margin-top: 0.15rem;
   }
 
   .os-mapp-projects-browse > .os-mapp-scroll-inner {
@@ -12557,8 +12610,11 @@
 
   .os-mapp-method-copy,
   .os-mapp-social-copy {
+    display: flex;
     flex: 1;
     min-width: 0;
+    flex-direction: column;
+    gap: 0.22rem;
   }
 
   .os-mapp-method-label,
@@ -12570,7 +12626,7 @@
 
   .os-mapp-method-value,
   .os-mapp-social-name {
-    margin: 0.1rem 0 0;
+    margin: 0;
     font-size: 0.88rem;
     font-weight: 550;
     color: var(--mobile-text);

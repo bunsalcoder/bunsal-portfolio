@@ -142,10 +142,7 @@ export default function ControlCenter({
     >
       <header className="control-center-header">
         <div className="min-w-0">
-          <p className="type-label font-semibold tracking-[0.04em] text-[var(--cc-text-secondary)] uppercase">
-            Control Center
-          </p>
-          <p className="type-nav mt-1 font-semibold tabular-nums text-[var(--cc-text)]">
+          <p className="type-nav font-semibold tabular-nums text-[var(--cc-text)]">
             {formatTime(now)}
             <span className="type-description ml-2 font-normal text-[var(--cc-text-secondary)]">
               {formatDate(now)}
@@ -176,8 +173,7 @@ export default function ControlCenter({
         </div>
       </section>
 
-      <section className="control-center-section" aria-label="Display">
-        <p className="control-center-heading">Display</p>
+      <section className="control-center-section" aria-label="Brightness">
         <label className="control-center-slider">
           <span className="control-center-slider-label">
             <FontAwesomeIcon
@@ -221,10 +217,6 @@ export default function ControlCenter({
             </button>
           ))}
         </div>
-        <p className="type-badge mt-2 text-[var(--cc-text-secondary)]">
-          Active: {resolvedTheme === 'dark' ? 'Dark' : 'Light'}
-          {themePreference === 'auto' ? ' (System)' : ''}
-        </p>
       </section>
 
       <section className="control-center-section" aria-label="Quick access">
