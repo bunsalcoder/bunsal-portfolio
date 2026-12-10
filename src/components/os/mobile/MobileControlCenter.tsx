@@ -100,7 +100,7 @@ export default function MobileControlCenter({
             }
           >
             <header className="os-mobile-cc-header">
-              <p className="os-mobile-cc-eyebrow">Control Center</p>
+              <p className="os-mobile-cc-title">Controls</p>
               <button
                 type="button"
                 className="os-mobile-cc-close"
@@ -111,7 +111,7 @@ export default function MobileControlCenter({
               </button>
             </header>
 
-            <section className="os-mobile-cc-card" aria-label="Display">
+            <section className="os-mobile-cc-card" aria-label="Brightness">
               <label className="os-mobile-cc-slider">
                 <span className="os-mobile-cc-slider-label">
                   <FontAwesomeIcon
@@ -153,10 +153,6 @@ export default function MobileControlCenter({
                   </button>
                 ))}
               </div>
-              <p className="os-mobile-cc-hint">
-                Active: {resolvedTheme === 'dark' ? 'Dark' : 'Light'}
-                {themePreference === 'auto' ? ' (System)' : ''}
-              </p>
             </section>
 
             <section className="os-mobile-cc-card" aria-label="Shortcuts">

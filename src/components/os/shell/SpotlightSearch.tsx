@@ -391,6 +391,8 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
             type="button"
             className="os-spotlight-footer-confirm"
             disabled={flatResults.length === 0}
+            aria-disabled={flatResults.length === 0}
+            tabIndex={flatResults.length === 0 ? -1 : 0}
             onClick={confirmSelection}
           >
             Open
