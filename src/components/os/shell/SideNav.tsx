@@ -67,7 +67,7 @@ export default function SideNav({
                     />
                   ) : null}
                 </span>
-                <span className="type-label max-w-full truncate text-center text-text drop-shadow-[0_1px_2px_color-mix(in_srgb,var(--desktop-bg)_55%,transparent)] dark:drop-shadow-[0_1px_3px_color-mix(in_srgb,var(--desktop-bg)_85%,transparent)]">
+                <span className="os-desktop-shortcut-label type-label max-w-full truncate text-center">
                   {label}
                 </span>
               </button>

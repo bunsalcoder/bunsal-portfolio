@@ -302,174 +302,176 @@ export default function MenuBar() {
         </nav>
       </div>
 
-      <div className="relative flex items-center gap-1.5 text-text-muted sm:gap-2">
-        <div className="relative">
-          <button
-            type="button"
-            id={`${reactId}-theme`}
-            aria-label={themeLabel}
-            aria-expanded={openPanel === 'theme'}
-            aria-controls={`${reactId}-theme-panel`}
-            title={themeLabel}
-            onClick={() => togglePanel('theme')}
-            className="flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text"
-          >
-            <FontAwesomeIcon icon={themeIcon} className="text-[12px]" />
-          </button>
-          {openPanel === 'theme' ? (
-            <MenubarPanel
-              id={`${reactId}-theme-panel`}
-              labelledBy={`${reactId}-theme`}
+      <div className="os-menubar-trailing relative flex items-center text-text-muted">
+        <div className="os-menubar-cluster">
+          <div className="relative">
+            <button
+              type="button"
+              id={`${reactId}-theme`}
+              aria-label={themeLabel}
+              aria-expanded={openPanel === 'theme'}
+              aria-controls={`${reactId}-theme-panel`}
+              title={themeLabel}
+              onClick={() => togglePanel('theme')}
+              className="os-menubar-icon-btn"
             >
-              <p className="type-label mb-2 text-text-soft">Appearance</p>
-              <div className="flex gap-1.5">
-                {(['light', 'dark', 'auto'] as const).map((pref) => (
-                  <button
-                    key={pref}
-                    type="button"
-                    onClick={() => {
-                      setThemePreference(pref)
-                      setOpenPanel(null)
-                    }}
-                    className={`type-label flex-1 rounded-lg px-2 py-2 capitalize transition-colors duration-[var(--duration-fast)] ${
-                      themePreference === pref
-                        ? 'bg-[var(--accent-muted)] text-text'
-                        : 'bg-[color-mix(in_srgb,var(--text)_6%,transparent)] text-text-muted hover:text-text'
-                    }`}
-                  >
-                    {pref === 'auto' ? 'System' : pref}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                className="type-description mt-2 w-full rounded-lg px-2 py-1.5 text-left text-text-muted transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-text"
-                onClick={() => {
-                  setSettingsSection('appearance')
-                  openApp('appearance')
-                  setOpenPanel(null)
-                }}
+              <FontAwesomeIcon icon={themeIcon} className="text-[12px]" />
+            </button>
+            {openPanel === 'theme' ? (
+              <MenubarPanel
+                id={`${reactId}-theme-panel`}
+                labelledBy={`${reactId}-theme`}
               >
-                Open System Settings…
-              </button>
-            </MenubarPanel>
-          ) : null}
-        </div>
-
-        <span
-          className="flex h-7 w-7 items-center justify-center"
-          title="Wi-Fi status preview"
-          aria-label="Wi-Fi status preview"
-        >
-          <FontAwesomeIcon
-            icon={faWifi}
-            className="text-[12px] text-text"
-            aria-hidden
-          />
-        </span>
-
-        <span
-          className="hidden h-7 w-7 items-center justify-center sm:flex"
-          title="Bluetooth status preview"
-          aria-label="Bluetooth status preview"
-        >
-          <FontAwesomeIcon
-            icon={faBluetooth}
-            className="text-[12px] text-text"
-            aria-hidden
-          />
-        </span>
-
-        <div className="relative">
-          <button
-            type="button"
-            id={`${reactId}-widgets`}
-            aria-label="Widget Center"
-            aria-expanded={openPanel === 'widgets'}
-            aria-controls={`${reactId}-widgets-panel`}
-            title="Widget Center"
-            onClick={() => togglePanel('widgets')}
-            className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text ${
-              openPanel === 'widgets'
-                ? 'bg-[color-mix(in_srgb,var(--text)_10%,transparent)] text-text'
-                : ''
-            }`}
-          >
-            <FontAwesomeIcon icon={faTableCells} className="text-[12px]" />
-          </button>
-          {openPanel === 'widgets' ? (
-            <WidgetCenter
-              id={`${reactId}-widgets-panel`}
-              labelledBy={`${reactId}-widgets`}
-              onClose={() => setOpenPanel(null)}
-            />
-          ) : null}
-        </div>
-
-        <div className="relative">
-          <button
-            type="button"
-            id={`${reactId}-notify`}
-            aria-label={
-              unreadCount > 0
-                ? `Notifications, ${unreadCount} unread`
-                : 'Notifications'
-            }
-            aria-expanded={openPanel === 'notify'}
-            aria-controls={`${reactId}-notify-panel`}
-            title="Notifications"
-            onClick={() => togglePanel('notify')}
-            className="relative flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text"
-          >
-            <FontAwesomeIcon icon={faBell} className="text-[12px]" />
-            {unreadCount > 0 ? (
-              <span className="notification-badge" aria-hidden>
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
+                <p className="type-label mb-2 text-text-soft">Appearance</p>
+                <div className="flex gap-1.5">
+                  {(['light', 'dark', 'auto'] as const).map((pref) => (
+                    <button
+                      key={pref}
+                      type="button"
+                      onClick={() => {
+                        setThemePreference(pref)
+                        setOpenPanel(null)
+                      }}
+                      className={`type-label flex-1 rounded-lg px-2 py-2 capitalize transition-colors duration-[var(--duration-fast)] ${
+                        themePreference === pref
+                          ? 'bg-[var(--accent-muted)] text-text'
+                          : 'bg-[color-mix(in_srgb,var(--text)_6%,transparent)] text-text-muted hover:text-text'
+                      }`}
+                    >
+                      {pref === 'auto' ? 'System' : pref}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="type-description mt-2 w-full rounded-lg px-2 py-1.5 text-left text-text-muted transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)] hover:text-text"
+                  onClick={() => {
+                    setSettingsSection('appearance')
+                    openApp('appearance')
+                    setOpenPanel(null)
+                  }}
+                >
+                  Open System Settings…
+                </button>
+              </MenubarPanel>
             ) : null}
-          </button>
-          {openPanel === 'notify' ? (
-            <NotificationCenter
-              id={`${reactId}-notify-panel`}
-              labelledBy={`${reactId}-notify`}
-              onClose={() => setOpenPanel(null)}
-            />
-          ) : null}
+          </div>
         </div>
 
-        <time
-          dateTime={now.toISOString()}
-          className="type-menubar ml-0.5 hidden tabular-nums text-text sm:inline"
+        <div
+          className="os-menubar-cluster os-menubar-cluster--status"
+          aria-label="Status"
         >
-          {formatClock(now)}
-        </time>
-
-        <div className="relative">
-          <button
-            type="button"
-            id={`${reactId}-cc`}
-            aria-label="Control Center"
-            aria-expanded={openPanel === 'control'}
-            aria-controls={`${reactId}-cc-panel`}
-            title="Control Center"
-            onClick={() => togglePanel('control')}
-            className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text ${
-              openPanel === 'control'
-                ? 'bg-[color-mix(in_srgb,var(--text)_10%,transparent)] text-text'
-                : ''
-            }`}
+          <span
+            className="os-menubar-status-item"
+            title="Wi-Fi status preview"
+            aria-label="Wi-Fi status preview"
           >
-            <FontAwesomeIcon icon={faSliders} className="text-[12px]" />
-          </button>
-          {openPanel === 'control' ? (
-            <ControlCenter
-              id={`${reactId}-cc-panel`}
-              labelledBy={`${reactId}-cc`}
-              onClose={() => setOpenPanel(null)}
-              onOpenWidgets={() => setOpenPanel('widgets')}
-              onOpenNotifications={() => setOpenPanel('notify')}
+            <FontAwesomeIcon icon={faWifi} className="text-[11px]" aria-hidden />
+          </span>
+          <span
+            className="os-menubar-status-item hidden sm:inline-flex"
+            title="Bluetooth status preview"
+            aria-label="Bluetooth status preview"
+          >
+            <FontAwesomeIcon
+              icon={faBluetooth}
+              className="text-[11px]"
+              aria-hidden
             />
-          ) : null}
+          </span>
+        </div>
+
+        <div className="os-menubar-cluster">
+          <div className="relative">
+            <button
+              type="button"
+              id={`${reactId}-widgets`}
+              aria-label="Widget Center"
+              aria-expanded={openPanel === 'widgets'}
+              aria-controls={`${reactId}-widgets-panel`}
+              title="Widget Center"
+              onClick={() => togglePanel('widgets')}
+              className={`os-menubar-icon-btn ${
+                openPanel === 'widgets' ? 'os-menubar-icon-btn--active' : ''
+              }`}
+            >
+              <FontAwesomeIcon icon={faTableCells} className="text-[12px]" />
+            </button>
+            {openPanel === 'widgets' ? (
+              <WidgetCenter
+                id={`${reactId}-widgets-panel`}
+                labelledBy={`${reactId}-widgets`}
+                onClose={() => setOpenPanel(null)}
+              />
+            ) : null}
+          </div>
+
+          <div className="relative">
+            <button
+              type="button"
+              id={`${reactId}-notify`}
+              aria-label={
+                unreadCount > 0
+                  ? `Notifications, ${unreadCount} unread`
+                  : 'Notifications'
+              }
+              aria-expanded={openPanel === 'notify'}
+              aria-controls={`${reactId}-notify-panel`}
+              title="Notifications"
+              onClick={() => togglePanel('notify')}
+              className="os-menubar-icon-btn relative"
+            >
+              <FontAwesomeIcon icon={faBell} className="text-[12px]" />
+              {unreadCount > 0 ? (
+                <span className="notification-badge" aria-hidden>
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              ) : null}
+            </button>
+            {openPanel === 'notify' ? (
+              <NotificationCenter
+                id={`${reactId}-notify-panel`}
+                labelledBy={`${reactId}-notify`}
+                onClose={() => setOpenPanel(null)}
+              />
+            ) : null}
+          </div>
+        </div>
+
+        <div className="os-menubar-cluster os-menubar-cluster--end">
+          <time
+            dateTime={now.toISOString()}
+            className="type-menubar hidden tabular-nums text-text sm:inline"
+          >
+            {formatClock(now)}
+          </time>
+
+          <div className="relative">
+            <button
+              type="button"
+              id={`${reactId}-cc`}
+              aria-label="Control Center"
+              aria-expanded={openPanel === 'control'}
+              aria-controls={`${reactId}-cc-panel`}
+              title="Control Center"
+              onClick={() => togglePanel('control')}
+              className={`os-menubar-icon-btn ${
+                openPanel === 'control' ? 'os-menubar-icon-btn--active' : ''
+              }`}
+            >
+              <FontAwesomeIcon icon={faSliders} className="text-[12px]" />
+            </button>
+            {openPanel === 'control' ? (
+              <ControlCenter
+                id={`${reactId}-cc-panel`}
+                labelledBy={`${reactId}-cc`}
+                onClose={() => setOpenPanel(null)}
+                onOpenWidgets={() => setOpenPanel('widgets')}
+                onOpenNotifications={() => setOpenPanel('notify')}
+              />
+            ) : null}
+          </div>
         </div>
       </div>
     </header>

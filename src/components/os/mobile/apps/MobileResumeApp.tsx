@@ -2,9 +2,10 @@ import {
   faDownload,
   faExternalLink,
   faFileLines,
+  faRotateRight,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   resumeDocument,
   resumeSubtitle,
@@ -19,12 +20,18 @@ import {
   MobileAppScroll,
 } from './MobileAppChrome'
 
-type DocStatus = 'checking' | 'ready' | 'missing'
+type DocStatus = 'checking' | 'ready' | 'missing' | 'failed'
 
 /** Mobile resume access — download / open actions with honest unavailable state. */
 export default function MobileResumeApp() {
   const { openApp } = useWindowManager()
   const [status, setStatus] = useState<DocStatus>('checking')
+  const [probeKey, setProbeKey] = useState(0)
+
+  const runProbe = useCallback(() => {
+    setStatus('checking')
+    setProbeKey((key) => key + 1)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -36,9 +43,10 @@ export default function MobileResumeApp() {
       },
     )
     return () => controller.abort()
-  }, [])
+  }, [probeKey])
 
   const ready = status === 'ready'
+  const unavailable = status === 'missing' || status === 'failed'
 
   return (
     <MobileAppScroll aria-label="Resume">
@@ -57,19 +65,37 @@ export default function MobileResumeApp() {
       </header>
 
       {status === 'checking' ? (
-        <div className="os-mapp-empty" role="status">
+        <div className="os-mapp-empty os-mapp-resume-empty" role="status">
           <p className="os-mapp-empty-desc">Loading resume document…</p>
         </div>
       ) : null}
 
-      {status === 'missing' ? (
-        <div className="os-mapp-empty" role="status">
+      {unavailable ? (
+        <div className="os-mapp-empty os-mapp-resume-empty" role="status">
           <div className="os-mapp-resume-icon os-mapp-resume-icon--muted" aria-hidden>
             <FontAwesomeIcon icon={faFileLines} />
           </div>
           <p className="os-mapp-empty-title">{resumeUnavailable.title}</p>
           <p className="os-mapp-empty-desc">{resumeUnavailable.visitorCopy}</p>
           <div className="os-mapp-cta-row">
+            <button
+              type="button"
+              className="os-mapp-cta os-mapp-cta--accent"
+              onClick={runProbe}
+            >
+              <FontAwesomeIcon icon={faRotateRight} aria-hidden />
+              {resumeUnavailable.retryLabel}
+            </button>
+            {status === 'failed' ? (
+              <a
+                href={site.resumeUrl}
+                download={site.resumeFileName}
+                className="os-mapp-cta"
+              >
+                <FontAwesomeIcon icon={faDownload} aria-hidden />
+                Download PDF
+              </a>
+            ) : null}
             <button
               type="button"
               className="os-mapp-cta"
@@ -79,13 +105,15 @@ export default function MobileResumeApp() {
             </button>
             <button
               type="button"
-              className="os-mapp-cta os-mapp-cta--accent"
+              className="os-mapp-cta"
               onClick={() => openApp('contact')}
             >
               Contact
             </button>
           </div>
-          <p className="os-mapp-empty-desc">{resumeUnavailable.ownerHint}</p>
+          {import.meta.env.DEV ? (
+            <p className="os-mapp-empty-desc">{resumeUnavailable.ownerHint}</p>
+          ) : null}
         </div>
       ) : null}
 

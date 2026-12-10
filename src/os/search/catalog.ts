@@ -48,7 +48,7 @@ function projectSearchItems(): SearchItem[] {
       'project',
       'portfolio',
     ],
-    icon: { type: 'mac', kind: 'finder' },
+    icon: { type: 'mac', kind: 'code' },
     target: { kind: 'project', projectId: project.id },
   }))
 }
@@ -70,7 +70,7 @@ function navigationSearchItems(): SearchItem[] {
       title: 'My Projects',
       description: 'Browse portfolio projects',
       keywords: ['projects', 'work', 'portfolio', 'apps'],
-      icon: { type: 'mac', kind: 'finder' },
+      icon: { type: 'mac', kind: 'code' },
       target: { kind: 'navigation', appId: 'projects' },
     },
     {

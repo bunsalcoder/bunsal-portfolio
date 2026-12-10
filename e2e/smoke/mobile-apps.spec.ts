@@ -112,7 +112,7 @@ test.describe('Mobile portfolio apps (BUN-053)', () => {
     const resume = page.locator('[data-os-mobile-app="resume"]')
     await expect(resume.getByRole('heading', { name: /Resume/ })).toBeVisible()
     const download = resume.getByRole('link', { name: /Download PDF/ })
-    const missing = resume.getByText(/Resume PDF is unavailable right now/)
+    const missing = resume.getByText(/Resume preview unavailable/)
     await expect(download.or(missing)).toBeVisible()
   })
 

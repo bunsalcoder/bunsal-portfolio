@@ -92,12 +92,8 @@ function Glyph({ kind }: { kind: MacIconKind }) {
       )
     case 'settings':
       return (
-        <g fill="none" stroke="white" strokeWidth="1.5">
-          <circle cx="16" cy="16" r="3.1" />
-          <path
-            strokeLinecap="round"
-            d="M16 7.2v2.2M16 22.6v2.2M7.2 16h2.2M22.6 16h2.2M9.7 9.7l1.6 1.6M20.7 20.7l1.6 1.6M20.7 9.7l-1.6 1.6M9.7 22.3l1.6-1.6"
-          />
+        <g fill="white" fillRule="evenodd">
+          <path d="M13.6 8.2h4.8l.4 1.55c.6.16 1.15.42 1.65.75l1.5-.65 2.15 2.15-.65 1.5c.33.5.59 1.05.75 1.65L25.8 13.6v4.8l-1.55.4c-.16.6-.42 1.15-.75 1.65l.65 1.5-2.15 2.15-1.5-.65c-.5.33-1.05.59-1.65.75L18.4 25.8h-4.8l-.4-1.55c-.6-.16-1.15-.42-1.65-.75l-1.5.65-2.15-2.15.65-1.5c-.33-.5-.59-1.05-.75-1.65L6.2 18.4v-4.8l1.55-.4c.16-.6.42-1.15.75-1.65l-.65-1.5 2.15-2.15 1.5.65c.5-.33 1.05-.59 1.65-.75L13.6 8.2zM16 12.55a3.45 3.45 0 1 0 0 6.9 3.45 3.45 0 0 0 0-6.9z" />
         </g>
       )
     case 'trash':
@@ -171,6 +167,8 @@ export default function MacDockIcon({
   const g = GRADIENTS[kind]
   const uid = useId().replace(/:/g, '')
   const id = `mac-icon-${kind}-${uid}`
+  const shadowY = Math.max(1, Math.round(size * 0.08))
+  const shadowBlur = Math.max(2, Math.round(size * 0.14))
 
   return (
     <span
@@ -178,7 +176,7 @@ export default function MacDockIcon({
       style={{
         width: size,
         height: size,
-        filter: `drop-shadow(0 4px 8px ${g.depth})`,
+        filter: `drop-shadow(0 ${shadowY}px ${shadowBlur}px ${g.depth})`,
         ...style,
       }}
     >

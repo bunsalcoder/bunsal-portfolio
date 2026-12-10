@@ -12,6 +12,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
+import { useOsViewport } from '../../../hooks/useOsViewport'
 import type { SpotlightSearchController } from '../../../hooks/useSpotlightSearch'
 import {
   SEARCH_CATEGORY_LABELS,
@@ -144,6 +145,8 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
   } = controller
 
   const reduced = useOsReducedMotion()
+  const viewport = useOsViewport()
+  const isMobile = viewport === 'mobile'
   const labelId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -259,10 +262,13 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
         >
           {showEmptyQuery ? (
             <div className="os-spotlight-empty">
-              <p className="os-spotlight-empty-title">Search BUNSAL OS</p>
+              <p className="os-spotlight-empty-title">
+                {isMobile ? 'Search apps, projects, and more' : 'Search BUNSAL OS'}
+              </p>
               <p className="os-spotlight-empty-copy">
-                Find applications, projects, portfolio destinations, and desktop
-                actions. Press Esc to close.
+                {isMobile
+                  ? 'Tap a result to open'
+                  : 'Find applications, projects, portfolio destinations, and desktop actions. Press Esc to close.'}
               </p>
             </div>
           ) : null}
@@ -364,17 +370,23 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
           ) : null}
         </div>
 
-        <div className="os-spotlight-footer">
-          <span>
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> navigate
-          </span>
-          <span>
-            <kbd>Enter</kbd> open
-          </span>
-          <span>
-            <kbd>Esc</kbd> close
-          </span>
+        <div
+          className={`os-spotlight-footer${isMobile ? ' os-spotlight-footer--touch' : ''}`}
+        >
+          {isMobile ? null : (
+            <>
+              <span>
+                <kbd>↑</kbd>
+                <kbd>↓</kbd> navigate
+              </span>
+              <span>
+                <kbd>Enter</kbd> open
+              </span>
+              <span>
+                <kbd>Esc</kbd> close
+              </span>
+            </>
+          )}
           <button
             type="button"
             className="os-spotlight-footer-confirm"

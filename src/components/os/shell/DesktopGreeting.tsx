@@ -1,10 +1,10 @@
 import { site } from '../../../data/site'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 
+/** Primary entry CTAs — Resume/About stay available via Dock, shortcuts, and profile. */
 const GREETING_ACTIONS = [
   { id: 'projects', label: 'Projects', appId: 'projects' as const },
-  { id: 'about', label: 'About', appId: 'about' as const },
-  { id: 'resume', label: 'Resume', appId: 'resume' as const },
+  { id: 'contact', label: 'Contact', appId: 'contact' as const },
 ] as const
 
 export default function DesktopGreeting() {

@@ -27,4 +27,24 @@ test.describe('Resume', () => {
       timeout: 15_000,
     })
   })
+
+  test('shows a polished empty state when the PDF is unreachable', async ({
+    page,
+  }) => {
+    await page.route('**/docs/**/*.pdf', async (route) => {
+      await route.fulfill({
+        status: 404,
+        contentType: 'text/plain',
+        body: 'missing',
+      })
+    })
+
+    const resume = await openApp(page, 'resume')
+    await expect(
+      resume.getByText('Resume preview unavailable'),
+    ).toBeVisible({ timeout: 15_000 })
+    await expect(resume.getByRole('button', { name: 'Retry' })).toBeVisible()
+    await expect(resume.locator('iframe.resume-frame')).toHaveCount(0)
+    await expect(resume.locator('.resume-paper')).toHaveCount(0)
+  })
 })

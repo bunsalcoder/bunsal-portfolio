@@ -414,7 +414,9 @@ export default function Window({
           data-desktop-hidden={onActiveDesktop ? 'false' : 'true'}
           initial={reduced ? false : { opacity: 0, scale: 0.985 }}
           animate={{
-            opacity: shown ? 1 : 0,
+            // Keep inactive windows readable; motion opacity must honor active state
+            // because inline motion styles override `.os-window--inactive` opacity.
+            opacity: shown ? (active ? 1 : 0.97) : 0,
             scale: shown ? 1 : 0.985,
           }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}

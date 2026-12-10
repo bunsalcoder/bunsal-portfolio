@@ -3,12 +3,11 @@ import {
   faChevronUp,
   faCircleInfo,
   faDesktop,
-  faDisplay,
-  faGear,
   faImage,
   faKeyboard,
-  faLayerGroup,
+  faPalette,
   faTableCells,
+  faTableColumns,
   faWindowMaximize,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -52,12 +51,12 @@ import Window from '../shell/Window'
 const NAV: {
   id: SettingsSectionId
   label: string
-  icon: typeof faGear
+  icon: typeof faPalette
 }[] = [
-  { id: 'appearance', label: 'Appearance', icon: faDisplay },
+  { id: 'appearance', label: 'Appearance', icon: faPalette },
   { id: 'wallpaper', label: 'Wallpaper', icon: faImage },
   { id: 'desktop', label: 'Desktop', icon: faDesktop },
-  { id: 'dock', label: 'Dock', icon: faLayerGroup },
+  { id: 'dock', label: 'Dock', icon: faTableColumns },
   { id: 'windows', label: 'Windows', icon: faWindowMaximize },
   { id: 'widgets', label: 'Widgets', icon: faTableCells },
   { id: 'keyboard', label: 'Keyboard', icon: faKeyboard },
@@ -363,7 +362,9 @@ export default function AppearanceApp() {
                 active ? 'settings-nav-item--active' : ''
               }`}
             >
-              <FontAwesomeIcon icon={item.icon} className="text-[13px]" />
+              <span className="settings-nav-icon" aria-hidden>
+                <FontAwesomeIcon icon={item.icon} />
+              </span>
               <span>{item.label}</span>
             </button>
           )

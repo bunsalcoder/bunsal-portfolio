@@ -33,8 +33,12 @@ export type ResumeZoomPercent = (typeof resumeZoomSteps)[number]
 
 /** Visitor-facing copy when the PDF probe fails — honest, no fake preview. */
 export const resumeUnavailable = {
-  title: 'Resume PDF is unavailable right now',
+  title: 'Resume preview unavailable',
   visitorCopy:
-    'The downloadable CV is not reachable in this environment. You can still review Experience and Projects here, or contact me for the latest resume.',
+    'The CV PDF is not reachable in this environment right now. You can retry, review Experience, or contact me for the latest resume.',
+  retryLabel: 'Retry',
+  openExperienceLabel: 'Open Experience',
+  contactLabel: 'Contact',
+  /** Dev-facing only — never show private filesystem paths to visitors. */
   ownerHint: `Owner setup: place the real CV PDF at ${resumeAssetPath} so download and preview can use it.`,
 } as const

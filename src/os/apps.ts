@@ -2,8 +2,8 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
   faBriefcase,
   faEnvelope,
-  faFolderOpen,
   faGear,
+  faLaptopCode,
   faLayerGroup,
   faFileLines,
   faUser,
@@ -31,8 +31,8 @@ export const APPS: AppMeta[] = [
     id: 'projects',
     title: 'Projects',
     shortLabel: 'Projects',
-    icon: faFolderOpen,
-    macIcon: 'finder',
+    icon: faLaptopCode,
+    macIcon: 'code',
     preferredSize: DEFAULT_PREFERRED_SIZE,
   },
   {
@@ -145,7 +145,7 @@ export type DockItem = {
 
 export const DOCK_ITEMS: DockItem[] = [
   { id: 'contacts', label: 'About Me', macIcon: 'contacts', appId: 'about' },
-  { id: 'finder', label: 'Projects', macIcon: 'finder', appId: 'projects' },
+  { id: 'projects', label: 'Projects', macIcon: 'code', appId: 'projects' },
   { id: 'work', label: 'Experience', macIcon: 'briefcase', appId: 'experience' },
   { id: 'stack', label: 'Tech Stack', macIcon: 'layers', appId: 'skills' },
   { id: 'notes', label: 'Resume', macIcon: 'notes', appId: 'resume' },

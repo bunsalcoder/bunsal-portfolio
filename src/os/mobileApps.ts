@@ -31,12 +31,16 @@ export const MOBILE_HOME_APPS = [
   'appearance',
 ] as const satisfies readonly AppId[]
 
-/** Floating dock — utilities + primary apps (trim on narrow widths in UI). */
+/**
+ * Floating dock — frequently used shortcuts that complement the home grid
+ * rather than mirroring the primary portfolio row. Library + Search stay
+ * separate in the Dock UI. Trimmed by width in `mobileDockAppsForWidth`.
+ */
 export const MOBILE_DOCK_APPS = [
-  'about',
   'projects',
-  'experience',
-  'skills',
+  'resume',
+  'contact',
+  'appearance',
 ] as const satisfies readonly AppId[]
 
 /**
