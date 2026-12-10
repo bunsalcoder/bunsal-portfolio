@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { gotoDesktop, openMobileApp } from '../helpers/os'
+import { gotoDesktop, openApp, openMobileApp } from '../helpers/os'
 
 test.describe('Mobile OS shell (BUN-052)', () => {
   test.beforeEach(async ({ page }) => {
@@ -98,6 +98,48 @@ test.describe('Mobile OS shell (BUN-052)', () => {
     await expect(
       page.getByRole('navigation', { name: 'Settings categories' }),
     ).toBeVisible()
+  })
+
+  test('hides Keyboard settings on mobile (BUN-060)', async ({ page }) => {
+    const viewports = [
+      { width: 360, height: 640 },
+      { width: 390, height: 844 },
+      { width: 430, height: 932 },
+    ] as const
+
+    for (const viewport of viewports) {
+      await page.setViewportSize(viewport)
+      await gotoDesktop(page)
+      await openMobileApp(page, 'appearance')
+
+      const categories = page.getByRole('navigation', {
+        name: 'Settings categories',
+      })
+      await expect(categories).toBeVisible()
+      await expect(categories.getByRole('button', { name: /Keyboard/ })).toHaveCount(
+        0,
+      )
+      await expect(
+        page.getByText(/OS_SHORTCUTS|Alt \+ Tab|Ctrl \+ Alt \+ Tab/i),
+      ).toHaveCount(0)
+
+      await page.getByRole('button', { name: 'Home', exact: true }).click()
+    }
+  })
+
+  test('keeps Keyboard settings on desktop (BUN-060)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await gotoDesktop(page)
+
+    const settings = await openApp(page, 'appearance')
+    await settings
+      .getByRole('navigation', { name: 'Settings categories' })
+      .getByRole('button', { name: /Keyboard/ })
+      .click()
+    await expect(
+      settings.getByRole('heading', { name: 'Keyboard', level: 3 }),
+    ).toBeVisible()
+    await expect(settings.getByText('Registered').first()).toBeVisible()
   })
 
   test('desktop shell remains available at desktop viewport', async ({

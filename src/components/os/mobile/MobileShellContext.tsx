@@ -4,6 +4,7 @@ type MobileShellContextValue = {
   goHome: () => void
   openSwitcher: () => void
   openControlCenter: () => void
+  openWidgets: () => void
 }
 
 const MobileShellContext = createContext<MobileShellContextValue | null>(null)

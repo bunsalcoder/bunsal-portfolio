@@ -21,6 +21,7 @@ import MobileHomeScreen from './MobileHomeScreen'
 import MobileLibrary from './MobileLibrary'
 import { MobileShellProvider } from './MobileShellContext'
 import MobileStatusBar from './MobileStatusBar'
+import MobileWidgetDashboard from './MobileWidgetDashboard'
 
 const AboutApp = lazy(() => import('../apps/AboutApp'))
 const AppearanceApp = lazy(() => import('../apps/AppearanceApp'))
@@ -47,6 +48,7 @@ export default function MobileShell() {
   const [controlCenterOpen, setControlCenterOpen] = useState(false)
   const [switcherOpen, setSwitcherOpen] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
+  const [widgetsOpen, setWidgetsOpen] = useState(false)
 
   const wallpaperBrightness = 0.55 + (controls.brightness / 100) * 0.7
 
@@ -60,12 +62,15 @@ export default function MobileShell() {
   const switcherVisible = switcherOpen && !spotlightOpen
   const controlCenterVisible = controlCenterOpen && !spotlightOpen
   const libraryVisible = libraryOpen && !spotlightOpen
-  const homeVisible = foregroundAppId == null && !switcherVisible
+  const widgetsVisible = widgetsOpen && !spotlightOpen
+  const homeVisible =
+    foregroundAppId == null && !switcherVisible && !widgetsVisible
 
   const closeOverlays = useCallback(() => {
     setControlCenterOpen(false)
     setSwitcherOpen(false)
     setLibraryOpen(false)
+    setWidgetsOpen(false)
     closeSpotlight()
   }, [closeSpotlight])
 
@@ -81,6 +86,7 @@ export default function MobileShell() {
   const openSwitcher = useCallback(() => {
     setControlCenterOpen(false)
     setLibraryOpen(false)
+    setWidgetsOpen(false)
     closeSpotlight()
     setSwitcherOpen(true)
   }, [closeSpotlight])
@@ -88,14 +94,24 @@ export default function MobileShell() {
   const openControlCenter = useCallback(() => {
     setSwitcherOpen(false)
     setLibraryOpen(false)
+    setWidgetsOpen(false)
     closeSpotlight()
     setControlCenterOpen(true)
+  }, [closeSpotlight])
+
+  const openWidgets = useCallback(() => {
+    setControlCenterOpen(false)
+    setSwitcherOpen(false)
+    setLibraryOpen(false)
+    closeSpotlight()
+    setWidgetsOpen(true)
   }, [closeSpotlight])
 
   const openSearch = useCallback(() => {
     setControlCenterOpen(false)
     setSwitcherOpen(false)
     setLibraryOpen(false)
+    setWidgetsOpen(false)
     openSpotlight()
   }, [openSpotlight])
 
@@ -126,8 +142,9 @@ export default function MobileShell() {
       goHome,
       openSwitcher,
       openControlCenter,
+      openWidgets,
     }),
-    [goHome, openControlCenter, openSwitcher],
+    [goHome, openControlCenter, openSwitcher, openWidgets],
   )
 
   // Optional: swipe-down from top edge to open Control Center (non-essential).
@@ -140,7 +157,7 @@ export default function MobileShell() {
       if (event.touches.length !== 1) return
       const y = event.touches[0].clientY
       if (y > 28) return
-      if (foregroundAppId) return
+      if (foregroundAppId || widgetsOpen) return
       startY = y
       tracking = true
     }
@@ -164,7 +181,7 @@ export default function MobileShell() {
       window.removeEventListener('touchmove', onMove)
       window.removeEventListener('touchend', onEnd)
     }
-  }, [foregroundAppId, openControlCenter, reducedMotion])
+  }, [foregroundAppId, openControlCenter, reducedMotion, widgetsOpen])
 
   return (
     <MobileShellProvider value={shellApi}>
@@ -186,6 +203,7 @@ export default function MobileShell() {
           <MobileHomeScreen
             visible={homeVisible}
             onOpenApp={handleOpenApp}
+            onOpenWidgets={openWidgets}
           />
 
           <div
@@ -238,6 +256,7 @@ export default function MobileShell() {
               closeSpotlight()
               setControlCenterOpen(false)
               setSwitcherOpen(false)
+              setWidgetsOpen(false)
               setLibraryOpen(true)
             }}
             onOpenSearch={openSearch}
@@ -263,6 +282,11 @@ export default function MobileShell() {
           open={libraryVisible}
           onClose={() => setLibraryOpen(false)}
           onOpenApp={handleOpenApp}
+        />
+
+        <MobileWidgetDashboard
+          open={widgetsVisible}
+          onClose={() => setWidgetsOpen(false)}
         />
 
         {spotlightOpen ? (

@@ -14,6 +14,7 @@ export type MacIconKind =
   | 'desktop'
   | 'search'
   | 'launchpad'
+  | 'widgets'
 
 const GRADIENTS: Record<
   MacIconKind,
@@ -32,6 +33,7 @@ const GRADIENTS: Record<
   desktop: { from: '#9BB6E8', mid: '#6A8FD4', to: '#4A6BB0', depth: '#4A6BB033' },
   search: { from: '#9BB8F0', mid: '#6F90E0', to: '#4A6BC4', depth: '#4A6BC433' },
   launchpad: { from: '#A8C4F5', mid: '#6E96E8', to: '#3F6BC8', depth: '#3F6BC833' },
+  widgets: { from: '#7EC4E8', mid: '#4A96D4', to: '#2F6FB0', depth: '#2F6FB033' },
 }
 
 type MacDockIconProps = {
@@ -142,6 +144,15 @@ function Glyph({ kind }: { kind: MacIconKind }) {
           <circle cx="11" cy="21" r="1.55" />
           <circle cx="16" cy="21" r="1.55" />
           <circle cx="21" cy="21" r="1.55" />
+        </g>
+      )
+    case 'widgets':
+      return (
+        <g fill="none" stroke="white" strokeWidth="1.55" strokeLinejoin="round">
+          <rect x="8" y="8" width="7" height="7" rx="1.6" />
+          <rect x="17" y="8" width="7" height="7" rx="1.6" />
+          <rect x="8" y="17" width="7" height="7" rx="1.6" />
+          <rect x="17" y="17" width="7" height="7" rx="1.6" />
         </g>
       )
     default: {
