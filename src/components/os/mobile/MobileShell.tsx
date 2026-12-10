@@ -253,6 +253,10 @@ export default function MobileShell() {
         {homeVisible ? (
           <MobileDock
             onOpenLibrary={() => {
+              if (libraryOpen) {
+                setLibraryOpen(false)
+                return
+              }
               closeSpotlight()
               setControlCenterOpen(false)
               setSwitcherOpen(false)
