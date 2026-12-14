@@ -11,14 +11,19 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useState } from 'react'
 import {
+  filterProfessionalWork,
   getProjectById,
+  professionalWork,
+  professionalWorkHeading,
+  professionalWorkNote,
   PROJECT_ACCENT_CSS,
   projects,
-  projectsCareerNote,
   projectsEyebrow,
   projectsHeading,
   projectsSubtitle,
+  publicProjectsHeading,
   sortProjectsForBrowse,
+  type ProfessionalWork,
   type Project,
   type ProjectCategory,
 } from '../../../data/projects'
@@ -82,7 +87,7 @@ function ProjectCard({
       </div>
       <div className="projects-card-body">
         <div className="projects-card-top">
-          <span className="projects-card-category">{project.category}</span>
+          <span className="projects-card-category">Public · {project.category}</span>
           <span className="projects-card-badges">
             {project.featured ? (
               <span className="projects-featured">Featured</span>
@@ -110,6 +115,67 @@ function ProjectCard({
         </span>
       </div>
     </button>
+  )
+}
+
+function ProfessionalWorkSection({
+  items,
+  onOpenExperience,
+}: {
+  items: ProfessionalWork[]
+  onOpenExperience: () => void
+}) {
+  if (items.length === 0) return null
+
+  return (
+    <section className="projects-work" aria-labelledby="projects-work-heading">
+      <header className="projects-work-header">
+        <h3 id="projects-work-heading" className="projects-section-title">
+          {professionalWorkHeading}
+        </h3>
+        <p className="projects-section-note">{professionalWorkNote}</p>
+      </header>
+      <ul className="projects-work-list">
+        {items.map((item) => (
+          <li key={item.id} className="projects-work-card">
+            <p className="projects-card-category">{item.context}</p>
+            <h4 className="projects-work-name">{item.name}</h4>
+            <p className="projects-work-summary">{item.summary}</p>
+            {item.products.length > 0 ? (
+              <ul className="projects-work-products" aria-label="Named products">
+                {item.products.map((product) => (
+                  <li key={product}>{product}</li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="projects-work-contribution">
+              <span className="projects-work-label">Contribution</span>
+              {item.contribution}
+            </p>
+            <div>
+              <span className="projects-work-label">Role stack</span>
+              <div className="projects-work-footer">
+              <div className="projects-card-tags">
+                {item.technologies.map((tech) => (
+                  <span key={tech} className="projects-tag">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="projects-jump"
+                onClick={onOpenExperience}
+              >
+                View in Experience
+                <FontAwesomeIcon icon={faArrowRight} />
+              </button>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -147,7 +213,7 @@ function ProjectDetail({
         </div>
         <div className="projects-detail-meta">
           <div className="projects-card-top">
-            <span className="projects-card-category">{project.category}</span>
+            <span className="projects-card-category">Public · {project.category}</span>
             <span className="projects-card-badges">
               {project.featured ? (
                 <span className="projects-featured">Featured</span>
@@ -291,6 +357,11 @@ export default function ProjectsApp() {
     return sortProjectsForBrowse(matched)
   }, [category, technology, query])
 
+  const professionalVisible = useMemo(() => {
+    if (category !== ALL) return []
+    return filterProfessionalWork(professionalWork, query, technology)
+  }, [category, query, technology])
+
   const selected = selectedId ? (getProjectById(selectedId) ?? null) : null
 
   const queryActive = query.trim().length > 0
@@ -333,7 +404,7 @@ export default function ProjectsApp() {
             <span className="projects-count">
               {selected
                 ? '1 selected'
-                : `${filtered.length} of ${projects.length}`}
+                : `${filtered.length} of ${projects.length} public`}
             </span>
             <button
               type="button"
@@ -356,17 +427,6 @@ export default function ProjectsApp() {
 
         {!selected ? (
           <div className="projects-filters">
-            <p className="projects-career-note">
-              {projectsCareerNote}{' '}
-              <button
-                type="button"
-                className="projects-career-link"
-                onClick={() => openApp('experience')}
-              >
-                Open Experience
-              </button>
-            </p>
-
             <div className="projects-filter-toolbar">
               <div className="projects-search">
                 <FontAwesomeIcon
@@ -491,7 +551,7 @@ export default function ProjectsApp() {
                   onBack={() => setSelectedId(null)}
                 />
               </div>
-            ) : filtered.length === 0 ? (
+            ) : professionalVisible.length === 0 && filtered.length === 0 ? (
               <div className="projects-empty motion-smooth">
                 <p className="projects-empty-title">No projects match</p>
                 <p className="projects-empty-desc">
@@ -509,15 +569,35 @@ export default function ProjectsApp() {
                 ) : null}
               </div>
             ) : (
-              <div className="projects-grid motion-smooth">
-                {filtered.map((project) => (
-                  <ProjectCard
-                    key={project.id}
-                    project={project}
-                    onOpen={setSelectedId}
-                  />
-                ))}
-              </div>
+              <>
+                <ProfessionalWorkSection
+                  items={professionalVisible}
+                  onOpenExperience={() => openApp('experience')}
+                />
+                <section
+                  className="projects-public"
+                  aria-labelledby="projects-public-heading"
+                >
+                  <h3 id="projects-public-heading" className="projects-section-title">
+                    {publicProjectsHeading}
+                  </h3>
+                  {filtered.length === 0 ? (
+                    <p className="projects-section-note">
+                      No public learning projects match these filters.
+                    </p>
+                  ) : (
+                    <div className="projects-grid motion-smooth">
+                      {filtered.map((project) => (
+                        <ProjectCard
+                          key={project.id}
+                          project={project}
+                          onOpen={setSelectedId}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </>
             )}
           </div>
         </div>

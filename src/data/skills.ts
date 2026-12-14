@@ -32,17 +32,15 @@ import {
   faWrench,
 } from '@fortawesome/free-solid-svg-icons'
 import { experience } from './experience'
-import { projects } from './projects'
+import { professionalWork, projects } from './projects'
 
 export type TechCategoryId =
-  | 'languages'
   | 'frontend'
   | 'backend'
-  | 'mobile'
+  | 'languages'
   | 'databases'
   | 'infra'
   | 'testing'
-  | 'tools'
 
 export type TechCategory = {
   id: TechCategoryId
@@ -86,25 +84,19 @@ export const skillsEyebrow = 'TECHNICAL EXPERTISE'
 export const skillsHeading = 'Tech Stack'
 
 export const skillsSubtitle =
-  'Core full-stack technologies first, then supporting tools used across product and learning work. No proficiency scores — only verified stack items.'
+  'Grouped by what they are used for. Items come from roles, the CV, and public projects — not a proficiency ranking.'
 
 export const skillsCoreHeading = 'Core stack'
 
 export const skillsCoreDescription =
-  'Primary technologies I use most often for APIs, product UI, data, and delivery.'
+  'Technologies that show up across roles and public projects. The full list below is broader and is not a skill rating.'
 
 export const techCategories: TechCategory[] = [
-  {
-    id: 'languages',
-    title: 'Programming Languages',
-    shortTitle: 'Languages',
-    description: 'Core languages used across product and platform work.',
-  },
   {
     id: 'frontend',
     title: 'Frontend Development',
     shortTitle: 'Frontend',
-    description: 'Interfaces, design systems, and client application stacks.',
+    description: 'Interfaces and client application stacks.',
   },
   {
     id: 'backend',
@@ -113,34 +105,28 @@ export const techCategories: TechCategory[] = [
     description: 'APIs, services, jobs, and realtime application logic.',
   },
   {
-    id: 'mobile',
-    title: 'Mobile Development',
-    shortTitle: 'Mobile',
-    description: 'Cross-platform mobile application tooling.',
+    id: 'languages',
+    title: 'Programming Languages',
+    shortTitle: 'Languages',
+    description: 'Languages used in product work and public projects.',
   },
   {
     id: 'databases',
     title: 'Databases',
     shortTitle: 'Databases',
-    description: 'Relational and document stores plus data access layers.',
+    description: 'Relational and document stores, plus data-access libraries.',
   },
   {
     id: 'infra',
-    title: 'Infrastructure & DevOps',
-    shortTitle: 'Infra & DevOps',
-    description: 'Containers, cloud targets, CI, and delivery tooling.',
+    title: 'DevOps & Infrastructure',
+    shortTitle: 'DevOps',
+    description: 'Containers, cloud platforms, CI, and delivery tooling.',
   },
   {
     id: 'testing',
-    title: 'Testing & Quality',
-    shortTitle: 'Testing',
-    description: 'Unit tests, API checks, and quality workflow tools.',
-  },
-  {
-    id: 'tools',
-    title: 'Tools & Workflow',
-    shortTitle: 'Tools',
-    description: 'Version control and day-to-day engineering workflow.',
+    title: 'Testing & Engineering Tools',
+    shortTitle: 'Testing & Tools',
+    description: 'Tests, API clients, source control, and delivery tracking.',
   },
 ]
 
@@ -367,8 +353,8 @@ export const technologies: Technology[] = [
   {
     id: 'react-native',
     name: 'React Native',
-    category: 'mobile',
-    description: 'Cross-platform mobile interfaces with React.',
+    category: 'frontend',
+    description: 'Cross-platform mobile UI with React, from the technical skills list.',
     icon: faMobileScreen,
     tone: '#61DAFB',
   },
@@ -386,7 +372,7 @@ export const technologies: Technology[] = [
     id: 'postgresql',
     name: 'PostgreSQL',
     category: 'databases',
-    description: 'Relational database for structured application data.',
+    description: 'Relational database listed in technical skills.',
     icon: faDatabase,
     tone: '#336791',
     aliases: ['Postgres'],
@@ -395,7 +381,7 @@ export const technologies: Technology[] = [
     id: 'mongodb',
     name: 'MongoDB',
     category: 'databases',
-    description: 'Document store for flexible application data.',
+    description: 'Document database listed in technical skills.',
     icon: faDatabase,
     tone: '#47A248',
   },
@@ -412,7 +398,7 @@ export const technologies: Technology[] = [
     id: 'sequelize',
     name: 'Sequelize',
     category: 'databases',
-    description: 'Node ORM for relational data access.',
+    description: 'Node ORM listed in technical skills.',
     icon: faDatabase,
     tone: '#52B0E7',
   },
@@ -420,7 +406,7 @@ export const technologies: Technology[] = [
     id: 'typeorm',
     name: 'TypeORM',
     category: 'databases',
-    description: 'TypeScript ORM for structured persistence.',
+    description: 'TypeScript ORM listed in technical skills.',
     icon: faDatabase,
     tone: '#FE0902',
   },
@@ -430,7 +416,7 @@ export const technologies: Technology[] = [
     id: 'docker',
     name: 'Docker',
     category: 'infra',
-    description: 'Containers for local labs, services, and delivery.',
+    description: 'Containers for learning labs and local workflows.',
     icon: faDocker,
     tone: '#2496ED',
   },
@@ -438,7 +424,7 @@ export const technologies: Technology[] = [
     id: 'aws',
     name: 'AWS',
     category: 'infra',
-    description: 'Cloud target used across deployment workflows.',
+    description: 'Cloud platform listed in training and the skills list.',
     icon: faAws,
     tone: '#FF9900',
   },
@@ -446,7 +432,7 @@ export const technologies: Technology[] = [
     id: 'azure',
     name: 'Azure',
     category: 'infra',
-    description: 'Cloud platform used for hosted application targets.',
+    description: 'Cloud platform listed in training and the skills list.',
     icon: faMicrosoft,
     tone: '#0078D4',
   },
@@ -454,7 +440,7 @@ export const technologies: Technology[] = [
     id: 'gitlab-ci',
     name: 'GitLab CI',
     category: 'infra',
-    description: 'Continuous integration pipelines for delivery.',
+    description: 'CI tooling listed for delivery workflows.',
     icon: faGitlab,
     tone: '#FC6D26',
   },
@@ -462,7 +448,7 @@ export const technologies: Technology[] = [
     id: 'jenkins',
     name: 'Jenkins',
     category: 'infra',
-    description: 'Automation server for build and release jobs.',
+    description: 'Build automation listed for delivery workflows.',
     icon: faJenkins,
     tone: '#D24939',
   },
@@ -529,7 +515,7 @@ export const technologies: Technology[] = [
   {
     id: 'git',
     name: 'Git',
-    category: 'tools',
+    category: 'testing',
     description: 'Source control for collaborative engineering work.',
     icon: faGitAlt,
     tone: '#F05032',
@@ -537,8 +523,8 @@ export const technologies: Technology[] = [
   {
     id: 'jira',
     name: 'Jira',
-    category: 'tools',
-    description: 'Issue tracking and Agile delivery coordination.',
+    category: 'testing',
+    description: 'Issue tracking used with Agile delivery.',
     icon: faJira,
     tone: '#0052CC',
   },
@@ -647,8 +633,8 @@ export const featuredSkills: FeaturedSkill[] = [
   },
   {
     id: 'sql',
-    name: 'MySQL / MongoDB',
-    detail: 'Relational & document data',
+    name: 'MySQL',
+    detail: 'Relational data in product services',
     icon: faDatabase,
     tone: '#336791',
   },
@@ -692,6 +678,13 @@ export function getCategoryById(
 export function getRelatedProjects(tech: Technology) {
   return projects.filter((project) =>
     project.technologies.some((label) => technologyMatchesLabel(tech, label)),
+  )
+}
+
+/** Employment products that list this technology on the role stack. */
+export function getRelatedProfessionalWork(tech: Technology) {
+  return professionalWork.filter((item) =>
+    item.technologies.some((label) => technologyMatchesLabel(tech, label)),
   )
 }
 

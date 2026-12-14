@@ -16,7 +16,7 @@ import {
   faTableCells,
 } from '@fortawesome/free-solid-svg-icons'
 import { APPS } from '../apps'
-import { projects } from '../../data/projects'
+import { professionalWork, projects } from '../../data/projects'
 import {
   WIDGET_CENTER_IDS,
   WIDGET_CENTER_META,
@@ -51,6 +51,40 @@ function projectSearchItems(): SearchItem[] {
     icon: { type: 'mac', kind: 'code' },
     target: { kind: 'project', projectId: project.id },
   }))
+}
+
+function professionalWorkSearchItems(): SearchItem[] {
+  const items: SearchItem[] = professionalWork.map((work) => ({
+    id: `work:${work.id}`,
+    category: 'project',
+    title: work.name,
+    description: work.summary,
+    keywords: [
+      'professional',
+      'employment',
+      work.context,
+      ...work.products,
+      ...work.technologies,
+    ],
+    icon: { type: 'mac', kind: 'briefcase' },
+    target: { kind: 'navigation', appId: 'projects' },
+  }))
+
+  for (const work of professionalWork) {
+    for (const product of work.products) {
+      items.push({
+        id: `work-product:${work.id}:${product.toLowerCase().replace(/\s+/g, '-')}`,
+        category: 'project',
+        title: product,
+        description: `${work.name} · ${work.context}`,
+        keywords: ['professional', work.name, ...work.technologies],
+        icon: { type: 'mac', kind: 'briefcase' },
+        target: { kind: 'navigation', appId: 'projects' },
+      })
+    }
+  }
+
+  return items
 }
 
 function navigationSearchItems(): SearchItem[] {
@@ -247,6 +281,7 @@ export function buildSearchCatalog(): SearchItem[] {
   return [
     ...appSearchItems(),
     ...projectSearchItems(),
+    ...professionalWorkSearchItems(),
     ...navigationSearchItems(),
     ...actionSearchItems(),
   ]

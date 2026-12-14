@@ -274,7 +274,7 @@ export default function AboutApp() {
           <SectionBlock id="profile" delay={0.04}>
             <SectionHeader
               title="Professional Profile"
-              description="How I work across backend services, product UI, and delivery."
+              description="Backend services, product interfaces, and the systems I have worked on."
             />
             <div className="about-bio">
               {aboutBio.map((paragraph, index) => (
@@ -296,7 +296,7 @@ export default function AboutApp() {
                       <button
                         type="button"
                         className="about-focus-link"
-                        onClick={() => openApp('projects')}
+                        onClick={() => openApp(area.appId)}
                       >
                         <span className="about-focus-title">{area.title}</span>
                         <span className="about-focus-note">{area.note}</span>
@@ -381,7 +381,7 @@ export default function AboutApp() {
           <SectionBlock id="interests" delay={0.1}>
             <SectionHeader
               title="Interests & Approach"
-              description="What I like building, and how I prefer to work with teams."
+              description="The kinds of systems I like working on, and how I approach the code."
             />
             <p className="about-body">{aboutPhilosophy}</p>
             {aboutInterests.length > 0 ? (

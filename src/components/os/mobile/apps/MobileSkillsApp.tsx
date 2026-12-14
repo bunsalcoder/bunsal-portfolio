@@ -13,6 +13,7 @@ import {
   filterTechnologies,
   getCategoryById,
   getRelatedExperience,
+  getRelatedProfessionalWork,
   getRelatedProjects,
   resolveFeaturedTechnology,
   skillsCoreDescription,
@@ -60,6 +61,7 @@ function TechnologyDetail({
   const { openApp } = useWindowManager()
   const category = getCategoryById(tech.category)
   const relatedProjects = getRelatedProjects(tech)
+  const relatedWork = getRelatedProfessionalWork(tech)
   const relatedRoles = getRelatedExperience(tech)
   const reducedMotion = useReducedMotion()
 
@@ -123,7 +125,36 @@ function TechnologyDetail({
         </section>
 
         <section className="os-mapp-section">
-          <h3 className="os-mapp-section-title">Related projects</h3>
+          <h3 className="os-mapp-section-title">Professional work</h3>
+          {relatedWork.length > 0 ? (
+            <ul className="os-mapp-plain-list">
+              {relatedWork.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="os-mapp-related"
+                    onClick={() => openApp('projects')}
+                  >
+                    <span className="os-mapp-related-icon" aria-hidden>
+                      <FontAwesomeIcon icon={faBriefcase} />
+                    </span>
+                    <span className="os-mapp-related-copy">
+                      <span className="os-mapp-related-name">{item.name}</span>
+                      <span className="os-mapp-related-role">{item.context}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="os-mapp-body">
+              Not named on a professional project entry.
+            </p>
+          )}
+        </section>
+
+        <section className="os-mapp-section">
+          <h3 className="os-mapp-section-title">Public projects</h3>
           {relatedProjects.length > 0 ? (
             <ul className="os-mapp-plain-list">
               {relatedProjects.map((project) => (
@@ -148,7 +179,7 @@ function TechnologyDetail({
             </ul>
           ) : (
             <p className="os-mapp-body">
-              No public projects currently list this technology.
+              No public learning project lists this technology.
             </p>
           )}
         </section>

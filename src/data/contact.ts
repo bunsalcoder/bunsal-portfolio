@@ -5,7 +5,7 @@ export const contactEyebrow = "LET'S CONNECT"
 export const contactHeading = 'Get in Touch'
 
 export const contactSubtitle =
-  'Open to roles, collaborations, and technical conversations about full-stack product work.'
+  'Open to full-stack roles and conversations about web applications, APIs, and product interfaces.'
 
 export const contactInvitation =
   'Email or send a short message with context and timeline. I reply when I can give a thoughtful answer — usually within a few business days.'

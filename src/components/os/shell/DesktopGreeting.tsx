@@ -1,10 +1,10 @@
 import { site } from '../../../data/site'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 
-/** Primary entry CTAs — Resume/About stay available via Dock, shortcuts, and profile. */
+/** First stop for a recruiter. Projects, Resume, and Contact stay on the Dock and profile. */
 const GREETING_ACTIONS = [
-  { id: 'projects', label: 'Projects', appId: 'projects' as const },
-  { id: 'contact', label: 'Contact', appId: 'contact' as const },
+  { id: 'about', label: 'About Me', appId: 'about' as const },
+  { id: 'experience', label: 'Experience', appId: 'experience' as const },
 ] as const
 
 export default function DesktopGreeting() {
@@ -36,7 +36,7 @@ export default function DesktopGreeting() {
                 key={action.id}
                 type="button"
                 className={`os-desktop-greeting-action${
-                  action.id === 'projects'
+                  action.id === 'about'
                     ? ' os-desktop-greeting-action--primary'
                     : ''
                 }`}

@@ -6,7 +6,7 @@ export const resumeEyebrow = 'PROFESSIONAL DOCUMENT'
 export const resumeHeading = 'Resume'
 
 export const resumeSubtitle =
-  'Download or open the CV PDF — experience, skills, and selected work in one document.'
+  'Preview or download the CV PDF — the same roles as Experience, in one document.'
 
 /** Where the real CV PDF must live for local serving and production builds. */
 export const resumeAssetPath = `docs/${site.resumeFileName}`
