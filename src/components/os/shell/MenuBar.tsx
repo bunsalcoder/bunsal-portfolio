@@ -93,9 +93,6 @@ export default function MenuBar() {
   } = useShellPanels()
   const frontmost = frontmostAppId
   const [now, setNow] = useState(() => new Date())
-  const [activeMenu, setActiveMenu] = useState<(typeof MENUS)[number] | null>(
-    null,
-  )
   const barRef = useRef<HTMLElement>(null)
   const reactId = useId()
   const activeDesktopIndex = Math.max(
@@ -124,13 +121,11 @@ export default function MenuBar() {
         return
       }
       setOpenPanel(null)
-      setActiveMenu(null)
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopImmediatePropagation()
       setOpenPanel(null)
-      setActiveMenu(null)
     }
     window.addEventListener('mousedown', onPointer)
     window.addEventListener('keydown', onKey, true)
@@ -143,7 +138,6 @@ export default function MenuBar() {
   const togglePanel = useCallback(
     (panel: Exclude<ShellPanelId, null>) => {
       toggleShellPanel(panel)
-      setActiveMenu(null)
     },
     [toggleShellPanel],
   )
@@ -257,48 +251,22 @@ export default function MenuBar() {
           ) : null}
         </div>
 
-        <nav className="relative hidden items-center gap-0.5 lg:flex" aria-label="Menu">
-          {MENUS.map((label) => {
-            const isOpen = openPanel === 'menu' && activeMenu === label
-            return (
-              <div key={label} className="relative">
-                <button
-                  type="button"
-                  className={`type-menubar rounded-md px-2 py-1 text-text-muted transition-colors duration-[var(--duration-fast)] hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] hover:text-text ${
-                    isOpen
-                      ? 'bg-[color-mix(in_srgb,var(--text)_10%,transparent)] text-text'
-                      : ''
-                  }`}
-                  aria-expanded={isOpen}
-                  aria-haspopup="menu"
-                  onClick={() => {
-                    if (isOpen) {
-                      setOpenPanel(null)
-                      setActiveMenu(null)
-                    } else {
-                      setOpenPanel('menu')
-                      setActiveMenu(label)
-                    }
-                  }}
-                >
-                  {label}
-                </button>
-                {isOpen ? (
-                  <div
-                    role="note"
-                    className="surface-menu absolute top-[calc(100%+0.35rem)] left-0 z-[300] min-w-[11rem] rounded-lg py-1"
-                  >
-                    <p className="type-label px-3 py-2 text-text-soft">
-                      {label} menu
-                    </p>
-                    <p className="type-description px-3 pb-2 text-text-muted">
-                      Interface preview only
-                    </p>
-                  </div>
-                ) : null}
-              </div>
-            )
-          })}
+        <nav
+          className="relative hidden items-center gap-0.5 lg:flex"
+          aria-label="Application menus"
+        >
+          {MENUS.map((label) => (
+            <button
+              key={label}
+              type="button"
+              disabled
+              className="type-menubar os-menubar-menu os-menubar-menu--unavailable rounded-md px-2 py-1"
+              aria-label={`${label} menu, unavailable`}
+              title={`${label} menu is not available`}
+            >
+              {label}
+            </button>
+          ))}
         </nav>
       </div>
 

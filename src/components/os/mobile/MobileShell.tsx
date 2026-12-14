@@ -247,6 +247,11 @@ export default function MobileShell() {
               </LazyAppHost>
             </div>
           </div>
+
+          <MobileWidgetDashboard
+            open={widgetsVisible}
+            onClose={() => setWidgetsOpen(false)}
+          />
         </div>
 
         {/* Dock reserves layout space so home icons never sit underneath it. */}
@@ -286,11 +291,6 @@ export default function MobileShell() {
           open={libraryVisible}
           onClose={() => setLibraryOpen(false)}
           onOpenApp={handleOpenApp}
-        />
-
-        <MobileWidgetDashboard
-          open={widgetsVisible}
-          onClose={() => setWidgetsOpen(false)}
         />
 
         {spotlightOpen ? (

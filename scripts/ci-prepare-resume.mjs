@@ -54,8 +54,8 @@ function validatePdf(bufferOrPath) {
 }
 
 function decryptFromGpg() {
-  const passphrase = process.env.RESUME_PDF_PASSPHRASE
-  if (!passphrase) {
+  const passphrase = process.env.RESUME_PDF_PASSPHRASE ?? ''
+  if (!passphrase.trim()) {
     fail(
       [
         'Found private/resume.pdf.gpg but RESUME_PDF_PASSPHRASE is missing.',

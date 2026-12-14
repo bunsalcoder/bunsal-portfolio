@@ -246,20 +246,27 @@ export function useSpotlightSearch() {
 
       // Arrow / Enter handled here when focus is not exclusively owned by the
       // overlay input handlers — the overlay also listens; stop when we handle.
+      const target = event.target
+      const fieldFocused =
+        target instanceof Element &&
+        Boolean(target.closest('.os-spotlight-input'))
+
       if (event.key === 'ArrowDown') {
-        if (resultsRef.current.length === 0) return
+        if (!fieldFocused || resultsRef.current.length === 0) return
         event.preventDefault()
         moveSelection(1)
         return
       }
       if (event.key === 'ArrowUp') {
-        if (resultsRef.current.length === 0) return
+        if (!fieldFocused || resultsRef.current.length === 0) return
         event.preventDefault()
         moveSelection(-1)
         return
       }
       if (event.key === 'Enter') {
-        if (resultsRef.current.length === 0) return
+        // Buttons (results, Clear, Open) activate themselves. Enter in the
+        // field confirms the arrow-key selection.
+        if (!fieldFocused || resultsRef.current.length === 0) return
         event.preventDefault()
         confirmSelection()
       }

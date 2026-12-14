@@ -345,6 +345,9 @@ export function useMissionControl(options: UseMissionControlOptions = {}) {
     if (!open) return
 
     const onKeyDown = (event: KeyboardEvent) => {
+      // The in-panel confirm dialog owns Escape, Tab, and activation keys.
+      if (document.querySelector('[data-os-mission-confirm]')) return
+
       if (event.key === 'Escape') {
         event.preventDefault()
         event.stopPropagation()

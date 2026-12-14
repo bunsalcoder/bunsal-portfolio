@@ -1,7 +1,7 @@
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
 import { MOTION } from '../../../os/designTokens'
@@ -29,6 +29,7 @@ export default function MobileLibrary({
   const { windows } = useWindowManager()
   const reduced = useOsReducedMotion()
   const [query, setQuery] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
 
   const registryApps = useMemo(() => listMobileLibraryApps(), [])
   const filteredApps = useMemo(
@@ -43,13 +44,19 @@ export default function MobileLibrary({
 
   useEffect(() => {
     if (!open) return
+    const frame = window.requestAnimationFrame(() => {
+      searchRef.current?.focus()
+    })
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       event.preventDefault()
       onClose()
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [onClose, open])
 
   return (
@@ -107,6 +114,7 @@ export default function MobileLibrary({
                 <FontAwesomeIcon icon={faMagnifyingGlass} />
               </span>
               <input
+                ref={searchRef}
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}

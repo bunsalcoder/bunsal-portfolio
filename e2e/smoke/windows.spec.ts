@@ -10,6 +10,21 @@ import {
   restoreAppFromDock,
 } from '../helpers/os'
 
+test('keeps unavailable application menus from acting as empty controls', async ({
+  page,
+}) => {
+  await gotoDesktop(page)
+  const menus = page.getByRole('navigation', { name: 'Application menus' })
+  for (const label of ['File', 'Edit', 'View', 'Window']) {
+    const item = menus.getByRole('button', { name: `${label} menu, unavailable` })
+    await expect(item).toBeVisible()
+    await expect(item).toBeDisabled()
+    await expect(item).toHaveText(label)
+  }
+  await expect(page.getByText('Interface preview only')).toHaveCount(0)
+  await expect(page.locator('[role="note"]')).toHaveCount(0)
+})
+
 test.describe('Window management', () => {
   test.beforeEach(async ({ page }) => {
     await gotoDesktop(page)

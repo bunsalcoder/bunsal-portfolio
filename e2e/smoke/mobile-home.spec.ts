@@ -85,6 +85,32 @@ test.describe('Mobile home screen & dock (BUN-054)', () => {
 
     const library = page.getByRole('dialog', { name: 'App Library' })
     await expect(library).toBeVisible()
+    const search = library.getByRole('searchbox', { name: 'Search apps' })
+    await expect(search).toBeFocused()
+    const searchRing = await search.evaluate((el) => {
+      const field = el.parentElement
+      const shadow = field ? getComputedStyle(field).boxShadow : 'none'
+      const outline = getComputedStyle(el)
+      return (
+        shadow !== 'none' ||
+        (outline.outlineStyle !== 'none' && parseFloat(outline.outlineWidth) >= 2)
+      )
+    })
+    expect(searchRing).toBe(true)
+    await page.keyboard.press('Shift+Tab')
+    await expect(
+      library.getByRole('button', { name: 'Close', exact: true }),
+    ).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(search).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(library).toHaveCount(0)
+
+    await page
+      .getByRole('navigation', { name: 'Mobile Dock' })
+      .getByRole('button', { name: 'App Library' })
+      .click()
+    await expect(library).toBeVisible()
     await expect(library.getByRole('heading', { name: 'Portfolio' })).toBeVisible()
     await expect(library.getByRole('heading', { name: 'System' })).toBeVisible()
 
