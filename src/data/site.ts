@@ -73,6 +73,6 @@ export const education = [
   {
     degree: 'A.S. Information Technology',
     school: 'Passerelles Numériques Cambodia',
-    period: '2019 — 2021',
+    period: '2019 — 2022',
   },
 ] as const
