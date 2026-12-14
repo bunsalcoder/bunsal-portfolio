@@ -368,19 +368,7 @@ function DesktopStrip({
                     className="os-mission-space-action os-mission-space-action--danger"
                     aria-label={`Remove ${desk.name}`}
                     title="Remove desktop"
-                    onClick={() => {
-                      const openCount = apps.length
-                      if (
-                        openCount > 0 &&
-                        typeof window !== 'undefined' &&
-                        !window.confirm(
-                          `Remove “${desk.name}”? Its ${openCount} open window${openCount === 1 ? '' : 's'} will move to an adjacent desktop.`,
-                        )
-                      ) {
-                        return
-                      }
-                      onRemove(desk.id)
-                    }}
+                    onClick={() => onRemove(desk.id)}
                   >
                     <FontAwesomeIcon icon={faTrash} />
                   </button>
@@ -440,8 +428,21 @@ export default function MissionControl({
 
   const reduced = useOsReducedMotion()
   const labelId = useId()
+  const confirmTitleId = `${labelId}-confirm-title`
+  const confirmDescId = `${labelId}-confirm-desc`
   const gridRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const cancelRemoveRef = useRef<HTMLButtonElement>(null)
+  const [pendingRemove, setPendingRemove] = useState<{
+    id: DesktopId
+    name: string
+    openCount: number
+  } | null>(null)
+  const [confirmWhileOpen, setConfirmWhileOpen] = useState(open)
+  if (open !== confirmWhileOpen) {
+    setConfirmWhileOpen(open)
+    if (!open) setPendingRemove(null)
+  }
 
   const showEmpty = navEntries.length === 0
   const activeId =
@@ -460,7 +461,44 @@ export default function MissionControl({
   }, [desktops, entries])
 
   useEffect(() => {
-    if (!open) return
+    if (!pendingRemove) return
+    cancelRemoveRef.current?.focus()
+  }, [pendingRemove])
+
+  useEffect(() => {
+    if (!open || !pendingRemove) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        setPendingRemove(null)
+        return
+      }
+      if (event.key !== 'Tab') return
+      const dialog = document.querySelector('[data-os-mission-confirm]')
+      if (!(dialog instanceof HTMLElement)) return
+      const buttons = [
+        ...dialog.querySelectorAll<HTMLButtonElement>('button:not([disabled])'),
+      ]
+      if (buttons.length === 0) return
+      const first = buttons[0]
+      const last = buttons[buttons.length - 1]
+      if (!first || !last) return
+      const active = document.activeElement
+      if (event.shiftKey && active === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [open, pendingRemove])
+
+  useEffect(() => {
+    if (!open || pendingRemove) return
     const id = window.requestAnimationFrame(() => {
       const node = gridRef.current?.querySelector<HTMLElement>(
         `[data-mission-index="${selectedIndex}"]`,
@@ -468,7 +506,7 @@ export default function MissionControl({
       node?.focus()
     })
     return () => window.cancelAnimationFrame(id)
-  }, [open, selectedIndex, session])
+  }, [open, pendingRemove, selectedIndex, session])
 
   useEffect(() => {
     if (!open) return
@@ -502,6 +540,24 @@ export default function MissionControl({
   }, [open, navEntries.length, setGridColumns, showEmpty])
 
   if (!open) return null
+
+  const requestRemove = (id: DesktopId) => {
+    const desk = desktops.find((item) => item.id === id)
+    if (!desk) return
+    const openCount = windowsByDesktop.get(id)?.length ?? 0
+    if (openCount > 0) {
+      setPendingRemove({ id, name: desk.name, openCount })
+      return
+    }
+    removeDesktop(id)
+  }
+
+  const confirmRemove = () => {
+    if (!pendingRemove) return
+    const { id } = pendingRemove
+    setPendingRemove(null)
+    removeDesktop(id)
+  }
 
   const renderCard = (
     entry: (typeof navEntries)[number],
@@ -555,7 +611,10 @@ export default function MissionControl({
         }
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <header className="os-mission-header">
+        <header
+          className="os-mission-header"
+          inert={pendingRemove ? true : undefined}
+        >
           <div className="os-mission-heading">
             <span className="os-mission-heading-icon" aria-hidden>
               <FontAwesomeIcon icon={faBorderAll} />
@@ -581,20 +640,26 @@ export default function MissionControl({
           </button>
         </header>
 
-        <DesktopStrip
-          desktops={desktops}
-          activeDesktopId={activeDesktopId}
-          windowsByDesktop={windowsByDesktop}
-          canCreate={canCreateDesktop}
-          canRemove={canRemoveDesktop}
-          reduced={reduced}
-          onSelect={switchDesktop}
-          onCreate={createDesktop}
-          onRename={renameDesktop}
-          onRemove={removeDesktop}
-        />
+        <div inert={pendingRemove ? true : undefined}>
+          <DesktopStrip
+            desktops={desktops}
+            activeDesktopId={activeDesktopId}
+            windowsByDesktop={windowsByDesktop}
+            canCreate={canCreateDesktop}
+            canRemove={canRemoveDesktop}
+            reduced={reduced}
+            onSelect={switchDesktop}
+            onCreate={createDesktop}
+            onRename={renameDesktop}
+            onRemove={requestRemove}
+          />
+        </div>
 
-        <div className="os-mission-body" ref={gridRef}>
+        <div
+          className="os-mission-body"
+          ref={gridRef}
+          inert={pendingRemove ? true : undefined}
+        >
           {showEmpty ? (
             <div className="os-mission-empty" role="status">
               <span className="os-mission-empty-icon" aria-hidden>
@@ -650,7 +715,10 @@ export default function MissionControl({
           )}
         </div>
 
-        <footer className="os-mission-footer">
+        <footer
+          className="os-mission-footer"
+          inert={pendingRemove ? true : undefined}
+        >
           <span>
             <kbd>Esc</kbd> close
           </span>
@@ -664,6 +732,50 @@ export default function MissionControl({
             <kbd>Enter</kbd> focus window
           </span>
         </footer>
+
+        {pendingRemove ? (
+          <div className="os-mission-confirm-layer">
+            <div
+              className="os-mission-confirm-backdrop"
+              onMouseDown={() => setPendingRemove(null)}
+            />
+            <div
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby={confirmTitleId}
+              aria-describedby={confirmDescId}
+              data-os-mission-confirm=""
+              className="os-mission-confirm"
+              onMouseDown={(event) => event.stopPropagation()}
+            >
+              <h3 id={confirmTitleId} className="os-mission-confirm-title">
+                Remove “{pendingRemove.name}”?
+              </h3>
+              <p id={confirmDescId} className="os-mission-confirm-copy">
+                Its {pendingRemove.openCount} open window
+                {pendingRemove.openCount === 1 ? '' : 's'} will move to an
+                adjacent desktop.
+              </p>
+              <div className="os-mission-confirm-actions">
+                <button
+                  ref={cancelRemoveRef}
+                  type="button"
+                  className="os-mission-confirm-cancel"
+                  onClick={() => setPendingRemove(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="os-mission-confirm-remove"
+                  onClick={confirmRemove}
+                >
+                  Remove Desktop
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </motion.div>
     </div>
   )

@@ -51,17 +51,18 @@ export type ContactConfigurationStatus =
   | { configured: true }
   | { configured: false; message: string }
 
-function readEnv(name: string): string | null {
-  const value = import.meta.env[name]
+function readPublicEnv(value: unknown): string | null {
   if (typeof value !== 'string') return null
   const trimmed = value.trim()
   return trimmed.length > 0 ? trimmed : null
 }
 
 function readEmailJsConfig(): EmailJsConfig | null {
-  const serviceId = readEnv('VITE_EMAILJS_SERVICE_ID')
-  const templateId = readEnv('VITE_EMAILJS_TEMPLATE_ID')
-  const publicKey = readEnv('VITE_EMAILJS_PUBLIC_KEY')
+  // Static `import.meta.env.VITE_*` access is required. Vite does not inline
+  // dynamic keys such as `import.meta.env[name]` in production builds.
+  const serviceId = readPublicEnv(import.meta.env.VITE_EMAILJS_SERVICE_ID)
+  const templateId = readPublicEnv(import.meta.env.VITE_EMAILJS_TEMPLATE_ID)
+  const publicKey = readPublicEnv(import.meta.env.VITE_EMAILJS_PUBLIC_KEY)
 
   if (!serviceId || !templateId || !publicKey) return null
 

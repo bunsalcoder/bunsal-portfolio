@@ -230,6 +230,7 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
             onKeyDown={onInputKeyDown}
             className="os-spotlight-input"
             placeholder="Search apps, projects, actions…"
+            aria-label="Search apps, projects, and actions"
             aria-autocomplete="list"
             aria-controls="os-spotlight-results"
             aria-activedescendant={activeId}

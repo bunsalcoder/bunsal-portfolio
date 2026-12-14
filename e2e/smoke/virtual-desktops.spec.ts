@@ -125,19 +125,53 @@ test.describe('Virtual desktops', () => {
     await expect(about).toHaveAttribute('data-desktop-hidden', 'false')
     await expect(contact).toHaveAttribute('data-desktop-hidden', 'false')
 
-    page.once('dialog', async (prompt) => {
-      await prompt.accept()
-    })
     const mc = await openMissionControl(page)
     const inactive = mc.locator(
       '.os-mission-space[data-desktop-active="false"]',
     )
     await inactive.getByRole('button', { name: /^Remove / }).click()
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
     await expect(mc.locator('.os-mission-space')).toHaveCount(1)
     await page.keyboard.press('Escape')
 
     await expect(about).toBeVisible()
     await expect(contact).toBeVisible()
+  })
+
+  test('asks before removing a desktop that still has open windows', async ({
+    page,
+  }) => {
+    await openApp(page, 'about')
+    await openSpacesMenu(page)
+    await page.getByRole('button', { name: 'New Desktop' }).click()
+    await openApp(page, 'contact')
+
+    const mc = await openMissionControl(page)
+    const inactive = mc.locator(
+      '.os-mission-space[data-desktop-active="false"]',
+    )
+    await inactive.getByRole('button', { name: /^Remove / }).click()
+    const confirm = page.getByRole('alertdialog')
+    await expect(confirm).toBeVisible()
+    await expect(confirm).toContainText('will move to an adjacent desktop')
+    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused()
+
+    await page.keyboard.press('Escape')
+    await expect(confirm).toHaveCount(0)
+    await expect(mc.locator('.os-mission-space')).toHaveCount(2)
+
+    await inactive.getByRole('button', { name: /^Remove / }).click()
+    await page.keyboard.press('Enter')
+    await expect(confirm).toHaveCount(0)
+    await expect(mc.locator('.os-mission-space')).toHaveCount(2)
+
+    await inactive.getByRole('button', { name: /^Remove / }).click()
+    await confirm.getByRole('button', { name: 'Remove Desktop', exact: true }).click()
+    await expect(mc.locator('.os-mission-space')).toHaveCount(1)
+    await page.keyboard.press('Escape')
+
+    await expect(appWindow(page, APP_LABELS.about)).toBeVisible()
+    await expect(appWindow(page, APP_LABELS.contact)).toBeVisible()
   })
 
   test('preserves minimize across desktop switches and restores via shortcut', async ({

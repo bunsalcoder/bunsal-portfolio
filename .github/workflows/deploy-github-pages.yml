@@ -29,6 +29,11 @@ env:
   # For a future custom domain at the site root, set this to "/" (repo variable or edit).
   VITE_BASE_PATH: /bunsal-portfolio/
   REQUIRE_RESUME_PDF: '1'
+  REQUIRE_EMAILJS: '1'
+  # Repository Actions secrets (not github-pages environment secrets).
+  # The build job does not select an environment, so environment-only
+  # secrets are invisible here and the job fails closed.
+  # Public EmailJS values only. Never add the EmailJS Private Key.
   VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
   VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
   VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
@@ -59,13 +64,20 @@ jobs:
         run: |
           missing=0
           for name in VITE_EMAILJS_SERVICE_ID VITE_EMAILJS_TEMPLATE_ID VITE_EMAILJS_PUBLIC_KEY; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing required repository secret: $name"
+            value="${!name-}"
+            trimmed="$(printf '%s' "$value" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            if [ -z "$trimmed" ]; then
+              echo "::error::Missing or blank required repository secret: $name"
               missing=1
             else
-              echo "Secret $name is set."
+              echo "Public config $name is set."
             fi
+            unset value trimmed
           done
+          if [ -n "${VITE_EMAILJS_PRIVATE_KEY:-}" ] || [ -n "${EMAILJS_PRIVATE_KEY:-}" ]; then
+            echo "::error::An EmailJS private key is present in the build environment. Remove it. Only the public key may be inlined."
+            missing=1
+          fi
           if [ "$missing" -ne 0 ]; then
             echo "::error::Configure the EmailJS public frontend secrets before deploying. Never add the EmailJS Private Key."
             exit 1

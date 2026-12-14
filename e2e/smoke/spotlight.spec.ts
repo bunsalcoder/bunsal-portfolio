@@ -115,6 +115,51 @@ test.describe('Spotlight search', () => {
     await expect(page.locator('html')).toHaveClass(/dark/)
   })
 
+  test('keeps search and result focus visible in light and dark', async ({
+    page,
+  }) => {
+    for (const theme of ['dark', 'light'] as const) {
+      await setTheme(page, theme)
+      const dialog = await openSpotlight(page)
+      const input = dialog.getByRole('searchbox', {
+        name: 'Search apps, projects, and actions',
+      })
+      await expect(input).toBeFocused()
+      await expect(input).toHaveJSProperty('value', '')
+
+      const fieldFocused = await input.evaluate((el) => {
+        const row = el.parentElement
+        const rowShadow = row ? getComputedStyle(row).boxShadow : 'none'
+        const outline = getComputedStyle(el)
+        return (
+          rowShadow !== 'none' ||
+          (outline.outlineStyle !== 'none' && parseFloat(outline.outlineWidth) >= 2)
+        )
+      })
+      expect(fieldFocused).toBe(true)
+
+      await input.fill('About')
+      const selected = dialog.locator('.os-spotlight-result--selected')
+      await expect(selected).toBeVisible()
+      const resultFocused = await selected.evaluate((el) => {
+        const style = getComputedStyle(el)
+        return style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2
+      })
+      expect(resultFocused).toBe(true)
+
+      await page.keyboard.press('Tab')
+      await expect(dialog.getByRole('button', { name: 'Clear search' })).toBeFocused()
+      await page.keyboard.press('Tab')
+      await expect(dialog.getByRole('option').first()).toBeFocused()
+      await page.keyboard.press('Shift+Tab')
+      await expect(dialog.getByRole('button', { name: 'Clear search' })).toBeFocused()
+      await page.keyboard.press('Shift+Tab')
+      await expect(input).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(dialog).toHaveCount(0)
+    }
+  })
+
   test('opens Widget Center from a quick action', async ({ page }) => {
     await openSpotlight(page)
     await page

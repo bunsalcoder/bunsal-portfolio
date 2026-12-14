@@ -97,6 +97,61 @@ test.describe('Mobile Widget Dashboard (BUN-059)', () => {
   })
 })
 
+test('keeps the widget header below the status bar', async ({ page }) => {
+  for (const size of [
+    { width: 360, height: 640 },
+    { width: 390, height: 844 },
+    { width: 430, height: 932 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(size)
+    await gotoDesktop(page)
+    await page.getByRole('button', { name: 'Widgets', exact: true }).click()
+    const metrics = await page.evaluate(() => {
+      const status = document.querySelector('.os-mobile-status-bar')?.getBoundingClientRect()
+      const header = document.querySelector('.os-mobile-widgets-header')?.getBoundingClientRect()
+      if (!status || !header) return null
+      return {
+        headerTop: header.top,
+        statusBottom: status.bottom,
+        gap: header.top - status.bottom,
+      }
+    })
+    expect(metrics).not.toBeNull()
+    expect(metrics!.headerTop).toBeGreaterThanOrEqual(metrics!.statusBottom - 1)
+    expect(metrics!.gap).toBeLessThan(24)
+    await page.keyboard.press('Escape')
+  }
+})
+
+test('grows with the top safe area without a second inset on the header', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await gotoDesktop(page)
+  await page.addStyleTag({
+    content: '.os-mobile-shell { --mobile-safe-top: 47px !important; }',
+  })
+  await page.getByRole('button', { name: 'Widgets', exact: true }).click()
+  const metrics = await page.evaluate(() => {
+    const status = document
+      .querySelector('.os-mobile-status-bar')
+      ?.getBoundingClientRect()
+    const header = document
+      .querySelector('.os-mobile-widgets-header')
+      ?.getBoundingClientRect()
+    if (!status || !header) return null
+    return {
+      statusHeight: status.height,
+      gap: header.top - status.bottom,
+    }
+  })
+  expect(metrics).not.toBeNull()
+  expect(metrics!.statusHeight).toBeGreaterThan(70)
+  expect(metrics!.gap).toBeGreaterThanOrEqual(-1)
+  expect(metrics!.gap).toBeLessThan(24)
+})
+
 test.describe('Mobile Widget Dashboard viewports', () => {
   for (const size of [
     { width: 360, height: 640 },

@@ -8,7 +8,6 @@ import {
 } from 'react'
 
 export type ShellPanelId =
-  | 'menu'
   | 'theme'
   | 'notify'
   | 'widgets'
