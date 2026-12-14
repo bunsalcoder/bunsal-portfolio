@@ -17,6 +17,7 @@ import {
   professionalWorkHeading,
   professionalWorkNote,
   PROJECT_ACCENT_CSS,
+  publicCategoryFilterNote,
   projects,
   projectsEyebrow,
   projectsHeading,
@@ -234,7 +235,7 @@ function ProjectDetail({
               <a
                 href={project.links.live}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="projects-link projects-link--primary"
               >
                 <FontAwesomeIcon icon={faExternalLink} />
@@ -245,7 +246,7 @@ function ProjectDetail({
               <a
                 href={project.links.github}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="projects-link"
               >
                 <FontAwesomeIcon icon={faGithub} />
@@ -398,7 +399,9 @@ export default function ProjectsApp() {
           <div className="projects-header-copy">
             <p className="projects-eyebrow">{projectsEyebrow}</p>
             <h2 className="projects-title">{projectsHeading}</h2>
-            <p className="projects-subtitle">{projectsSubtitle}</p>
+            <p className="projects-subtitle">
+              {category === ALL ? projectsSubtitle : publicCategoryFilterNote}
+            </p>
           </div>
           <div className="projects-header-aside">
             <span className="projects-count">
@@ -462,9 +465,9 @@ export default function ProjectsApp() {
             <div
               className="projects-filter-row projects-filter-row--primary"
               role="group"
-              aria-label="Category"
+              aria-label="Public learning projects"
             >
-              <span className="projects-filter-label">Category</span>
+              <span className="projects-filter-label">Public</span>
               <button
                 type="button"
                 className={`projects-chip ${category === ALL ? 'projects-chip--active' : ''}`}

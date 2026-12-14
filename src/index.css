@@ -870,6 +870,7 @@
   }
 
   .os-desktop-greeting-title {
+    margin: 0;
     font-size: clamp(1.625rem, 2.15vw, 2.125rem); /* ~26–34px */
     line-height: 1.18;
     letter-spacing: -0.02em;

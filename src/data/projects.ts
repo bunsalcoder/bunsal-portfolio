@@ -127,7 +127,7 @@ export const projects: Project[] = [
       'Docker learning path with a guided handbook, runnable labs, and a bilingual static site.',
     category: 'Full-Stack',
     role: 'Sole creator · public learning project',
-    technologies: ['HTML', 'JavaScript', 'CSS', 'Python', 'Docker', 'Makefile', 'GitHub Pages'],
+    technologies: ['Docker', 'Python', 'JavaScript', 'HTML', 'CSS', 'Makefile', 'GitHub Pages'],
     accentTone: 'primary',
     verified: true,
     links: {
@@ -168,7 +168,7 @@ export const projects: Project[] = [
       'Hands-on Git learning site — handbook chapters, practice labs, and bilingual English/Khmer content.',
     category: 'Full-Stack',
     role: 'Sole creator · public learning project',
-    technologies: ['JavaScript', 'HTML', 'CSS', 'Python', 'Shell', 'GitHub Pages'],
+    technologies: ['JavaScript', 'Shell', 'Python', 'GitHub Pages', 'HTML', 'CSS'],
     accentTone: 'cyan',
     verified: true,
     links: {
@@ -208,6 +208,10 @@ export const projectsEyebrow = 'SELECTED WORK'
 export const projectsHeading = 'Projects'
 export const projectsSubtitle =
   'Professional products from employment are listed first. Public learning projects below have a live demo and source.'
+
+/** Shown when a public-project category is active and employment work is hidden. */
+export const publicCategoryFilterNote =
+  'These categories filter public learning projects only. Professional employment work is under All, and in Experience.'
 
 export const professionalWorkHeading = 'Professional work'
 export const professionalWorkNote =
