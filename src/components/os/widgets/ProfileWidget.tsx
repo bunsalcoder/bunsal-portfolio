@@ -59,6 +59,7 @@ export default function ProfileWidget() {
             target={s.external ? '_blank' : undefined}
             rel={s.external ? 'noopener noreferrer' : undefined}
             aria-label={s.label}
+            title={s.label}
             className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] bg-[color-mix(in_srgb,var(--text)_8%,transparent)] text-text-muted transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:bg-[color-mix(in_srgb,var(--text)_12%,transparent)] hover:text-text-primary"
           >
             <FontAwesomeIcon icon={s.icon} className="text-[13px]" />

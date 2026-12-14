@@ -15,6 +15,7 @@ import {
   professionalWorkHeading,
   professionalWorkNote,
   PROJECT_ACCENT_CSS,
+  publicCategoryFilterNote,
   projects,
   projectsSubtitle,
   publicProjectsHeading,
@@ -258,7 +259,7 @@ function ProjectDetail({
             <a
               href={project.links.live}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="os-mapp-cta os-mapp-cta--accent"
             >
               <FontAwesomeIcon icon={faExternalLink} aria-hidden />
@@ -269,7 +270,7 @@ function ProjectDetail({
             <a
               href={project.links.github}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="os-mapp-cta"
             >
               <FontAwesomeIcon icon={faGithub} aria-hidden />
@@ -359,8 +360,14 @@ export default function MobileProjectsApp({
             {filtered.length}/{projects.length} public
           </p>
         </div>
-        <p className="os-mapp-intro-desc os-mapp-intro-desc--tight">
-          {projectsSubtitle}
+        <p
+          className={
+            category === ALL
+              ? 'os-mapp-intro-desc os-mapp-intro-desc--tight'
+              : 'os-mapp-intro-desc'
+          }
+        >
+          {category === ALL ? projectsSubtitle : publicCategoryFilterNote}
         </p>
       </header>
 
@@ -396,7 +403,7 @@ export default function MobileProjectsApp({
         <div
           className="os-mapp-filter-row"
           role="group"
-          aria-label="Project categories"
+          aria-label="Public learning projects"
         >
           <button
             type="button"

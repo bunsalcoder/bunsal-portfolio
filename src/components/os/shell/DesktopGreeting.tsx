@@ -15,9 +15,9 @@ export default function DesktopGreeting() {
       <div className="os-desktop-greeting-halo" aria-hidden />
       <div className="os-desktop-greeting" aria-label="Desktop greeting">
         <div className="os-desktop-greeting-copy">
-          <p className="os-desktop-greeting-title text-balance text-text-primary">
+          <h1 className="os-desktop-greeting-title text-balance text-text-primary">
             Hello, I&apos;m {site.name}.
-          </p>
+          </h1>
           <p className="os-desktop-greeting-role text-accent-primary">
             {site.role}
           </p>
