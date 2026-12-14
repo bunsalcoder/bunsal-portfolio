@@ -10,13 +10,20 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useMemo, useState } from 'react'
 import {
+  filterProfessionalWork,
+  professionalWork,
+  professionalWorkHeading,
+  professionalWorkNote,
   PROJECT_ACCENT_CSS,
   projects,
   projectsSubtitle,
+  publicProjectsHeading,
   sortProjectsForBrowse,
+  type ProfessionalWork,
   type Project,
   type ProjectCategory,
 } from '../../../../data/projects'
+import { useWindowManager } from '../../../../os/WindowManagerContext'
 import {
   MobileAppJump,
   MobileAppJumpRow,
@@ -78,7 +85,9 @@ function ProjectCard({
       </div>
       <div className="os-mapp-project-card-body">
         <div className="os-mapp-project-card-top">
-          <span className="os-mapp-project-category">{project.category}</span>
+          <span className="os-mapp-project-category">
+            Public · {project.category}
+          </span>
           {project.featured ? (
             <span className="os-mapp-project-featured">Featured</span>
           ) : null}
@@ -94,6 +103,57 @@ function ProjectCard({
         </div>
       </div>
     </button>
+  )
+}
+
+function ProfessionalWorkSection({ items }: { items: ProfessionalWork[] }) {
+  const { openApp } = useWindowManager()
+  if (items.length === 0) return null
+
+  return (
+    <section className="os-mapp-work" aria-labelledby="os-mapp-work-heading">
+      <h3 id="os-mapp-work-heading" className="os-mapp-section-title">
+        {professionalWorkHeading}
+      </h3>
+      <p className="os-mapp-body">{professionalWorkNote}</p>
+      <ul className="os-mapp-work-list">
+        {items.map((item) => (
+          <li key={item.id} className="os-mapp-work-card">
+            <p className="os-mapp-project-category">{item.context}</p>
+            <h3 className="os-mapp-project-title">{item.name}</h3>
+            <p className="os-mapp-project-desc">{item.summary}</p>
+            {item.products.length > 0 ? (
+              <ul className="os-mapp-work-products" aria-label="Named products">
+                {item.products.map((product) => (
+                  <li key={product}>{product}</li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="os-mapp-body">
+              <span className="os-mapp-work-label">Contribution</span>
+              {item.contribution}
+            </p>
+            <div>
+              <span className="os-mapp-work-label">Role stack</span>
+              <div className="os-mapp-chip-row">
+              {item.technologies.map((tech) => (
+                <span key={tech} className="os-mapp-chip os-mapp-chip--quiet">
+                  {tech}
+                </span>
+              ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="os-mapp-back"
+              onClick={() => openApp('experience')}
+            >
+              View in Experience
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -123,7 +183,9 @@ function ProjectDetail({
         className="os-mapp-project-detail-hero"
         style={{ ['--project-accent' as string]: accent }}
       >
-        <span className="os-mapp-project-category">{project.category}</span>
+        <span className="os-mapp-project-category">
+          Public · {project.category}
+        </span>
         <h2 className="os-mapp-project-detail-title">{project.name}</h2>
         <p className="os-mapp-project-detail-role">{project.role}</p>
         {project.verified ? (
@@ -261,6 +323,11 @@ export default function MobileProjectsApp({
     return sortProjectsForBrowse(matched)
   }, [category, technology, query])
 
+  const professionalVisible = useMemo(() => {
+    if (category !== ALL) return []
+    return filterProfessionalWork(professionalWork, query, technology)
+  }, [category, query, technology])
+
   if (selected) {
     return (
       <ProjectDetail project={selected} onBack={() => onSelect(null)} />
@@ -289,13 +356,15 @@ export default function MobileProjectsApp({
         <div className="os-mapp-intro-row">
           <h2 className="os-mapp-intro-title">Selected work</h2>
           <p className="os-mapp-count" aria-live="polite">
-            {filtered.length}/{projects.length}
+            {filtered.length}/{projects.length} public
           </p>
         </div>
         <p className="os-mapp-intro-desc os-mapp-intro-desc--tight">
           {projectsSubtitle}
         </p>
       </header>
+
+      <ProfessionalWorkSection items={professionalVisible} />
 
       <div className="os-mapp-projects-controls">
         <div className="os-mapp-search os-mapp-search--compact">
@@ -417,7 +486,7 @@ export default function MobileProjectsApp({
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {professionalVisible.length === 0 && filtered.length === 0 ? (
         <div className="os-mapp-empty">
           <p className="os-mapp-empty-title">No projects match</p>
           <p className="os-mapp-empty-desc">
@@ -430,15 +499,26 @@ export default function MobileProjectsApp({
           ) : null}
         </div>
       ) : (
-        <div className="os-mapp-project-list">
-          {filtered.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onOpen={onSelect}
-            />
-          ))}
-        </div>
+        <section aria-labelledby="os-mapp-public-heading">
+            <h3 id="os-mapp-public-heading" className="os-mapp-section-title">
+              {publicProjectsHeading}
+            </h3>
+            {filtered.length === 0 ? (
+              <p className="os-mapp-body">
+                No public learning projects match these filters.
+              </p>
+            ) : (
+              <div className="os-mapp-project-list">
+                {filtered.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onOpen={onSelect}
+                  />
+                ))}
+              </div>
+            )}
+        </section>
       )}
 
       <MobileAppJumpRow>

@@ -22,7 +22,9 @@ test.describe('Skills → Projects deep link', () => {
     await expect(skills.locator('.skills-detail-title')).toHaveText(
       'TypeScript',
     )
-    await expect(skills.getByText('Related projects')).toBeVisible()
+    await expect(
+      skills.getByRole('heading', { name: 'Public projects' }),
+    ).toBeVisible()
 
     await skills
       .getByRole('button', { name: /Rean Algorithm/i })

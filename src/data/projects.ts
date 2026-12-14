@@ -43,7 +43,7 @@ export const projects: Project[] = [
     shortDescription:
       'Interactive algorithm learning app — categorized lessons plus visual sorting, searching, and array/string demos.',
     category: 'Frontend',
-    role: 'Creator · Frontend',
+    role: 'Sole creator · public learning project',
     technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Vitest', 'GitHub Pages'],
     accentTone: 'secondary',
     featured: true,
@@ -85,7 +85,7 @@ export const projects: Project[] = [
     shortDescription:
       'Next.js foundation for a practical Linux learning platform — from beginner topics toward advanced workflows.',
     category: 'Web Applications',
-    role: 'Creator · Full-Stack',
+    role: 'Sole creator · public learning project',
     technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'shadcn/ui', 'GitHub Pages'],
     accentTone: 'primary',
     verified: true,
@@ -126,7 +126,7 @@ export const projects: Project[] = [
     shortDescription:
       'Docker learning path with a guided handbook, runnable labs, and a bilingual static site.',
     category: 'Full-Stack',
-    role: 'Creator · Full-Stack',
+    role: 'Sole creator · public learning project',
     technologies: ['HTML', 'JavaScript', 'CSS', 'Python', 'Docker', 'Makefile', 'GitHub Pages'],
     accentTone: 'primary',
     verified: true,
@@ -167,7 +167,7 @@ export const projects: Project[] = [
     shortDescription:
       'Hands-on Git learning site — handbook chapters, practice labs, and bilingual English/Khmer content.',
     category: 'Full-Stack',
-    role: 'Creator · Full-Stack',
+    role: 'Sole creator · public learning project',
     technologies: ['JavaScript', 'HTML', 'CSS', 'Python', 'Shell', 'GitHub Pages'],
     accentTone: 'cyan',
     verified: true,
@@ -207,11 +207,89 @@ export const projects: Project[] = [
 export const projectsEyebrow = 'SELECTED WORK'
 export const projectsHeading = 'Projects'
 export const projectsSubtitle =
-  'Public learning products with live demos and source. Professional product delivery — including realtime games and fundraising platforms — lives in Experience.'
+  'Professional products from employment are listed first. Public learning projects below have a live demo and source.'
 
-/** Short note shown above the project grid to route visitors to career product work. */
-export const projectsCareerNote =
-  'Looking for client and product work? Open Experience for mini-games, fundraising, e-commerce, and platform contributions.'
+export const professionalWorkHeading = 'Professional work'
+export const professionalWorkNote =
+  'Names and contributions already recorded in the CV and Experience. No public demo or repository is linked.'
+
+export const publicProjectsHeading = 'Public learning projects'
+
+export type ProfessionalWork = {
+  id: string
+  name: string
+  /** Employment context. No public URL is verified for these entries. */
+  context: string
+  summary: string
+  contribution: string
+  /** Product names the source lists inside this effort. */
+  products: string[]
+  /**
+   * Stack recorded for the role that did this work.
+   * Not a per-screen inventory.
+   */
+  technologies: string[]
+}
+
+export const professionalWork: ProfessionalWork[] = [
+  {
+    id: 'mini-games',
+    name: 'Entertainment mini-games',
+    context: 'Professional · Metathought Technology',
+    summary: 'Interactive entertainment mini-apps with realtime multiplayer.',
+    contribution:
+      'Developed the games and the WebSocket multiplayer communication.',
+    products: ['Pop Star', 'Bubble Shooter', 'Blackjack', 'Slot Town', '4096'],
+    technologies: ['Java', 'Spring Boot', 'React', 'Vue', 'WebSocket'],
+  },
+  {
+    id: 'fundraising',
+    name: 'Fundraising platform',
+    context: 'Professional · Metathought Technology',
+    summary:
+      'Charity and fundraising management, including scheduled background work.',
+    contribution:
+      'Developed fundraising management features and backend services, with scheduled and background tasks in XXL-Job.',
+    products: [],
+    technologies: ['Java', 'Spring Boot', 'XXL-Job'],
+  },
+  {
+    id: 'ecommerce',
+    name: 'E-commerce workflows',
+    context: 'Professional · Metathought Technology',
+    summary:
+      'Product management and transaction workflows on an e-commerce platform.',
+    contribution:
+      'Developed e-commerce features and connected backend APIs with third-party services.',
+    products: [],
+    technologies: ['Java', 'Spring Boot', 'REST API'],
+  },
+]
+
+export function filterProfessionalWork(
+  items: ProfessionalWork[],
+  query: string,
+  technology: string,
+): ProfessionalWork[] {
+  const q = query.trim().toLowerCase()
+  return items.filter((item) => {
+    if (technology !== 'all' && !item.technologies.includes(technology)) {
+      return false
+    }
+    if (!q) return true
+    const haystack = [
+      item.name,
+      item.context,
+      item.summary,
+      item.contribution,
+      ...item.products,
+      ...item.technologies,
+    ]
+      .join(' ')
+      .toLowerCase()
+    return haystack.includes(q)
+  })
+}
 
 export const PROJECT_ACCENT_CSS: Record<ProjectAccentTone, string> = {
   primary: 'var(--accent-primary)',

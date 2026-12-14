@@ -96,7 +96,7 @@ export default function MobileAboutApp() {
               <button
                 type="button"
                 className="os-mapp-focus-link"
-                onClick={() => openApp('projects')}
+                onClick={() => openApp(area.appId)}
               >
                 <span className="os-mapp-focus-title">{area.title}</span>
                 <span className="os-mapp-focus-note">{area.note}</span>
@@ -108,7 +108,7 @@ export default function MobileAboutApp() {
 
       <MobileAppSection
         title="Approach"
-        description="How I ship and collaborate."
+        description="How I approach the work."
       >
         <p className="os-mapp-body">{aboutApproach}</p>
         <p className="os-mapp-body">{aboutPhilosophy}</p>

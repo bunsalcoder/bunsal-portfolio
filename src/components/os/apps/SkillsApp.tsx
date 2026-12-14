@@ -13,6 +13,7 @@ import {
   filterTechnologies,
   getCategoryById,
   getRelatedExperience,
+  getRelatedProfessionalWork,
   getRelatedProjects,
   resolveFeaturedTechnology,
   skillsCoreDescription,
@@ -90,6 +91,7 @@ function TechnologyDetail({
   const { openApp } = useWindowManager()
   const category = getCategoryById(tech.category)
   const relatedProjects = getRelatedProjects(tech)
+  const relatedWork = getRelatedProfessionalWork(tech)
   const relatedRoles = getRelatedExperience(tech)
   const reducedMotion = useReducedMotion()
 
@@ -153,7 +155,36 @@ function TechnologyDetail({
       </section>
 
       <section className="skills-detail-section">
-        <h4 className="skills-detail-heading">Related projects</h4>
+        <h4 className="skills-detail-heading">Professional work</h4>
+        {relatedWork.length > 0 ? (
+          <ul className="skills-related-list">
+            {relatedWork.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="skills-related-item"
+                  onClick={() => openApp('projects')}
+                >
+                  <span className="skills-related-icon" aria-hidden>
+                    <FontAwesomeIcon icon={faBriefcase} />
+                  </span>
+                  <span className="skills-related-copy">
+                    <span className="skills-related-name">{item.name}</span>
+                    <span className="skills-related-role">{item.context}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="skills-detail-empty">
+            Not named on a professional project entry.
+          </p>
+        )}
+      </section>
+
+      <section className="skills-detail-section">
+        <h4 className="skills-detail-heading">Public projects</h4>
         {relatedProjects.length > 0 ? (
           <ul className="skills-related-list">
             {relatedProjects.map((project) => (
@@ -178,7 +209,7 @@ function TechnologyDetail({
           </ul>
         ) : (
           <p className="skills-detail-empty">
-            No public projects currently list this technology.
+            No public learning project lists this technology.
           </p>
         )}
       </section>

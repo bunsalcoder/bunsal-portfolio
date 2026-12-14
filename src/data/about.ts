@@ -55,21 +55,21 @@ export const aboutNav: {
 
 export const aboutEyebrow = 'ABOUT ME'
 
-export const aboutHeading = 'Full-stack developer shipping reliable web products.'
+export const aboutHeading = 'Full-stack developer building practical web applications.'
 
 export const aboutIntro =
-  "I'm Bunsal — a full-stack developer based in Phnom Penh. I work across backend services and product UI, from Spring Boot and Node.js APIs to React and Vue interfaces, with practical experience in realtime features, scheduled jobs, and production support."
+  "I'm Bunsal, a full-stack developer in Phnom Penh. I work on backend services and the interfaces in front of them — web applications, realtime features, and business systems such as fundraising, e-commerce, and entertainment apps."
 
 export const aboutApproach =
-  'I clarify constraints and failure modes first, shape readable architecture, then ship in maintainable slices. Clean interfaces, thoughtful UX, and code that holds up in production matter more than flashy demos.'
+  'I try to understand the constraint before writing much code: what the feature must do, what happens when it fails, and how someone else will change it later. I then ship in small slices, with clear boundaries and tests on the paths that matter.'
 
 export const aboutPhilosophy =
-  'Prefer clear ownership over clever abstractions. Document the decisions that matter, test the paths that protect users and money flows, and leave the next engineer — including future me — a system they can extend without guesswork.'
+  'I prefer clear ownership over clever abstractions. I write down the decisions that affect how a system fits together, and I try to leave code the next engineer can extend without guessing.'
 
 export const aboutBio = [
-  'My day-to-day work spans the stack: Java and Spring Boot services, Node.js and Express APIs, Laravel platforms, and frontend applications in React, Next.js, Vue, and Nuxt with TypeScript where it helps the team move safely.',
-  'Recent product work includes entertainment mini-apps and WebSocket multiplayer gameplay, charity and fundraising flows with scheduled background jobs, e-commerce product and transaction workflows, and payment or third-party integrations on full-stack releases.',
-  'Alongside client work, I build public learning platforms for algorithms, Linux, Docker, and Git — structured handbooks, labs, and static sites that stay deployable and easy to browse.',
+  'Day to day I work across the stack: Java and Spring Boot services, Node.js and Express APIs, Laravel applications, and frontend work in React, Next.js, Vue, and Nuxt. I use TypeScript on the codebases that already use it.',
+  'Recent work includes entertainment mini-apps with WebSocket multiplayer, charity and fundraising flows with scheduled jobs, and e-commerce product and transaction workflows. Earlier roles included payment and third-party integrations, authenticated REST APIs, and MySQL data access.',
+  'I also publish public learning sites for algorithms, Linux, Docker, and Git — handbooks and labs with source and a live page.',
 ] as const
 
 /**
@@ -94,17 +94,17 @@ export const aboutExpertise: {
 }[] = [
   {
     id: 'frontend',
-    title: 'Frontend',
+    title: 'Frontend Development',
     skills: skillsById.frontend ?? [],
   },
   {
     id: 'backend',
-    title: 'Backend',
+    title: 'Backend Development',
     skills: skillsById.backend ?? [],
   },
   {
     id: 'languages',
-    title: 'Languages',
+    title: 'Programming Languages',
     skills: ['TypeScript', 'JavaScript', 'Java', 'PHP', 'Python'],
   },
   {
@@ -114,12 +114,12 @@ export const aboutExpertise: {
   },
   {
     id: 'infra',
-    title: 'Infrastructure & DevOps',
-    skills: ['Docker', 'AWS', 'Azure', 'GitLab CI', 'Jenkins', 'Git'],
+    title: 'DevOps & Infrastructure',
+    skills: ['Docker', 'AWS', 'Azure', 'GitLab CI', 'Jenkins'],
   },
   {
     id: 'testing',
-    title: 'Testing & Tools',
+    title: 'Testing & Engineering Tools',
     skills: ['Jest', 'Vitest', 'Postman', 'Jira', 'Git'],
   },
 ]
@@ -129,12 +129,12 @@ export const aboutInterests: {
   label: string
   icon: IconDefinition
 }[] = [
-  { id: 'realtime', label: 'Realtime multiplayer systems', icon: faServer },
-  { id: 'learning', label: 'Developer learning platforms', icon: faBookOpen },
-  { id: 'games', label: 'Interactive mini-apps & games', icon: faGamepad },
-  { id: 'web', label: 'Modern web architecture', icon: faCode },
-  { id: 'containers', label: 'Containers & delivery workflows', icon: faCubes },
-  { id: 'platforms', label: 'Product platforms & admin tools', icon: faLayerGroup },
+  { id: 'realtime', label: 'Realtime multiplayer and live features', icon: faServer },
+  { id: 'learning', label: 'Public learning platforms', icon: faBookOpen },
+  { id: 'games', label: 'Interactive mini-apps and games', icon: faGamepad },
+  { id: 'web', label: 'APIs paired with product interfaces', icon: faCode },
+  { id: 'containers', label: 'Containers and delivery workflows', icon: faCubes },
+  { id: 'platforms', label: 'Business systems and admin workflows', icon: faLayerGroup },
 ]
 
 export const aboutLanguages = 'Khmer, English'

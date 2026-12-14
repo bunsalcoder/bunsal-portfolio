@@ -1,4 +1,5 @@
 import { publicUrl } from '../os/publicUrl'
+import type { AppId } from '../os/types'
 
 export const site = {
   name: 'Bunsal',
@@ -16,9 +17,9 @@ export const site = {
    * Keep factual — no tenure, metrics, or seniority claims.
    */
   tagline:
-    'I build reliable web products across Spring Boot, Node.js, Laravel, React, and Vue — APIs, product UI, and realtime features.',
+    'I build web applications end to end: backend services, product interfaces, realtime features, and business systems.',
   summary:
-    'Full-stack developer focused on shipping maintainable web applications: backend services in Java/Spring Boot, Node.js/Express, and Laravel; frontend product UI in React, Next.js, Vue, and Nuxt; plus MySQL/MongoDB data work, Docker-based delivery, WebSocket multiplayer features, and scheduled background jobs.',
+    'Full-stack developer in Phnom Penh. Work covers Java and Spring Boot services, Node.js and Laravel APIs, and product UI in React, Next.js, Vue, and Nuxt — including WebSocket multiplayer, scheduled jobs, and payment or third-party integrations.',
   /**
    * Professional profile destinations. Only non-empty values are shown in UI.
    * LinkedIn URL supplied by owner (BUN-011); share/utm query params stripped.
@@ -30,24 +31,38 @@ export const site = {
   },
 } as const
 
-/** Focus areas shown in About — open Projects when selected. */
-export const focusAreas = [
+/** Focus areas shown in About. Each opens the app that holds the evidence. */
+export const focusAreas: {
+  id: string
+  title: string
+  note: string
+  appId: AppId
+}[] = [
   {
-    id: 'realtime',
-    title: 'Realtime systems',
-    note: 'WebSocket multiplayer, live state, and turn-based sync',
+    id: 'services',
+    title: 'Backend services',
+    note: 'APIs, business logic, scheduled jobs, and integrations',
+    appId: 'experience',
   },
   {
-    id: 'platforms',
-    title: 'Product platforms',
-    note: 'Admin tools, fundraising flows, and e-commerce features',
+    id: 'interfaces',
+    title: 'Product interfaces',
+    note: 'React, Next.js, Vue, and Nuxt applications',
+    appId: 'skills',
   },
   {
-    id: 'interactive',
-    title: 'Interactive products',
-    note: 'Mini-apps, games, and constrained entertainment UIs',
+    id: 'products',
+    title: 'Business and realtime products',
+    note: 'Mini-games, fundraising, and e-commerce workflows',
+    appId: 'projects',
   },
-] as const
+  {
+    id: 'learning',
+    title: 'Public learning apps',
+    note: 'Algorithms, Linux, Docker, and Git — live and on GitHub',
+    appId: 'projects',
+  },
+]
 
 export const education = [
   {

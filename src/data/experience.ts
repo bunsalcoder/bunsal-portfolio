@@ -41,7 +41,7 @@ export const experienceEyebrow = 'CAREER HISTORY'
 export const experienceHeading = 'Experience'
 
 export const experienceSubtitle =
-  'Roles, responsibilities, and technical contributions across full-stack product work.'
+  'Full-stack roles across web applications, APIs, realtime features, and business systems.'
 
 export const experience: ExperienceItem[] = [
   {
@@ -57,17 +57,17 @@ export const experience: ExperienceItem[] = [
     startMonth: '2025-07',
     endMonth: null,
     description:
-      'Full-stack product work across Spring Boot, React, and Vue — entertainment mini-apps, WebSocket multiplayer features, fundraising systems, and e-commerce flows.',
+      'Full-stack work on entertainment mini-apps — Pop Star, Bubble Shooter, Blackjack, Slot Town, and 4096 — plus fundraising tools and e-commerce workflows, using Spring Boot, React, Vue, and WebSocket.',
     highlights: [
-      'Ship full-stack features with Java Spring Boot, React, and Vue',
+      'Build full-stack features for entertainment, fundraising, and e-commerce products with Java, Spring Boot, React, and Vue',
       'Design and maintain backend APIs, business logic, and third-party integrations',
-      'Build responsive interfaces and reusable frontend components across devices',
-      'Implement interactive mini-games and realtime multiplayer gameplay with WebSocket',
-      'Develop charity, fundraising, and entertainment product flows',
-      'Run scheduled and background jobs with XXL-Job and support production releases',
+      'Build responsive interfaces and reusable frontend components',
+      'Implement realtime multiplayer gameplay with WebSocket',
+      'Develop charity and fundraising flows, including scheduled jobs with XXL-Job',
+      'Support production releases for those products',
     ],
     achievements: [
-      'Delivered a multiplayer entertainment mini-games platform — including Pop Star, Bubble Shooter, Blackjack, Slot Town, and 4096 — with WebSocket realtime communication',
+      'Developed a multiplayer entertainment mini-games platform — Pop Star, Bubble Shooter, Blackjack, Slot Town, and 4096 — with WebSocket realtime communication',
       'Built charity and fundraising management features backed by XXL-Job scheduled and background tasks',
       'Implemented e-commerce product management and transaction workflows with backend APIs and third-party integrations',
     ],
@@ -95,18 +95,19 @@ export const experience: ExperienceItem[] = [
     startMonth: '2023-12',
     endMonth: '2025-06',
     description:
-      'Modern full-stack products with Laravel, Node.js, React, Next.js, Vue, and Nuxt — APIs, payments, reusable UI modules, and production releases.',
+      'Full-stack applications with Laravel, Node.js, React, Next.js, Vue, and Nuxt — including payment integrations, reusable UI, tests, and production support.',
     highlights: [
-      'Deliver full-stack applications with Laravel, Node.js, React, Next.js, Vue, and Nuxt',
-      'Design and maintain scalable backend APIs, services, and third-party integrations',
-      'Integrate payment systems and external platforms into product workflows',
-      'Partner with UI/UX on responsive, cross-browser interfaces and reusable components',
-      'Write Jest and TypeScript unit tests and support deployments and production maintenance',
+      'Delivered full-stack features with Laravel, Node.js, React, Next.js, Vue, and Nuxt',
+      'Designed and maintained backend APIs, services, and third-party integrations, including payments',
+      'Built reusable frontend components and responsive, cross-browser interfaces',
+      'Wrote and maintained Jest and TypeScript unit tests',
+      'Supported deployments, releases, and production maintenance',
+      'Joined code reviews and feature planning with the rest of the team',
     ],
     achievements: [
       'Integrated payment systems and third-party APIs into full-stack product releases',
-      'Built reusable frontend components across React, Next.js, Vue, and Nuxt for responsive clients',
-      'Maintained Jest and TypeScript unit tests while supporting deployment and production maintenance',
+      'Built reusable frontend components for React, Next.js, Vue, and Nuxt clients',
+      'Maintained Jest and TypeScript unit tests while supporting releases and production fixes',
     ],
     technologies: [
       'Laravel',
@@ -132,18 +133,18 @@ export const experience: ExperienceItem[] = [
     startMonth: '2022-05',
     endMonth: '2023-12',
     description:
-      'Node.js/Express services and React interfaces with a focus on clean APIs, MySQL data modeling, and Agile delivery.',
+      'Node.js and Express services with React interfaces — authenticated REST APIs, MySQL access with Knex.js, and delivery tracked in Git and Jira.',
     highlights: [
-      'Develop Node.js and Express server-side applications and REST APIs',
-      'Build responsive React interfaces and integrate them with backend services',
-      'Design and manage MySQL data access with Knex.js',
-      'Implement authentication and authorization for documented REST APIs',
-      'Coordinate delivery with Git and Jira; verify APIs with Postman and Insomnia',
+      'Developed server-side applications and REST APIs with Node.js and Express',
+      'Built responsive React interfaces and integrated them with those services',
+      'Designed MySQL data access with Knex.js',
+      'Implemented authentication and authorization on documented REST APIs',
+      'Checked APIs with Postman and Insomnia, and tracked work in Git and Jira',
     ],
     achievements: [
-      'Delivered authenticated REST APIs with documentation for client integration',
+      'Delivered authenticated, documented REST APIs for client integration',
       'Implemented MySQL data modeling and queries with Knex.js for Express services',
-      'Shipped responsive React UIs wired to backend services in Agile delivery cycles',
+      'Built responsive React interfaces wired to those backend services',
     ],
     technologies: [
       'Node.js',
@@ -170,16 +171,15 @@ export const experience: ExperienceItem[] = [
     endMonth: '2022-05',
     employmentType: 'Internship',
     description:
-      'Contributed to web applications with Laravel, Nest.js, and Nuxt.js alongside design and product partners.',
+      'Internship work on web applications with Laravel, Nest.js, and Nuxt.js, alongside designers and product partners.',
     highlights: [
-      'Develop web application features with Laravel, Nest.js, Nuxt.js, Vuex, Vuetify, and Tailwind CSS',
-      'Collaborate with designers, product managers, and developers on product delivery',
-      'Implement responsive layouts and cross-browser compatibility',
-      'Participate in code reviews and incorporate team feedback',
+      'Contributed web application features with Laravel, Nest.js, Nuxt.js, Vuex, Vuetify, and Tailwind CSS',
+      'Implemented responsive layouts and cross-browser compatibility',
+      'Participated in code reviews with designers, product managers, and other developers',
     ],
     achievements: [
       'Contributed full-stack internship features across Laravel, Nest.js, and Nuxt.js',
-      'Delivered responsive, cross-browser UI work alongside design and product partners',
+      'Implemented responsive, cross-browser UI alongside design and product partners',
     ],
     technologies: [
       'Laravel',
