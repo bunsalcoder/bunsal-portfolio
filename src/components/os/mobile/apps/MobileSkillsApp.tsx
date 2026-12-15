@@ -6,8 +6,10 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState } from 'react'
+import { useOsReducedMotion } from '../../../../hooks/useOsReducedMotion'
+import { osTransition } from '../../../../os/motion'
 import {
   featuredSkills,
   filterTechnologies,
@@ -63,7 +65,7 @@ function TechnologyDetail({
   const relatedProjects = getRelatedProjects(tech)
   const relatedWork = getRelatedProfessionalWork(tech)
   const relatedRoles = getRelatedExperience(tech)
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useOsReducedMotion()
 
   return (
     <motion.div
@@ -71,10 +73,7 @@ function TechnologyDetail({
       initial={reducedMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={reducedMotion ? undefined : { opacity: 0, y: 6 }}
-      transition={{
-        duration: reducedMotion ? 0 : 0.22,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      transition={osTransition(reducedMotion, 'normal')}
     >
       <div className="os-mapp-scroll-inner">
         <button type="button" className="os-mapp-back" onClick={onBack}>
@@ -198,7 +197,7 @@ export default function MobileSkillsApp() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryFilter>(ALL)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useOsReducedMotion()
 
   const filtered = useMemo(
     () => filterTechnologies(technologies, query, category),
@@ -235,7 +234,7 @@ export default function MobileSkillsApp() {
           initial={reducedMotion ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reducedMotion ? undefined : { opacity: 0 }}
-          transition={{ duration: reducedMotion ? 0 : 0.2 }}
+          transition={osTransition(reducedMotion, 'normal')}
         >
           <div className="os-mapp-scroll-inner">
             <header className="os-mapp-intro">

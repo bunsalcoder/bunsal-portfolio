@@ -8,10 +8,12 @@ import {
   faLocationDot,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import profileDark from '../../../assets/profile.jpg'
 import profileLight from '../../../assets/profile-light.jpg'
+import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
+import { osTransition } from '../../../os/motion'
 import {
   aboutApproach,
   aboutBio,
@@ -43,7 +45,7 @@ function SectionBlock({
   children: ReactNode
   delay?: number
 }) {
-  const reduced = useReducedMotion()
+  const reduced = useOsReducedMotion()
 
   return (
     <motion.section
@@ -52,9 +54,8 @@ function SectionBlock({
       initial={reduced ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.32,
+        ...osTransition(reduced, 'smooth'),
         delay: reduced ? 0 : delay,
-        ease: [0.22, 1, 0.36, 1],
       }}
       className="about-section"
     >
@@ -111,7 +112,7 @@ export default function AboutApp() {
   const mainRef = useRef<HTMLDivElement>(null)
   const scrollingRef = useRef(false)
 
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useOsReducedMotion()
 
   const scrollToSection = (id: AboutSectionId) => {
     const root = mainRef.current

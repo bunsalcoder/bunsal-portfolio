@@ -2,7 +2,8 @@ import { faHouse, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
-import { ICON_APP, MOTION } from '../../../os/designTokens'
+import { ICON_APP } from '../../../os/designTokens'
+import { osStaggerDelay, osTransition } from '../../../os/motion'
 import { mobileAppTitle } from '../../../os/mobileApps'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
@@ -37,7 +38,7 @@ export default function MobileAppSwitcher({
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={reduced ? { duration: 0 } : { duration: MOTION.fast / 1000 }}
+          transition={osTransition(reduced, 'fast')}
         >
           <button
             type="button"
@@ -73,14 +74,10 @@ export default function MobileAppSwitcher({
                       className="os-mobile-switcher-card"
                       initial={reduced ? false : { opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={
-                        reduced
-                          ? { duration: 0 }
-                          : {
-                              delay: index * 0.03,
-                              duration: MOTION.normal / 1000,
-                            }
-                      }
+                      transition={{
+                        ...osTransition(reduced, 'normal'),
+                        delay: osStaggerDelay(reduced, index, 0.03, 8),
+                      }}
                     >
                       <button
                         type="button"

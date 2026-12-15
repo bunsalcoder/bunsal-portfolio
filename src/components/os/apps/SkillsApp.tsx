@@ -6,7 +6,9 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
+import { osTransition } from '../../../os/motion'
 import { useMemo, useState } from 'react'
 import {
   featuredSkills,
@@ -93,7 +95,7 @@ function TechnologyDetail({
   const relatedProjects = getRelatedProjects(tech)
   const relatedWork = getRelatedProfessionalWork(tech)
   const relatedRoles = getRelatedExperience(tech)
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useOsReducedMotion()
 
   return (
     <motion.div
@@ -101,10 +103,7 @@ function TechnologyDetail({
       initial={reducedMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={reducedMotion ? undefined : { opacity: 0, y: 6 }}
-      transition={{
-        duration: reducedMotion ? 0 : 0.24,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      transition={osTransition(reducedMotion, 'normal')}
     >
       <button type="button" className="skills-back" onClick={onBack}>
         <FontAwesomeIcon icon={faArrowLeft} />

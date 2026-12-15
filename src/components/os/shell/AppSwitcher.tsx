@@ -3,7 +3,8 @@ import { useEffect, useId, useRef } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
 import type { AppId } from '../../../os/types'
-import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
+import { ICON_APP } from '../../../os/designTokens'
+import { osTransition } from '../../../os/motion'
 import MacDockIcon from '../icons/MacDockIcon'
 
 type AppSwitcherProps = {
@@ -95,11 +96,7 @@ export default function AppSwitcher({
         // Avoid opacity enter animation — paused Motion frames would hide the UI.
         initial={reduced ? false : { scale: 0.96, y: 6 }}
         animate={{ scale: 1, y: 0 }}
-        transition={
-          reduced
-            ? { duration: 0 }
-            : { duration: MOTION.normal / 1000, ease: EASE_OUT }
-        }
+        transition={osTransition(reduced, 'normal')}
       >
         <p id={labelId} className="os-app-switcher-title">
           Switch Application

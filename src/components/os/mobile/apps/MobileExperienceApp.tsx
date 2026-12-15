@@ -3,8 +3,10 @@ import {
   faCircleCheck,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, useState } from 'react'
+import { useOsReducedMotion } from '../../../../hooks/useOsReducedMotion'
+import { osTransition } from '../../../../os/motion'
 import {
   companyInitials,
   experience,
@@ -54,7 +56,7 @@ function RoleCard({
   expanded: boolean
   onToggle: () => void
 }) {
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useOsReducedMotion()
   const current = isCurrentRole(item)
   const panelId = `mobile-experience-panel-${item.id}`
   const previewTechs = item.technologies.slice(0, 4)
@@ -129,10 +131,7 @@ function RoleCard({
               initial={reducedMotion ? false : { height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
-              transition={{
-                duration: reducedMotion ? 0 : 0.24,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              transition={osTransition(reducedMotion, 'normal')}
               style={{ overflow: 'hidden' }}
             >
               <div className="os-mapp-exp-details-inner">

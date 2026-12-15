@@ -4,7 +4,9 @@ import {
   faCircleCheck,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
+import { osTransition } from '../../../os/motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   companyInitials,
@@ -62,13 +64,11 @@ function RoleEntry({
   active: boolean
   onToggle: () => void
 }) {
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useOsReducedMotion()
   const current = isCurrentRole(item)
   const previewTechs = item.technologies.slice(0, 5)
   const hasAchievements = item.achievements.length > 0
   const panelId = `experience-panel-${item.id}`
-  const detailDuration = reducedMotion ? 0 : 0.24
-
   return (
     <li
       id={`experience-role-${item.id}`}
@@ -155,10 +155,7 @@ function RoleEntry({
                   ? undefined
                   : { height: 0, opacity: 0 }
               }
-              transition={{
-                duration: detailDuration,
-                ease: [0.22, 1, 0.36, 1],
-              }}
+              transition={osTransition(reducedMotion, 'normal')}
               style={{ overflow: 'hidden' }}
             >
               <div className="experience-details-inner">
@@ -208,7 +205,7 @@ function RoleEntry({
 export default function ExperienceApp() {
   const { mode: presentation } = useOsPresentation()
   const { openApp } = useWindowManager()
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useOsReducedMotion()
   const mainRef = useRef<HTMLDivElement>(null)
   const scrollingRef = useRef(false)
 

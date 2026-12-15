@@ -6,7 +6,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
-import { MOTION } from '../../../os/designTokens'
+import { osStaggerDelay, osTransition } from '../../../os/motion'
 import { requestSettingsDetail } from '../../../os/mobileApps'
 import { useOsSettings } from '../../../os/OsSettingsContext'
 import {
@@ -99,23 +99,14 @@ export default function MobileWidgetDashboard({
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={
-            reduced ? { duration: 0 } : { duration: MOTION.fast / 1000 }
-          }
+          transition={osTransition(reduced, 'fast')}
         >
           <motion.div
             className="os-mobile-widgets-panel"
             initial={reduced ? false : { y: 28, opacity: 0.92 }}
             animate={{ y: 0, opacity: 1 }}
             exit={reduced ? { opacity: 0 } : { y: 18, opacity: 0 }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : {
-                    duration: MOTION.smooth / 1000,
-                    ease: [0.22, 1, 0.36, 1],
-                  }
-            }
+            transition={osTransition(reduced, 'smooth')}
           >
             <header className="os-mobile-widgets-header">
               <button
@@ -199,15 +190,10 @@ export default function MobileWidgetDashboard({
                         aria-label={meta.label}
                         initial={reduced ? false : { opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={
-                          reduced
-                            ? { duration: 0 }
-                            : {
-                                duration: MOTION.smooth / 1000,
-                                delay: Math.min(index, 4) * 0.045,
-                                ease: [0.22, 1, 0.36, 1],
-                              }
-                        }
+                        transition={{
+                          ...osTransition(reduced, 'smooth'),
+                          delay: osStaggerDelay(reduced, index, 0.045, 4),
+                        }}
                       >
                         {renderWidget(widgetId)}
                       </motion.section>

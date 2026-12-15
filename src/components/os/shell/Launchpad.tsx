@@ -17,7 +17,8 @@ import {
   type LaunchpadCategoryId,
 } from '../../../os/launchpad'
 import type { AppMeta } from '../../../os/apps'
-import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
+import { ICON_APP } from '../../../os/designTokens'
+import { osStaggerDelay, osTransition } from '../../../os/motion'
 import MacDockIcon from '../icons/MacDockIcon'
 import UiIcon from '../icons/UiIcon'
 
@@ -52,15 +53,10 @@ function AppTile({
       onClick={() => onLaunch(app)}
       initial={reduced ? false : { opacity: 0, y: 8, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={
-        reduced
-          ? { duration: 0 }
-          : {
-              duration: MOTION.normal / 1000,
-              delay: Math.min(index, 6) * 0.012,
-              ease: EASE_OUT,
-            }
-      }
+      transition={{
+        ...osTransition(reduced, 'normal'),
+        delay: osStaggerDelay(reduced, index, 0.012, 6),
+      }}
     >
       <span className="os-launchpad-tile-icon" aria-hidden>
         <MacDockIcon kind={app.macIcon} size={ICON_APP.dock} />
@@ -178,11 +174,7 @@ export default function Launchpad({ controller }: LaunchpadProps) {
         className="os-launchpad-panel"
         initial={reduced ? false : { opacity: 0, scale: 0.97, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={
-          reduced
-            ? { duration: 0 }
-            : { duration: MOTION.normal / 1000, ease: EASE_OUT }
-        }
+        transition={osTransition(reduced, 'normal')}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header className="os-launchpad-header">

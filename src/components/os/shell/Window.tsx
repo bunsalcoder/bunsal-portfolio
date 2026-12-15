@@ -10,7 +10,8 @@ import {
 } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
-import { ICON_APP, MOTION } from '../../../os/designTokens'
+import { ICON_APP } from '../../../os/designTokens'
+import { osTransition } from '../../../os/motion'
 import { useOsPresentation } from '../../../os/OsPresentationContext'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
@@ -33,11 +34,6 @@ type WindowProps = {
   sidebar?: ReactNode
   sidebarClassName?: string
   bodyClassName?: string
-}
-
-const windowMotion = {
-  duration: MOTION.smooth / 1000,
-  ease: [0.22, 1, 0.36, 1] as const,
 }
 
 const RESIZE_HANDLES: ResizeHandle[] = [
@@ -367,7 +363,7 @@ export default function Window({
               y: mobileShown ? 0 : 8,
             }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
-            transition={reduced ? { duration: 0 } : windowMotion}
+            transition={osTransition(reduced, 'smooth')}
             style={{ pointerEvents: mobileShown ? 'auto' : 'none' }}
             className={[
               'os-mobile-window',
@@ -420,7 +416,7 @@ export default function Window({
             scale: shown ? 1 : 0.985,
           }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
-          transition={reduced ? { duration: 0 } : windowMotion}
+          transition={osTransition(reduced, 'smooth')}
           onPointerDownCapture={() => {
             if (!shown) return
             focusApp(id)
