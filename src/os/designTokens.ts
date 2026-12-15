@@ -53,6 +53,16 @@ export const MOTION = {
   theme: 300,
 } as const
 
+/** Matches `--ease-out` — timed ease-out only (no spring physics). */
+export const EASE_OUT = [0.22, 1, 0.36, 1] as const
+
+/** Dock magnification curve (desktop only). */
+export const DOCK_MAG = {
+  maxScale: 1.2,
+  influence: 72,
+  liftPx: 14,
+} as const
+
 export const TYPE_SCALE = {
   hero: { size: '40px', weight: 700 },
   app: { size: '28px', weight: 650 },
@@ -79,9 +89,9 @@ export const RADIUS = {
   window: 16,
 } as const
 
-/** Shared application window chrome metrics (px). */
+/** Shared application window chrome metrics (px). Harmonized with menubar. */
 export const WINDOW_CHROME = {
-  titlebar: 50,
+  titlebar: 44,
   control: 12,
   controlHit: 28,
   controlGap: 8,
@@ -89,8 +99,10 @@ export const WINDOW_CHROME = {
 
 /** Glass material recipes — selective chrome only */
 export const GLASS = {
-  light: 'rgba(255,255,255,0.72)',
-  dark: 'rgba(16,24,42,0.78)',
+  light: 'rgba(255,255,255,0.68)',
+  dark: 'rgba(16,24,42,0.72)',
+  dockLight: 'rgba(255,255,255,0.58)',
+  dockDark: 'rgba(16,24,42,0.62)',
   widgetLight: 'rgba(255,255,255,0.84)',
   widgetDark: 'rgba(16,24,42,0.82)',
   blurPx: 20,

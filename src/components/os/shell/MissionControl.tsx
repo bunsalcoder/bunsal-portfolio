@@ -25,7 +25,7 @@ import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
 import type { AppId } from '../../../os/types'
 import type { DesktopId, VirtualDesktop } from '../../../os/virtualDesktops'
-import { ICON_APP } from '../../../os/designTokens'
+import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
 
 type MissionControlProps = {
@@ -107,9 +107,9 @@ function WindowPreviewCard({
         reduced
           ? { duration: 0 }
           : {
-              duration: 0.22,
-              delay: Math.min(index, 10) * 0.02,
-              ease: [0.22, 1, 0.36, 1],
+              duration: MOTION.normal / 1000,
+              delay: Math.min(index, 6) * 0.012,
+              ease: EASE_OUT,
             }
       }
     >
@@ -608,7 +608,7 @@ export default function MissionControl({
         transition={
           reduced
             ? { duration: 0 }
-            : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+            : { duration: MOTION.normal / 1000, ease: EASE_OUT }
         }
         onMouseDown={(event) => event.stopPropagation()}
       >

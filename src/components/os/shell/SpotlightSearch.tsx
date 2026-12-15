@@ -20,7 +20,7 @@ import {
   type SearchCategoryGroup,
   type SearchIcon,
 } from '../../../os/search'
-import { ICON_APP } from '../../../os/designTokens'
+import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
 
 type SpotlightSearchProps = {
@@ -207,7 +207,7 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
         transition={
           reduced
             ? { duration: 0 }
-            : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
+            : { duration: MOTION.normal / 1000, ease: EASE_OUT }
         }
       >
         <p id={labelId} className="sr-only">

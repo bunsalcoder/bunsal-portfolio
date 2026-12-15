@@ -12,7 +12,8 @@ test.describe('Application startup', () => {
     await expect(page).toHaveTitle(/Bunsal OS/i)
     await expect(page.locator('.os-desktop')).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'Dock' })).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Menu' })).toBeVisible()
+    await expect(page.locator('header.os-layer-menubar')).toBeVisible()
+    await expect(page.getByText('BUNSAL OS').first()).toBeVisible()
     await expect(
       page.getByRole('navigation', { name: 'Desktop apps' }),
     ).toBeVisible()

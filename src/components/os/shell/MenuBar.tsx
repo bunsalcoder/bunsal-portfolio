@@ -30,8 +30,6 @@ import ControlCenter from './ControlCenter'
 import NotificationCenter from './NotificationCenter'
 import WidgetCenter from './WidgetCenter'
 
-const MENUS = ['File', 'Edit', 'View', 'Window'] as const
-
 function formatClock(date: Date) {
   return date.toLocaleString(undefined, {
     weekday: 'short',
@@ -149,13 +147,13 @@ export default function MenuBar() {
   return (
     <header
       ref={barRef}
-      className="os-layer-menubar glass-menubar relative flex h-[var(--menubar-h)] shrink-0 items-center justify-between gap-3 px-3.5 text-text select-none"
+      className="os-layer-menubar glass-menubar relative flex h-[var(--menubar-h)] shrink-0 items-center justify-between gap-2.5 px-3.5 text-text select-none"
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
         <span className="flex shrink-0 items-center gap-2">
           <span
             aria-hidden
-            className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-[5px] bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-hover)] text-[9px] font-bold text-[var(--accent-fg)]"
+            className="inline-flex h-[17px] w-[17px] items-center justify-center rounded-[4px] bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-hover)] text-[8.5px] font-bold leading-none text-[var(--accent-fg)]"
           >
             B
           </span>
@@ -165,7 +163,7 @@ export default function MenuBar() {
         </span>
 
         <span
-          className="type-menubar hidden max-w-[10rem] truncate font-semibold text-text md:inline"
+          className="type-menubar hidden max-w-[11rem] truncate font-semibold text-text md:inline"
           title={activeName}
         >
           {activeName}
@@ -250,24 +248,6 @@ export default function MenuBar() {
             </MenubarPanel>
           ) : null}
         </div>
-
-        <nav
-          className="relative hidden items-center gap-0.5 lg:flex"
-          aria-label="Application menus"
-        >
-          {MENUS.map((label) => (
-            <button
-              key={label}
-              type="button"
-              disabled
-              className="type-menubar os-menubar-menu os-menubar-menu--unavailable rounded-md px-2 py-1"
-              aria-label={`${label} menu, unavailable`}
-              title={`${label} menu is not available`}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
       </div>
 
       <div className="os-menubar-trailing relative flex items-center text-text-muted">

@@ -3,7 +3,7 @@ import { useEffect, useId, useRef } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
 import type { AppId } from '../../../os/types'
-import { ICON_APP } from '../../../os/designTokens'
+import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
 
 type AppSwitcherProps = {
@@ -98,7 +98,7 @@ export default function AppSwitcher({
         transition={
           reduced
             ? { duration: 0 }
-            : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
+            : { duration: MOTION.normal / 1000, ease: EASE_OUT }
         }
       >
         <p id={labelId} className="os-app-switcher-title">

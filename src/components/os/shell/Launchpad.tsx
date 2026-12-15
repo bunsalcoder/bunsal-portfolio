@@ -18,7 +18,7 @@ import {
   type LaunchpadCategoryId,
 } from '../../../os/launchpad'
 import type { AppMeta } from '../../../os/apps'
-import { ICON_APP } from '../../../os/designTokens'
+import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
 
 type LaunchpadProps = {
@@ -56,9 +56,9 @@ function AppTile({
         reduced
           ? { duration: 0 }
           : {
-              duration: 0.22,
-              delay: Math.min(index, 12) * 0.018,
-              ease: [0.22, 1, 0.36, 1],
+              duration: MOTION.normal / 1000,
+              delay: Math.min(index, 6) * 0.012,
+              ease: EASE_OUT,
             }
       }
     >
@@ -181,7 +181,7 @@ export default function Launchpad({ controller }: LaunchpadProps) {
         transition={
           reduced
             ? { duration: 0 }
-            : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
+            : { duration: MOTION.normal / 1000, ease: EASE_OUT }
         }
         onMouseDown={(event) => event.stopPropagation()}
       >

@@ -1,5 +1,5 @@
 import type { AppId } from './types'
-import { APP_BY_ID, DESKTOP_SHORTCUTS, SIDE_NAV_ORDER } from './apps'
+import { APP_BY_ID, PORTFOLIO_APPS, SIDE_NAV_ORDER } from './apps'
 import {
   getLaunchpadCategoryForApp,
   LAUNCHPAD_CATEGORIES,
@@ -27,7 +27,7 @@ export function consumeSettingsDetailRequest() {
 
 /** Home-screen grid — portfolio apps + Settings. */
 export const MOBILE_HOME_APPS = [
-  ...DESKTOP_SHORTCUTS,
+  ...PORTFOLIO_APPS,
   'appearance',
 ] as const satisfies readonly AppId[]
 
