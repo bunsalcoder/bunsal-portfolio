@@ -3,7 +3,6 @@ import {
   faChevronRight,
   faTableCellsLarge,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { useEffect, useState, type ReactNode } from 'react'
 import { SETTINGS_DETAIL_EVENT } from '../../../os/mobileApps'
@@ -124,7 +123,7 @@ export default function MobileSettings({
                 }}
               >
                 <span className="os-mobile-settings-row-icon" aria-hidden>
-                  <FontAwesomeIcon icon={item.icon} />
+                  <UiIcon icon={item.icon} size="sm" />
                 </span>
                 <span className="os-mobile-settings-row-label">{item.label}</span>
                 <span className="os-mobile-settings-row-chevron" aria-hidden>

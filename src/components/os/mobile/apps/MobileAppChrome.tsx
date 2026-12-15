@@ -1,8 +1,8 @@
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { ReactNode } from 'react'
 import type { AppId } from '../../../../os/types'
 import { useWindowManager } from '../../../../os/WindowManagerContext'
+import UiIcon from '../../icons/UiIcon'
 
 /** Shared scroll surface for mobile portfolio applications. */
 export function MobileAppScroll({
@@ -67,7 +67,7 @@ export function MobileAppJump({
       onClick={() => openApp(appId)}
     >
       <span>{label}</span>
-      <FontAwesomeIcon icon={faArrowRight} aria-hidden />
+      <UiIcon icon={faArrowRight} size="xs" />
     </button>
   )
 }

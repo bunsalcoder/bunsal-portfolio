@@ -3,7 +3,6 @@ import {
   faTableCells,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useOsSettings } from '../../../os/OsSettingsContext'
@@ -13,6 +12,7 @@ import {
   type WidgetCenterId,
 } from '../../../os/widgets/center'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import UiIcon from '../icons/UiIcon'
 import CalendarWidget from '../widgets/CalendarWidget'
 import FocusTimerWidget from '../widgets/FocusTimerWidget'
 import SystemMonitorWidget from '../widgets/SystemMonitorWidget'
@@ -117,7 +117,7 @@ export default function WidgetCenter({
               className="notification-header-btn"
               onClick={openWidgetSettings}
             >
-              <FontAwesomeIcon icon={faGear} className="mr-1 text-[11px]" />
+              <UiIcon icon={faGear} size="sm" className="mr-1" />
               Manage
             </button>
             <button
@@ -127,7 +127,7 @@ export default function WidgetCenter({
               className="notification-header-icon"
               onClick={onClose}
             >
-              <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+              <UiIcon icon={faXmark} size="sm" />
             </button>
           </div>
         </header>
@@ -136,7 +136,7 @@ export default function WidgetCenter({
           {!desktop.showWidgets ? (
             <div className="widget-center-empty">
               <span className="widget-center-empty-icon" aria-hidden>
-                <FontAwesomeIcon icon={faTableCells} />
+                <UiIcon icon={faTableCells} size="lg" />
               </span>
               <p className="type-nav font-semibold text-text-primary">
                 Widgets are turned off
@@ -156,7 +156,7 @@ export default function WidgetCenter({
           ) : enabledWidgets.length === 0 ? (
             <div className="widget-center-empty">
               <span className="widget-center-empty-icon" aria-hidden>
-                <FontAwesomeIcon icon={faTableCells} />
+                <UiIcon icon={faTableCells} size="lg" />
               </span>
               <p className="type-nav font-semibold text-text-primary">
                 No widgets enabled

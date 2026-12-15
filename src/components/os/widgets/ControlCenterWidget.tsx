@@ -1,8 +1,8 @@
 import { faGear, faSun } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useOsSettings } from '../../../os/OsSettingsContext'
 import { BRIGHTNESS, type ThemePreference } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import UiIcon from '../icons/UiIcon'
 
 const THEMES: { id: ThemePreference; label: string }[] = [
   { id: 'light', label: 'Light' },
@@ -29,7 +29,7 @@ export default function ControlCenterWidget() {
 
       <label className="control-center-slider block">
         <span className="control-center-slider-label mb-1.5">
-          <FontAwesomeIcon icon={faSun} className="text-[10px]" aria-hidden />
+          <UiIcon icon={faSun} size="xs" />
           Brightness
           <span className="tabular-nums text-text-soft">
             {controls.brightness}%
@@ -82,7 +82,7 @@ export default function ControlCenterWidget() {
         }}
         className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-secondary)] py-2.5 type-label font-medium text-text-secondary transition-colors duration-[var(--duration-fast)] hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
       >
-        <FontAwesomeIcon icon={faGear} />
+        <UiIcon icon={faGear} size="sm" />
         System Settings
       </button>
     </div>

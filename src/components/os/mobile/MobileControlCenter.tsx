@@ -6,7 +6,6 @@ import {
   faSun,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
@@ -15,6 +14,7 @@ import { useOsSettings } from '../../../os/OsSettingsContext'
 import { BRIGHTNESS, type ThemePreference } from '../../../os/types'
 import { requestSettingsDetail } from '../../../os/mobileApps'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import UiIcon from '../icons/UiIcon'
 
 const THEMES: { id: ThemePreference; label: string }[] = [
   { id: 'light', label: 'Light' },
@@ -107,16 +107,16 @@ export default function MobileControlCenter({
                 aria-label="Close Control Center"
                 onClick={onClose}
               >
-                <FontAwesomeIcon icon={faXmark} />
+                <UiIcon icon={faXmark} size="sm" />
               </button>
             </header>
 
             <section className="os-mobile-cc-card" aria-label="Brightness">
               <label className="os-mobile-cc-slider">
                 <span className="os-mobile-cc-slider-label">
-                  <FontAwesomeIcon
+                  <UiIcon
                     icon={resolvedTheme === 'dark' ? faMoon : faSun}
-                    aria-hidden
+                    size="xs"
                   />
                   Brightness
                   <span className="tabular-nums">{controls.brightness}%</span>
@@ -163,7 +163,7 @@ export default function MobileControlCenter({
                   className="os-mobile-cc-quick"
                   onClick={() => openSettings('wallpaper')}
                 >
-                  <FontAwesomeIcon icon={faImage} aria-hidden />
+                  <UiIcon icon={faImage} size="sm" />
                   Wallpaper
                 </button>
                 <button
@@ -171,7 +171,7 @@ export default function MobileControlCenter({
                   className="os-mobile-cc-quick"
                   onClick={() => openSettings('desktop')}
                 >
-                  <FontAwesomeIcon icon={faDesktop} aria-hidden />
+                  <UiIcon icon={faDesktop} size="sm" />
                   Desktop
                 </button>
                 <button
@@ -179,7 +179,7 @@ export default function MobileControlCenter({
                   className="os-mobile-cc-quick"
                   onClick={() => openSettings('appearance')}
                 >
-                  <FontAwesomeIcon icon={faGear} aria-hidden />
+                  <UiIcon icon={faGear} size="sm" />
                   Settings
                 </button>
               </div>

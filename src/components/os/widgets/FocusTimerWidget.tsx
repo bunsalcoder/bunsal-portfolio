@@ -4,7 +4,6 @@ import {
   faRotateLeft,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   useEffect,
   useId,
@@ -22,6 +21,7 @@ import {
   modeAccentClass,
   type FocusTimerMode,
 } from '../../../os/focusTimer'
+import UiIcon from '../icons/UiIcon'
 
 const MODES: FocusTimerMode[] = ['focus', 'shortBreak', 'longBreak']
 
@@ -173,9 +173,9 @@ function CompactSummary({
               onStartPause()
             }}
           >
-            <FontAwesomeIcon
+            <UiIcon
               icon={status === 'running' ? faPause : faPlay}
-              className="text-[11px]"
+              size="sm"
             />
             <span>{primaryLabel}</span>
           </button>
@@ -188,7 +188,7 @@ function CompactSummary({
               onReset()
             }}
           >
-            <FontAwesomeIcon icon={faRotateLeft} className="text-[11px]" />
+            <UiIcon icon={faRotateLeft} size="sm" />
             <span>Reset</span>
           </button>
         </div>
@@ -321,7 +321,7 @@ function DetailPanel({
           aria-label="Close Focus Timer details"
           onClick={onClose}
         >
-          <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+          <UiIcon icon={faXmark} size="sm" />
         </button>
       </div>
 
@@ -367,11 +367,11 @@ function DetailPanel({
               className="focus-timer-control focus-timer-control--primary"
               onClick={onPrimary}
             >
-              <FontAwesomeIcon
+              <UiIcon
                 icon={
                   timer.session.status === 'running' ? faPause : faPlay
                 }
-                className="text-[11px]"
+                size="sm"
               />
               <span>{primaryLabel}</span>
             </button>
@@ -380,7 +380,7 @@ function DetailPanel({
               className="focus-timer-control"
               onClick={() => timer.reset()}
             >
-              <FontAwesomeIcon icon={faRotateLeft} className="text-[11px]" />
+              <UiIcon icon={faRotateLeft} size="sm" />
               <span>Reset</span>
             </button>
           </div>

@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { DESKTOP_SHORTCUT_ICON_PX, ICON_APP, ICON_UI } from '../../src/os/designTokens'
+import {
+  DESKTOP_SHORTCUT_ICON_PX,
+  FONT_PAIRING,
+  ICON_APP,
+  ICON_UI,
+  MOBILE_SHELL,
+} from '../../src/os/designTokens'
 import { APPS, DOCK_ITEMS } from '../../src/os/apps'
 import {
   DEFAULT_WALLPAPER,
@@ -16,6 +22,15 @@ test.describe('Icon system tokens', () => {
     expect(ICON_APP.dock).toBe(48)
     expect(ICON_APP.home).toBe(56)
     expect(DESKTOP_SHORTCUT_ICON_PX.lg).toBe(ICON_APP.desktopLg)
+    expect(MOBILE_SHELL.homeIcon).toBe(ICON_APP.home)
+    expect(MOBILE_SHELL.dockIcon).toBe(ICON_APP.dock - 4)
+  })
+
+  test('defines typography pairing roles', () => {
+    expect(FONT_PAIRING.sans).toBe('Inter')
+    expect(FONT_PAIRING.display).toBe('Manrope')
+    expect(FONT_PAIRING.mono).toBe('JetBrains Mono')
+    expect(FONT_PAIRING.signature).toBe('Caveat')
   })
 
   test('app registry uses macIcon as the sole app identity field', () => {

@@ -1,5 +1,4 @@
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   useEffect,
   useRef,
@@ -21,6 +20,7 @@ import {
   type MemoryReading,
   type SystemMonitorSnapshot,
 } from '../../../os/systemMonitor'
+import UiIcon from '../icons/UiIcon'
 
 function MetricCell({
   label,
@@ -172,7 +172,7 @@ function DetailPanel({
           className="weather-icon-btn"
           onClick={onClose}
         >
-          <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+          <UiIcon icon={faXmark} size="sm" />
         </button>
       </header>
 

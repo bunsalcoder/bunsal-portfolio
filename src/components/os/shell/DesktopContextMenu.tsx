@@ -8,7 +8,6 @@ import {
   faLayerGroup,
   faWindowRestore,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   useCallback,
   useEffect,
@@ -18,6 +17,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react'
+import UiIcon from '../icons/UiIcon'
 
 export type DesktopContextMenuState = {
   x: number
@@ -189,10 +189,10 @@ export default function DesktopContextMenu({
             }}
             onClick={() => runAction(action)}
           >
-            <FontAwesomeIcon
+            <UiIcon
               icon={action.icon}
+              size="sm"
               className="os-context-menu-icon"
-              aria-hidden
             />
             <span>{action.label}</span>
           </button>

@@ -25,6 +25,7 @@ import {
 } from '../../../os/worldClock/catalog'
 import { WORLD_CLOCK_MAX_CITIES } from '../../../os/worldClock/cities'
 import type { WorldClockCityView } from '../../../os/worldClock/types'
+import UiIcon from '../icons/UiIcon'
 
 function DayNightIcon({ isDaytime }: { isDaytime: boolean }) {
   return (
@@ -104,7 +105,7 @@ function ExpandedCityRow({
           disabled={index === 0}
           onClick={() => onMove(city.id, 'up')}
         >
-          <FontAwesomeIcon icon={faChevronUp} className="text-[10px]" />
+          <UiIcon icon={faChevronUp} size="xs" />
         </button>
         <button
           type="button"
@@ -113,7 +114,7 @@ function ExpandedCityRow({
           disabled={index >= total - 1}
           onClick={() => onMove(city.id, 'down')}
         >
-          <FontAwesomeIcon icon={faChevronDown} className="text-[10px]" />
+          <UiIcon icon={faChevronDown} size="xs" />
         </button>
         <button
           type="button"
@@ -122,7 +123,7 @@ function ExpandedCityRow({
           disabled={total <= 1}
           onClick={() => onRemove(city.id)}
         >
-          <FontAwesomeIcon icon={faTrashCan} className="text-[10px]" />
+          <UiIcon icon={faTrashCan} size="xs" />
         </button>
       </div>
     </div>
@@ -252,7 +253,7 @@ export default function WorldClockWidget() {
             setFeedback(null)
           }}
         >
-          <FontAwesomeIcon icon={faPlus} className="text-[10px]" />
+          <UiIcon icon={faPlus} size="xs" />
           Cities
         </button>
         <button
@@ -292,7 +293,7 @@ export default function WorldClockWidget() {
                 setFeedback(null)
               }}
             >
-              <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+              <UiIcon icon={faXmark} size="sm" />
             </button>
           </div>
 
@@ -301,10 +302,10 @@ export default function WorldClockWidget() {
               Search city or timezone
             </label>
             <div className="world-clock-search">
-              <FontAwesomeIcon
+              <UiIcon
                 icon={faMagnifyingGlass}
+                size="xs"
                 className="world-clock-search-icon"
-                aria-hidden
               />
               <input
                 id={searchInputId}
@@ -404,7 +405,7 @@ export default function WorldClockWidget() {
               className="weather-icon-btn"
               onClick={() => setExpanded(false)}
             >
-              <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+              <UiIcon icon={faXmark} size="sm" />
             </button>
           </header>
 

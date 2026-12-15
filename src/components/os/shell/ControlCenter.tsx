@@ -17,7 +17,6 @@ import {
   faTableCells,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -34,6 +33,7 @@ import {
 } from '../../../os/systemMonitor'
 import { BRIGHTNESS, OS_VERSION, type ThemePreference } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import UiIcon from '../icons/UiIcon'
 
 type ControlCenterProps = {
   id: string
@@ -155,7 +155,7 @@ export default function ControlCenter({
           aria-label="Close Control Center"
           onClick={onClose}
         >
-          <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+          <UiIcon icon={faXmark} size="sm" />
         </button>
       </header>
 
@@ -176,10 +176,9 @@ export default function ControlCenter({
       <section className="control-center-section" aria-label="Brightness">
         <label className="control-center-slider">
           <span className="control-center-slider-label">
-            <FontAwesomeIcon
+            <UiIcon
               icon={resolvedTheme === 'dark' ? faMoon : faSun}
-              className="text-[10px]"
-              aria-hidden
+              size="xs"
             />
             Brightness
             <span className="tabular-nums text-[var(--cc-text-secondary)]">
@@ -346,10 +345,10 @@ function StatusTile({
       } ${muted ? 'control-center-status-tile--muted' : ''}`}
       title={detail}
     >
-      <FontAwesomeIcon
+      <UiIcon
         icon={icon}
+        size="sm"
         className="control-center-status-icon"
-        aria-hidden
       />
       <div className="min-w-0">
         <p className="type-badge text-[var(--cc-text-secondary)]">{label}</p>
@@ -383,7 +382,7 @@ function QuickAction({
       aria-label={badge ? `${label}, ${badge} unread` : label}
     >
       <span className="control-center-quick-icon" aria-hidden>
-        <FontAwesomeIcon icon={icon} className="text-[12px]" />
+        <UiIcon icon={icon} size="sm" />
         {badge ? <span className="control-center-quick-badge">{badge}</span> : null}
       </span>
       <span className="type-badge font-semibold">{label}</span>
@@ -412,7 +411,7 @@ function ToggleRow({
       }`}
     >
       <span className="type-label inline-flex items-center gap-2">
-        {icon ? <FontAwesomeIcon icon={icon} className="text-[11px]" /> : null}
+        {icon ? <UiIcon icon={icon} size="sm" /> : null}
         {label}
       </span>
       <span className="control-center-toggle-pill" aria-hidden>

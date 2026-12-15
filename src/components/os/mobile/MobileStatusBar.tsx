@@ -1,6 +1,6 @@
 import { faSliders } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useState } from 'react'
+import UiIcon from '../icons/UiIcon'
 
 function formatTime(date: Date) {
   return date.toLocaleTimeString(undefined, {
@@ -45,7 +45,7 @@ export default function MobileStatusBar({
           <span className="os-mobile-status-signal os-mobile-status-signal--hi" />
         </span>
         <span className="os-mobile-status-cc-glyph" aria-hidden>
-          <FontAwesomeIcon icon={faSliders} />
+          <UiIcon icon={faSliders} size="sm" />
         </span>
       </button>
     </header>

@@ -5,7 +5,6 @@ import {
   faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   useEffect,
   useId,
@@ -26,6 +25,7 @@ import type {
   CalendarEventDraft,
   CalendarValidationError,
 } from '../../../os/calendar/types'
+import UiIcon from '../icons/UiIcon'
 
 type EditorMode =
   | { kind: 'closed' }
@@ -372,7 +372,7 @@ export default function CalendarWidget() {
                 calendar.goToPrevMonth()
               }}
             >
-              <FontAwesomeIcon icon={faChevronLeft} className="text-[10px]" />
+              <UiIcon icon={faChevronLeft} size="xs" />
             </button>
             <button
               type="button"
@@ -383,7 +383,7 @@ export default function CalendarWidget() {
                 calendar.goToNextMonth()
               }}
             >
-              <FontAwesomeIcon icon={faChevronRight} className="text-[10px]" />
+              <UiIcon icon={faChevronRight} size="xs" />
             </button>
           </div>
         </div>
@@ -416,7 +416,7 @@ export default function CalendarWidget() {
             openCreate()
           }}
         >
-          <FontAwesomeIcon icon={faPlus} className="text-[10px]" />
+          <UiIcon icon={faPlus} size="xs" />
           Event
         </button>
         <button
@@ -457,7 +457,7 @@ export default function CalendarWidget() {
                 setFormError(null)
               }}
             >
-              <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+              <UiIcon icon={faXmark} size="sm" />
             </button>
           </header>
 
@@ -469,7 +469,7 @@ export default function CalendarWidget() {
                 aria-label="Previous month"
                 onClick={calendar.goToPrevMonth}
               >
-                <FontAwesomeIcon icon={faChevronLeft} className="text-[10px]" />
+                <UiIcon icon={faChevronLeft} size="xs" />
               </button>
               <button
                 type="button"
@@ -484,17 +484,14 @@ export default function CalendarWidget() {
                 aria-label="Next month"
                 onClick={calendar.goToNextMonth}
               >
-                <FontAwesomeIcon
-                  icon={faChevronRight}
-                  className="text-[10px]"
-                />
+                <UiIcon icon={faChevronRight} size="xs" />
               </button>
               <button
                 type="button"
                 className="weather-chip-btn ml-auto"
                 onClick={openCreate}
               >
-                <FontAwesomeIcon icon={faPlus} className="text-[10px]" />
+                <UiIcon icon={faPlus} size="xs" />
                 Add
               </button>
             </div>
@@ -551,10 +548,7 @@ export default function CalendarWidget() {
                           aria-label={`Delete ${event.title}`}
                           onClick={() => calendar.removeEvent(event.id)}
                         >
-                          <FontAwesomeIcon
-                            icon={faTrashCan}
-                            className="text-[10px]"
-                          />
+                          <UiIcon icon={faTrashCan} size="xs" />
                         </button>
                       </div>
                     </li>

@@ -3,7 +3,6 @@ import {
   faGear,
   faTableCells,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
@@ -21,6 +20,7 @@ import FocusTimerWidget from '../widgets/FocusTimerWidget'
 import SystemMonitorWidget from '../widgets/SystemMonitorWidget'
 import WeatherWidget from '../widgets/WeatherWidget'
 import WorldClockWidget from '../widgets/WorldClockWidget'
+import UiIcon from '../icons/UiIcon'
 
 type MobileWidgetDashboardProps = {
   open: boolean
@@ -125,7 +125,7 @@ export default function MobileWidgetDashboard({
                 aria-label="Back to Home"
                 onClick={onClose}
               >
-                <FontAwesomeIcon icon={faChevronLeft} aria-hidden />
+                <UiIcon icon={faChevronLeft} size="sm" />
                 <span>Home</span>
               </button>
               <div className="os-mobile-widgets-heading">
@@ -138,7 +138,7 @@ export default function MobileWidgetDashboard({
                 aria-label="Manage widgets"
                 onClick={openWidgetSettings}
               >
-                <FontAwesomeIcon icon={faGear} aria-hidden />
+                <UiIcon icon={faGear} size="sm" />
               </button>
             </header>
 
@@ -146,7 +146,7 @@ export default function MobileWidgetDashboard({
               {!desktop.showWidgets ? (
                 <div className="os-mobile-widgets-empty" role="status">
                   <span className="os-mobile-widgets-empty-icon" aria-hidden>
-                    <FontAwesomeIcon icon={faTableCells} />
+                    <UiIcon icon={faTableCells} size="md" />
                   </span>
                   <p className="os-mobile-widgets-empty-title">
                     Widgets are turned off
@@ -166,7 +166,7 @@ export default function MobileWidgetDashboard({
               ) : enabledWidgets.length === 0 ? (
                 <div className="os-mobile-widgets-empty" role="status">
                   <span className="os-mobile-widgets-empty-icon" aria-hidden>
-                    <FontAwesomeIcon icon={faTableCells} />
+                    <UiIcon icon={faTableCells} size="md" />
                   </span>
                   <p className="os-mobile-widgets-empty-title">
                     No widgets enabled

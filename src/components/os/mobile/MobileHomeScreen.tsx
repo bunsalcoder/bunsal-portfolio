@@ -36,7 +36,7 @@ export default function MobileHomeScreen({
             aria-label="Widgets"
             onClick={onOpenWidgets}
           >
-            <MacDockIcon kind="widgets" size={ICON_APP.gridSm + 4} />
+            <MacDockIcon kind="widgets" size={ICON_APP.gridSm} />
             <span className="os-mobile-widgets-entry-label">Widgets</span>
           </button>
         </div>
