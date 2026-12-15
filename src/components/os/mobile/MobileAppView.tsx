@@ -1,10 +1,15 @@
+import {
+  faChevronLeft,
+  faTableCellsLarge,
+} from '@fortawesome/free-solid-svg-icons'
 import { AnimatePresence, motion } from 'motion/react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
-import { MOTION } from '../../../os/designTokens'
+import { ICON_APP, MOTION } from '../../../os/designTokens'
 import { mobileAppTitle } from '../../../os/mobileApps'
 import type { AppId } from '../../../os/types'
 import MacDockIcon from '../icons/MacDockIcon'
+import UiIcon from '../icons/UiIcon'
 
 type MobileAppViewProps = {
   appId: AppId
@@ -48,10 +53,11 @@ export default function MobileAppView({
           aria-label="Back"
           onClick={onBack}
         >
-          ‹ Back
+          <UiIcon icon={faChevronLeft} size="sm" />
+          <span>Back</span>
         </button>
         <div className="os-mobile-app-header-title">
-          <MacDockIcon kind={meta.macIcon} size={18} />
+          <MacDockIcon kind={meta.macIcon} size={ICON_APP.inline} />
           <h1>{mobileAppTitle(appId)}</h1>
         </div>
         <div className="os-mobile-app-header-actions">
@@ -61,7 +67,7 @@ export default function MobileAppView({
             aria-label="App Switcher"
             onClick={onOpenSwitcher}
           >
-            ▭▭
+            <UiIcon icon={faTableCellsLarge} size="sm" />
           </button>
           <button
             type="button"

@@ -1,17 +1,7 @@
-import {
-  faBellSlash,
-  faBriefcase,
-  faEnvelope,
-  faFileLines,
-  faLaptopCode,
-  faGear,
-  faLayerGroup,
-  faUser,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { faBellSlash, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { useEffect, useMemo, useState } from 'react'
+import { APP_BY_ID } from '../../../os/apps'
+import { ICON_APP } from '../../../os/designTokens'
 import { useNotifications } from '../../../os/NotificationContext'
 import {
   formatNotificationTime,
@@ -21,6 +11,8 @@ import {
 } from '../../../os/notifications'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import MacDockIcon, { type MacIconKind } from '../icons/MacDockIcon'
+import UiIcon from '../icons/UiIcon'
 
 type NotificationCenterProps = {
   id: string
@@ -28,15 +20,9 @@ type NotificationCenterProps = {
   onClose: () => void
 }
 
-const SOURCE_ICON: Record<NotificationSource, IconDefinition> = {
-  system: faGear,
-  projects: faLaptopCode,
-  about: faUser,
-  experience: faBriefcase,
-  skills: faLayerGroup,
-  resume: faFileLines,
-  contact: faEnvelope,
-  appearance: faGear,
+function sourceMacIcon(source: NotificationSource): MacIconKind {
+  if (source === 'system') return 'settings'
+  return APP_BY_ID[source].macIcon
 }
 
 const SOURCE_LABEL: Record<NotificationSource, string> = {
@@ -82,7 +68,7 @@ function NotificationRow({
       className={`notification-item ${item.read ? '' : 'notification-item--unread'}`}
     >
       <div className="notification-item-icon" aria-hidden>
-        <FontAwesomeIcon icon={SOURCE_ICON[item.source]} className="text-[13px]" />
+        <MacDockIcon kind={sourceMacIcon(item.source)} size={ICON_APP.inline} />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
@@ -105,7 +91,7 @@ function NotificationRow({
               className="notification-dismiss"
               onClick={() => onDismiss(item.id)}
             >
-              <FontAwesomeIcon icon={faXmark} className="text-[11px]" />
+              <UiIcon icon={faXmark} size="xs" />
             </button>
           </div>
         </div>
@@ -196,7 +182,7 @@ export default function NotificationCenter({
             className="notification-header-icon"
             onClick={onClose}
           >
-            <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+            <UiIcon icon={faXmark} size="sm" />
           </button>
         </div>
       </header>
@@ -205,7 +191,7 @@ export default function NotificationCenter({
         {notifications.length === 0 ? (
           <div className="notification-empty">
             <span className="notification-empty-icon" aria-hidden>
-              <FontAwesomeIcon icon={faBellSlash} />
+              <UiIcon icon={faBellSlash} size="lg" />
             </span>
             <p className="type-nav font-semibold text-text-primary">
               No notifications

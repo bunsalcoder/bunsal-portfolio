@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { APP_BY_ID } from '../../../os/apps'
+import { ICON_APP } from '../../../os/designTokens'
 import {
   mobileAppTitle,
   mobileDockAppsForWidth,
@@ -7,6 +8,9 @@ import {
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import MacDockIcon from '../icons/MacDockIcon'
+
+/** Mobile dock icons sit between gridSm and dock for hit-target comfort. */
+const MOBILE_DOCK_ICON = ICON_APP.dock - 4
 
 type MobileDockProps = {
   onOpenLibrary: () => void
@@ -45,7 +49,7 @@ export default function MobileDock({
           aria-pressed={libraryOpen}
           onClick={onOpenLibrary}
         >
-          <MacDockIcon kind="launchpad" size={44} />
+          <MacDockIcon kind="launchpad" size={MOBILE_DOCK_ICON} />
         </button>
         <button
           type="button"
@@ -53,7 +57,7 @@ export default function MobileDock({
           aria-label="Search"
           onClick={onOpenSearch}
         >
-          <MacDockIcon kind="search" size={44} />
+          <MacDockIcon kind="search" size={MOBILE_DOCK_ICON} />
         </button>
         {dockApps.map((id) => {
           const app = APP_BY_ID[id]
@@ -68,7 +72,7 @@ export default function MobileDock({
               aria-pressed={running}
               onClick={() => onOpenApp(id)}
             >
-              <MacDockIcon kind={app.macIcon} size={44} />
+              <MacDockIcon kind={app.macIcon} size={MOBILE_DOCK_ICON} />
               <span
                 aria-hidden
                 className={`os-mobile-dock-dot${running ? ' os-mobile-dock-dot--on' : ''}`}

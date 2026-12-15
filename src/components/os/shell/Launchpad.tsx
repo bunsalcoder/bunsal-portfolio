@@ -18,6 +18,7 @@ import {
   type LaunchpadCategoryId,
 } from '../../../os/launchpad'
 import type { AppMeta } from '../../../os/apps'
+import { ICON_APP } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
 
 type LaunchpadProps = {
@@ -62,7 +63,7 @@ function AppTile({
       }
     >
       <span className="os-launchpad-tile-icon" aria-hidden>
-        <MacDockIcon kind={app.macIcon} size={48} />
+        <MacDockIcon kind={app.macIcon} size={ICON_APP.dock} />
       </span>
       <span className="os-launchpad-tile-label">{app.title}</span>
     </motion.button>
@@ -268,7 +269,7 @@ export default function Launchpad({ controller }: LaunchpadProps) {
                     className="os-launchpad-recent-item"
                     onClick={() => launchApp(app.id)}
                   >
-                    <MacDockIcon kind={app.macIcon} size={36} />
+                    <MacDockIcon kind={app.macIcon} size={ICON_APP.gridSm} />
                     <span>{app.shortLabel}</span>
                   </button>
                 ))}

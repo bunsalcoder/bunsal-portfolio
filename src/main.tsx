@@ -16,7 +16,7 @@ const theme =
         : 'light'
       : stored === 'light' || stored === 'dark'
         ? stored
-        : 'dark'
+        : 'light'
 document.documentElement.classList.toggle('dark', theme === 'dark')
 const themeColor = document.querySelector('meta[name="theme-color"]')
 if (themeColor) {

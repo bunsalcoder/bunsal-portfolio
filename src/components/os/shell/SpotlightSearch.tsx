@@ -20,6 +20,7 @@ import {
   type SearchCategoryGroup,
   type SearchIcon,
 } from '../../../os/search'
+import { ICON_APP } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
 
 type SpotlightSearchProps = {
@@ -28,7 +29,7 @@ type SpotlightSearchProps = {
 
 function ResultIcon({ icon }: { icon: SearchIcon }) {
   if (icon.type === 'mac') {
-    return <MacDockIcon kind={icon.kind} size={28} />
+    return <MacDockIcon kind={icon.kind} size={ICON_APP.list} />
   }
   return (
     <span className="os-spotlight-fa-icon" aria-hidden>

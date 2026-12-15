@@ -96,3 +96,46 @@ export const GLASS = {
   blurPx: 20,
   widgetBlurPx: 22,
 } as const
+
+/**
+ * Interface symbol sizes (SF-inspired UI chrome).
+ * Prefer these over ad-hoc `text-[Npx]` on shell icons.
+ */
+export const ICON_UI = {
+  xs: 10,
+  sm: 12,
+  md: 14,
+  lg: 16,
+} as const
+
+export type IconUiSize = keyof typeof ICON_UI
+
+/**
+ * Application icon sizes (rounded-square MacDockIcon).
+ * Dock magnification still scales from the user's dockIconSize base.
+ */
+export const ICON_APP = {
+  /** Window title bar / compact chrome */
+  inline: 18,
+  /** Title-adjacent / switcher chips */
+  title: 20,
+  /** Spotlight / lists */
+  list: 28,
+  /** Compact grids / recent rows */
+  gridSm: 36,
+  /** Default dock */
+  dock: 48,
+  /** Mobile home / library */
+  home: 56,
+  /** Large desktop shortcuts */
+  desktopLg: 60,
+} as const
+
+export type IconAppSize = keyof typeof ICON_APP
+
+/** Desktop shortcut size → pixel map (Settings “Desktop Icons”). */
+export const DESKTOP_SHORTCUT_ICON_PX = {
+  sm: 44,
+  md: 52,
+  lg: ICON_APP.desktopLg,
+} as const

@@ -1,4 +1,5 @@
 import { APP_BY_ID } from '../../../os/apps'
+import { ICON_APP } from '../../../os/designTokens'
 import {
   MOBILE_HOME_APPS,
   mobileAppShortLabel,
@@ -35,7 +36,7 @@ export default function MobileHomeScreen({
             aria-label="Widgets"
             onClick={onOpenWidgets}
           >
-            <MacDockIcon kind="widgets" size={40} />
+            <MacDockIcon kind="widgets" size={ICON_APP.gridSm + 4} />
             <span className="os-mobile-widgets-entry-label">Widgets</span>
           </button>
         </div>
@@ -57,7 +58,7 @@ export default function MobileHomeScreen({
                     onClick={() => onOpenApp(id)}
                   >
                     <span className="os-mobile-app-glyph">
-                      <MacDockIcon kind={app.macIcon} size={56} />
+                      <MacDockIcon kind={app.macIcon} size={ICON_APP.home} />
                       {running ? (
                         <span className="os-mobile-app-running" aria-hidden />
                       ) : null}

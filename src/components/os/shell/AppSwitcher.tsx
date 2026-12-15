@@ -3,6 +3,7 @@ import { useEffect, useId, useRef } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
 import type { AppId } from '../../../os/types'
+import { ICON_APP } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
 
 type AppSwitcherProps = {
@@ -130,7 +131,7 @@ export default function AppSwitcher({
                 onClick={() => onConfirm(id)}
               >
                 <span className="os-app-switcher-icon" aria-hidden>
-                  <MacDockIcon kind={meta.macIcon} size={44} />
+                  <MacDockIcon kind={meta.macIcon} size={ICON_APP.dock - 4} />
                 </span>
                 <span className="os-app-switcher-label">{meta.title}</span>
               </button>

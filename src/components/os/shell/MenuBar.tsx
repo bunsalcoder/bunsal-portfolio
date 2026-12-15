@@ -9,7 +9,6 @@ import {
   faTableCells,
   faWifi,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   useCallback,
   useEffect,
@@ -26,6 +25,7 @@ import {
   type ShellPanelId,
 } from '../../../os/ShellPanelsContext'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import UiIcon from '../icons/UiIcon'
 import ControlCenter from './ControlCenter'
 import NotificationCenter from './NotificationCenter'
 import WidgetCenter from './WidgetCenter'
@@ -186,7 +186,7 @@ export default function MenuBar() {
                 : ''
             }`}
           >
-            <FontAwesomeIcon icon={faLayerGroup} className="text-[11px]" />
+            <UiIcon icon={faLayerGroup} size="xs" />
             <span className="truncate font-medium">{spacesLabel}</span>
             <span
               className="hidden tabular-nums text-text-soft sm:inline"
@@ -243,7 +243,7 @@ export default function MenuBar() {
                     setOpenPanel(null)
                   }}
                 >
-                  <FontAwesomeIcon icon={faPlus} className="text-[10px]" />
+                  <UiIcon icon={faPlus} size="xs" />
                   New Desktop
                 </button>
               ) : null}
@@ -283,7 +283,7 @@ export default function MenuBar() {
               onClick={() => togglePanel('theme')}
               className="os-menubar-icon-btn"
             >
-              <FontAwesomeIcon icon={themeIcon} className="text-[12px]" />
+              <UiIcon icon={themeIcon} size="sm" />
             </button>
             {openPanel === 'theme' ? (
               <MenubarPanel
@@ -335,18 +335,14 @@ export default function MenuBar() {
             title="Wi-Fi status preview"
             aria-label="Wi-Fi status preview"
           >
-            <FontAwesomeIcon icon={faWifi} className="text-[11px]" aria-hidden />
+            <UiIcon icon={faWifi} size="xs" />
           </span>
           <span
             className="os-menubar-status-item hidden sm:inline-flex"
             title="Bluetooth status preview"
             aria-label="Bluetooth status preview"
           >
-            <FontAwesomeIcon
-              icon={faBluetooth}
-              className="text-[11px]"
-              aria-hidden
-            />
+            <UiIcon icon={faBluetooth} size="xs" />
           </span>
         </div>
 
@@ -364,7 +360,7 @@ export default function MenuBar() {
                 openPanel === 'widgets' ? 'os-menubar-icon-btn--active' : ''
               }`}
             >
-              <FontAwesomeIcon icon={faTableCells} className="text-[12px]" />
+              <UiIcon icon={faTableCells} size="sm" />
             </button>
             {openPanel === 'widgets' ? (
               <WidgetCenter
@@ -390,7 +386,7 @@ export default function MenuBar() {
               onClick={() => togglePanel('notify')}
               className="os-menubar-icon-btn relative"
             >
-              <FontAwesomeIcon icon={faBell} className="text-[12px]" />
+              <UiIcon icon={faBell} size="sm" />
               {unreadCount > 0 ? (
                 <span className="notification-badge" aria-hidden>
                   {unreadCount > 9 ? '9+' : unreadCount}
@@ -428,7 +424,7 @@ export default function MenuBar() {
                 openPanel === 'control' ? 'os-menubar-icon-btn--active' : ''
               }`}
             >
-              <FontAwesomeIcon icon={faSliders} className="text-[12px]" />
+              <UiIcon icon={faSliders} size="sm" />
             </button>
             {openPanel === 'control' ? (
               <ControlCenter

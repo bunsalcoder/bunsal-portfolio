@@ -241,6 +241,19 @@
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --theme-duration: var(--duration-theme);
 
+  /* Icon size tokens — UI chrome (SF-inspired) + app rounded-square */
+  --icon-ui-xs: 10px;
+  --icon-ui-sm: 12px;
+  --icon-ui-md: 14px;
+  --icon-ui-lg: 16px;
+  --icon-app-inline: 18px;
+  --icon-app-title: 20px;
+  --icon-app-list: 28px;
+  --icon-app-grid-sm: 36px;
+  --icon-app-dock: 48px;
+  --icon-app-home: 56px;
+  --icon-app-desktop-lg: 60px;
+
   /* Shell metrics */
   --menubar-h: 2.75rem;
   --sidenav-w: 5.5rem;
@@ -10928,6 +10941,9 @@
   }
 
   .os-mobile-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
     border: 0;
     border-radius: 0.65rem;
     padding: 0.4rem 0.55rem;
@@ -10943,8 +10959,16 @@
   }
 
   .os-mobile-nav-btn--icon {
-    letter-spacing: -0.12em;
+    justify-content: center;
+    min-width: 2rem;
+    letter-spacing: normal;
     font-size: 0.75rem;
+  }
+
+  .ui-icon {
+    display: inline-block;
+    line-height: 1;
+    vertical-align: -0.125em;
   }
 
   .os-mobile-app-hosts {

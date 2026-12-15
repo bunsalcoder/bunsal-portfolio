@@ -11,7 +11,7 @@ type DockEntry = {
   label: string
   macIcon: MacIconKind
   appId?: (typeof DOCK_ITEMS)[number]['appId']
-  isTrash?: boolean
+  isCloseAll?: boolean
   isShowDesktop?: boolean
   isSpotlight?: boolean
   isLaunchpad?: boolean
@@ -38,7 +38,12 @@ const UTILITY_ENTRIES: DockEntry[] = [
     macIcon: 'desktop',
     isShowDesktop: true,
   },
-  { id: 'trash', label: 'Close all', macIcon: 'trash', isTrash: true },
+  {
+    id: 'close-all',
+    label: 'Close All',
+    macIcon: 'close-windows',
+    isCloseAll: true,
+  },
 ]
 
 function DockButton({
@@ -186,7 +191,7 @@ export default function BottomDock({
                     : undefined
               }
               onClick={() => {
-                if (item.isTrash) closeAll()
+                if (item.isCloseAll) closeAll()
                 else if (item.isShowDesktop) toggleShowDesktop()
                 else if (item.isLaunchpad) onToggleLaunchpad()
                 else if (item.isSpotlight) onOpenSpotlight()

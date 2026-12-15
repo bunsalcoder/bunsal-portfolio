@@ -5,15 +5,9 @@ import {
   DESKTOP_SHORTCUTS,
   SIDE_NAV_ORDER,
 } from '../../../os/apps'
+import { DESKTOP_SHORTCUT_ICON_PX } from '../../../os/designTokens'
 import { useOsSettings } from '../../../os/OsSettingsContext'
 import { useWindowManager } from '../../../os/WindowManagerContext'
-import type { DesktopIconSize } from '../../../os/types'
-
-const ICON_PX: Record<DesktopIconSize, number> = {
-  sm: 44,
-  md: 52,
-  lg: 60,
-}
 
 export default function SideNav({
   onOpenSpotlight,
@@ -26,7 +20,7 @@ export default function SideNav({
 }) {
   const { windows, toggleApp, isActive } = useWindowManager()
   const { desktop } = useOsSettings()
-  const iconSize = ICON_PX[desktop.desktopIconSize]
+  const iconSize = DESKTOP_SHORTCUT_ICON_PX[desktop.desktopIconSize]
 
   return (
     <>
