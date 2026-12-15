@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
-import { MOTION } from '../../../os/designTokens'
+import { ICON_APP, MOTION } from '../../../os/designTokens'
 import { useOsPresentation } from '../../../os/OsPresentationContext'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
@@ -133,7 +133,7 @@ function TitleIdentity({ id }: { id: AppId }) {
   return (
     <div className="os-window-identity">
       <span className="os-window-icon" aria-hidden>
-        <MacDockIcon kind={meta.macIcon} size={18} />
+        <MacDockIcon kind={meta.macIcon} size={ICON_APP.inline} />
       </span>
       <h2 className="os-window-title">{meta.title}</h2>
     </div>

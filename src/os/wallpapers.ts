@@ -180,7 +180,10 @@ export const LIVE_WALLPAPER_PAIRS: LiveWallpaperPair[] = [
   },
 ]
 
-const DEFAULT_LIVE_PAIR: LiveWallpaperPair = LIVE_WALLPAPER_PAIRS[0]
+/** Fresh-visit default couple — Celestial / Azure Dragon. */
+const DEFAULT_LIVE_PAIR: LiveWallpaperPair =
+  LIVE_WALLPAPER_PAIRS.find((pair) => pair.id === 'dragon') ??
+  LIVE_WALLPAPER_PAIRS[0]
 
 /** Default couple used when no live pair is active. */
 export const LIVE_WALLPAPER_BY_THEME = {
@@ -188,7 +191,8 @@ export const LIVE_WALLPAPER_BY_THEME = {
   light: DEFAULT_LIVE_PAIR.light,
 } as const satisfies Record<'dark' | 'light', LiveWallpaperId>
 
-export const DEFAULT_WALLPAPER: WallpaperId = LIVE_WALLPAPER_BY_THEME.dark
+/** Fresh installations start on Celestial Dragon — Light. */
+export const DEFAULT_WALLPAPER: WallpaperId = LIVE_WALLPAPER_BY_THEME.light
 
 export const WALLPAPER_BY_ID = Object.fromEntries(
   WALLPAPERS.map((w) => [w.id, w]),

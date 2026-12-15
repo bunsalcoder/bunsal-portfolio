@@ -1,9 +1,15 @@
+import {
+  faChevronLeft,
+  faChevronRight,
+  faTableCellsLarge,
+} from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { useEffect, useState, type ReactNode } from 'react'
 import { SETTINGS_DETAIL_EVENT } from '../../../os/mobileApps'
 import type { SettingsSectionId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import UiIcon from '../icons/UiIcon'
 
 export type MobileSettingsNavItem = {
   id: SettingsSectionId
@@ -71,7 +77,8 @@ export default function MobileSettings({
             aria-label="Home"
             onClick={goHome}
           >
-            ‹ Home
+            <UiIcon icon={faChevronLeft} size="sm" />
+            <span>Home</span>
           </button>
           <div className="os-mobile-app-header-title">
             <h1>Settings</h1>
@@ -83,7 +90,7 @@ export default function MobileSettings({
               aria-label="App Switcher"
               onClick={onOpenSwitcher}
             >
-              ▭▭
+              <UiIcon icon={faTableCellsLarge} size="sm" />
             </button>
           </div>
         </header>
@@ -121,7 +128,7 @@ export default function MobileSettings({
                 </span>
                 <span className="os-mobile-settings-row-label">{item.label}</span>
                 <span className="os-mobile-settings-row-chevron" aria-hidden>
-                  ›
+                  <UiIcon icon={faChevronRight} size="xs" />
                 </span>
               </button>
             ))}
@@ -142,7 +149,8 @@ export default function MobileSettings({
           aria-label="Back to settings"
           onClick={() => setShowDetail(false)}
         >
-          ‹ Settings
+          <UiIcon icon={faChevronLeft} size="sm" />
+          <span>Settings</span>
         </button>
         <div className="os-mobile-app-header-title">
           <h1>{active?.label ?? 'Settings'}</h1>

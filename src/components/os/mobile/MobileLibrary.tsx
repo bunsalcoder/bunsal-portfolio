@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
-import { MOTION } from '../../../os/designTokens'
+import { ICON_APP, MOTION } from '../../../os/designTokens'
 import {
   filterMobileLibraryApps,
   groupMobileLibraryApps,
@@ -201,7 +201,7 @@ function LibraryAppButton({
         onClick={onOpen}
       >
         <span className="os-mobile-app-glyph">
-          <MacDockIcon kind={app.macIcon} size={56} />
+          <MacDockIcon kind={app.macIcon} size={ICON_APP.home} />
           {running ? (
             <span className="os-mobile-app-running" aria-hidden />
           ) : null}

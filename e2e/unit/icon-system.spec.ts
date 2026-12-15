@@ -1,0 +1,55 @@
+import { expect, test } from '@playwright/test'
+import { DESKTOP_SHORTCUT_ICON_PX, ICON_APP, ICON_UI } from '../../src/os/designTokens'
+import { APPS, DOCK_ITEMS } from '../../src/os/apps'
+import {
+  DEFAULT_WALLPAPER,
+  LIVE_WALLPAPER_BY_THEME,
+  getLiveWallpaperForTheme,
+} from '../../src/os/wallpapers'
+import { DEFAULT_DESKTOP_PREFERENCES } from '../../src/os/types'
+
+test.describe('Icon system tokens', () => {
+  test('defines stable UI and app icon size tiers', () => {
+    expect(ICON_UI).toEqual({ xs: 10, sm: 12, md: 14, lg: 16 })
+    expect(ICON_APP.inline).toBe(18)
+    expect(ICON_APP.list).toBe(28)
+    expect(ICON_APP.dock).toBe(48)
+    expect(ICON_APP.home).toBe(56)
+    expect(DESKTOP_SHORTCUT_ICON_PX.lg).toBe(ICON_APP.desktopLg)
+  })
+
+  test('app registry uses macIcon as the sole app identity field', () => {
+    for (const app of APPS) {
+      expect(app.macIcon).toBeTruthy()
+      expect(
+        Object.prototype.hasOwnProperty.call(app, 'icon'),
+        `${app.id} should not retain unused FA AppMeta.icon`,
+      ).toBe(false)
+    }
+
+    const dockKinds = new Set(DOCK_ITEMS.map((item) => item.macIcon))
+    for (const app of APPS) {
+      if (app.id === 'appearance') {
+        expect(dockKinds.has('settings')).toBe(true)
+      } else {
+        expect(dockKinds.has(app.macIcon)).toBe(true)
+      }
+    }
+  })
+})
+
+test.describe('Fresh wallpaper defaults', () => {
+  test('defaults to Celestial Dragon Light couple', () => {
+    expect(DEFAULT_WALLPAPER).toBe('live-celestial-dragon')
+    expect(DEFAULT_DESKTOP_PREFERENCES.wallpaperId).toBe(
+      'live-celestial-dragon',
+    )
+    expect(LIVE_WALLPAPER_BY_THEME.light).toBe('live-celestial-dragon')
+    expect(LIVE_WALLPAPER_BY_THEME.dark).toBe('live-azure-dragon')
+    expect(getLiveWallpaperForTheme('light')).toBe('live-celestial-dragon')
+    expect(getLiveWallpaperForTheme('dark')).toBe('live-azure-dragon')
+    expect(
+      getLiveWallpaperForTheme('light', 'live-midnight-flow'),
+    ).toBe('live-aurora-mist')
+  })
+})

@@ -77,7 +77,11 @@ function readAccent(): AccentId {
 function readThemePref(): ThemePreference {
   const stored = localStorage.getItem(THEME_PREF_KEY)
   if (stored === 'light' || stored === 'dark' || stored === 'auto') return stored
-  return 'dark'
+  // Honor legacy `theme` key so existing installs are not remapped to light.
+  const legacy = localStorage.getItem('theme')
+  if (legacy === 'light' || legacy === 'dark') return legacy
+  // Fresh visit — light pairs with Celestial Dragon default wallpaper.
+  return 'light'
 }
 
 function clampDockIconSize(value: number) {

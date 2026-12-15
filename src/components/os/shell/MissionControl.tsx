@@ -25,6 +25,7 @@ import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
 import type { AppId } from '../../../os/types'
 import type { DesktopId, VirtualDesktop } from '../../../os/virtualDesktops'
+import { ICON_APP } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
 
 type MissionControlProps = {
@@ -115,7 +116,7 @@ function WindowPreviewCard({
       <div className="os-mission-card-chrome">
         <span className="os-mission-card-identity">
           <span className="os-mission-card-icon" aria-hidden>
-            <MacDockIcon kind={meta.macIcon} size={22} />
+            <MacDockIcon kind={meta.macIcon} size={ICON_APP.title} />
           </span>
           <span className="os-mission-card-titles">
             <span className="os-mission-card-app">{meta.title}</span>
@@ -195,7 +196,7 @@ function WindowPreviewCard({
           </div>
           <div className="os-mission-preview-body">
             <span className="os-mission-preview-glyph">
-              <MacDockIcon kind={meta.macIcon} size={40} />
+              <MacDockIcon kind={meta.macIcon} size={ICON_APP.gridSm + 4} />
             </span>
             <span className="os-mission-preview-name">{meta.title}</span>
             <span className="os-mission-preview-meta">
@@ -311,7 +312,7 @@ function DesktopStrip({
                       <span key={appId} className="os-mission-space-app">
                         <MacDockIcon
                           kind={APP_BY_ID[appId].macIcon}
-                          size={18}
+                          size={ICON_APP.inline}
                         />
                       </span>
                     ))

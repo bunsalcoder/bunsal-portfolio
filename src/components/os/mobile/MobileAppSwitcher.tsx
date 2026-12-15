@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AnimatePresence, motion } from 'motion/react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
-import { MOTION } from '../../../os/designTokens'
+import { ICON_APP, MOTION } from '../../../os/designTokens'
 import { mobileAppTitle } from '../../../os/mobileApps'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
@@ -89,7 +89,7 @@ export default function MobileAppSwitcher({
                         aria-label={`Open ${mobileAppTitle(id)}`}
                       >
                         <span className="os-mobile-switcher-preview" aria-hidden>
-                          <MacDockIcon kind={app.macIcon} size={48} />
+                          <MacDockIcon kind={app.macIcon} size={ICON_APP.dock} />
                         </span>
                         <span className="os-mobile-switcher-meta">
                           <span className="os-mobile-switcher-name">

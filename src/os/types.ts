@@ -102,7 +102,7 @@ export const DOCK_ICON_SIZE = {
 } as const
 
 export const DEFAULT_DESKTOP_PREFERENCES: DesktopPreferences = {
-  wallpaperId: 'live-midnight-flow',
+  wallpaperId: 'live-celestial-dragon',
   showDesktopShortcuts: true,
   showWidgets: true,
   showGreeting: true,

@@ -8,10 +8,10 @@ import {
   faGaugeHigh,
   faGear,
   faGraduationCap,
-  faLayerGroup,
   faMoon,
   faShareNodes,
   faSliders,
+  faStopwatch,
   faSun,
   faTableCells,
 } from '@fortawesome/free-solid-svg-icons'
@@ -252,7 +252,7 @@ function actionSearchItems(): SearchItem[] {
     worldClock: { type: 'fa', icon: faClock },
     calendar: { type: 'fa', icon: faCalendarDays },
     systemMonitor: { type: 'fa', icon: faGaugeHigh },
-    focusTimer: { type: 'fa', icon: faLayerGroup },
+    focusTimer: { type: 'fa', icon: faStopwatch },
   }
 
   for (const id of WIDGET_CENTER_IDS) {

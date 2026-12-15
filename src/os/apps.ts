@@ -1,13 +1,3 @@
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import {
-  faBriefcase,
-  faEnvelope,
-  faGear,
-  faLaptopCode,
-  faLayerGroup,
-  faFileLines,
-  faUser,
-} from '@fortawesome/free-solid-svg-icons'
 import type { MacIconKind } from '../components/os/icons/MacDockIcon'
 import type { AppId } from './types'
 import {
@@ -15,11 +5,15 @@ import {
   type PreferredWindowSize,
 } from './windowGeometry'
 
+/**
+ * Application registry — `macIcon` is the single source of truth for app
+ * identity across Dock, shortcuts, Launchpad, mobile home, Spotlight, and
+ * window chrome. Interface symbols stay on UiIcon / Font Awesome.
+ */
 export type AppMeta = {
   id: AppId
   title: string
   shortLabel: string
-  icon: IconDefinition
   macIcon: MacIconKind
   defaultOpen?: boolean
   /** Preferred desktop frame — always clamped by shared window rules. */
@@ -31,7 +25,6 @@ export const APPS: AppMeta[] = [
     id: 'projects',
     title: 'Projects',
     shortLabel: 'Projects',
-    icon: faLaptopCode,
     macIcon: 'code',
     preferredSize: DEFAULT_PREFERRED_SIZE,
   },
@@ -39,7 +32,6 @@ export const APPS: AppMeta[] = [
     id: 'about',
     title: 'About Me',
     shortLabel: 'About',
-    icon: faUser,
     macIcon: 'contacts',
     preferredSize: DEFAULT_PREFERRED_SIZE,
   },
@@ -47,7 +39,6 @@ export const APPS: AppMeta[] = [
     id: 'experience',
     title: 'Experience',
     shortLabel: 'Experience',
-    icon: faBriefcase,
     macIcon: 'briefcase',
     preferredSize: DEFAULT_PREFERRED_SIZE,
   },
@@ -55,7 +46,6 @@ export const APPS: AppMeta[] = [
     id: 'skills',
     title: 'Tech Stack',
     shortLabel: 'Stack',
-    icon: faLayerGroup,
     macIcon: 'layers',
     preferredSize: DEFAULT_PREFERRED_SIZE,
   },
@@ -63,7 +53,6 @@ export const APPS: AppMeta[] = [
     id: 'resume',
     title: 'Resume',
     shortLabel: 'Resume',
-    icon: faFileLines,
     macIcon: 'notes',
     preferredSize: {
       width: 1100,
@@ -76,7 +65,6 @@ export const APPS: AppMeta[] = [
     id: 'contact',
     title: 'Contact',
     shortLabel: 'Contact',
-    icon: faEnvelope,
     macIcon: 'mail',
     preferredSize: {
       width: 1000,
@@ -89,7 +77,6 @@ export const APPS: AppMeta[] = [
     id: 'appearance',
     title: 'System Settings',
     shortLabel: 'Settings',
-    icon: faGear,
     macIcon: 'settings',
     preferredSize: {
       width: 1050,
