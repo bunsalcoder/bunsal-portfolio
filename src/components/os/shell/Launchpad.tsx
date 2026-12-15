@@ -2,7 +2,6 @@ import {
   faMagnifyingGlass,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { motion } from 'motion/react'
 import {
   useEffect,
@@ -20,6 +19,7 @@ import {
 import type { AppMeta } from '../../../os/apps'
 import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
+import UiIcon from '../icons/UiIcon'
 
 type LaunchpadProps = {
   controller: LaunchpadController
@@ -194,10 +194,10 @@ export default function Launchpad({ controller }: LaunchpadProps) {
           </div>
 
           <div className="os-launchpad-search">
-            <FontAwesomeIcon
+            <UiIcon
               icon={faMagnifyingGlass}
+              size="sm"
               className="os-launchpad-search-icon"
-              aria-hidden
             />
             <input
               ref={inputRef}
@@ -228,7 +228,7 @@ export default function Launchpad({ controller }: LaunchpadProps) {
                   inputRef.current?.focus()
                 }}
               >
-                <FontAwesomeIcon icon={faXmark} />
+                <UiIcon icon={faXmark} size="sm" />
               </button>
             ) : null}
           </div>

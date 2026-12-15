@@ -1,5 +1,4 @@
 import { faHouse, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AnimatePresence, motion } from 'motion/react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
@@ -8,6 +7,7 @@ import { mobileAppTitle } from '../../../os/mobileApps'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import MacDockIcon from '../icons/MacDockIcon'
+import UiIcon from '../icons/UiIcon'
 
 type MobileAppSwitcherProps = {
   open: boolean
@@ -55,7 +55,7 @@ export default function MobileAppSwitcher({
                 aria-label="Home"
                 onClick={onHome}
               >
-                <FontAwesomeIcon icon={faHouse} aria-hidden />
+                <UiIcon icon={faHouse} size="sm" />
                 Home
               </button>
             </header>
@@ -106,7 +106,7 @@ export default function MobileAppSwitcher({
                         aria-label={`Close ${mobileAppTitle(id)}`}
                         onClick={() => closeApp(id)}
                       >
-                        <FontAwesomeIcon icon={faXmark} />
+                        <UiIcon icon={faXmark} size="sm" />
                       </button>
                     </motion.li>
                   )

@@ -3,7 +3,6 @@ import {
   faMagnifyingGlass,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { motion } from 'motion/react'
 import {
   useEffect,
@@ -22,6 +21,7 @@ import {
 } from '../../../os/search'
 import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
+import UiIcon from '../icons/UiIcon'
 
 type SpotlightSearchProps = {
   controller: SpotlightSearchController
@@ -33,7 +33,7 @@ function ResultIcon({ icon }: { icon: SearchIcon }) {
   }
   return (
     <span className="os-spotlight-fa-icon" aria-hidden>
-      <FontAwesomeIcon icon={icon.icon} />
+      <UiIcon icon={icon.icon} size="sm" />
     </span>
   )
 }
@@ -215,10 +215,10 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
         </p>
 
         <div className="os-spotlight-input-row">
-          <FontAwesomeIcon
+          <UiIcon
             icon={faMagnifyingGlass}
+            size="md"
             className="os-spotlight-input-icon"
-            aria-hidden
           />
           <input
             ref={inputRef}
@@ -250,7 +250,7 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
                 inputRef.current?.focus()
               }}
             >
-              <FontAwesomeIcon icon={faXmark} />
+              <UiIcon icon={faXmark} size="sm" />
             </button>
           ) : null}
         </div>
@@ -300,7 +300,7 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
                     }}
                   >
                     <span className="os-spotlight-result-icon os-spotlight-result-icon--muted">
-                      <FontAwesomeIcon icon={faClockRotateLeft} />
+                      <UiIcon icon={faClockRotateLeft} size="sm" />
                     </span>
                     <span className="os-spotlight-result-copy">
                       <span className="os-spotlight-result-title">{entry.query}</span>

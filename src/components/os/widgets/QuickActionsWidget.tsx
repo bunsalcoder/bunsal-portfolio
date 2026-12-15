@@ -5,10 +5,10 @@ import {
   faMoon,
   faSun,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useOsSettings } from '../../../os/OsSettingsContext'
 import type { SettingsSectionId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import UiIcon from '../icons/UiIcon'
 
 export default function QuickActionsWidget() {
   const { resolvedTheme, setThemePreference, setSettingsSection } =
@@ -72,7 +72,7 @@ export default function QuickActionsWidget() {
                 : 'border-[var(--border)] bg-[var(--surface-secondary)] text-text-secondary hover:text-text-primary'
             }`}
           >
-            <FontAwesomeIcon icon={action.icon} className="text-sm" />
+            <UiIcon icon={action.icon} size="md" />
             <span className="type-badge font-semibold">{action.label}</span>
           </button>
         ))}

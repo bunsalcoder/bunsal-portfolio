@@ -63,6 +63,18 @@ export const DOCK_MAG = {
   liftPx: 14,
 } as const
 
+/**
+ * Font pairing (CSS `--font-*`).
+ * Display = Manrope (OFL via Google Fonts); interface = Inter;
+ * mono = JetBrains Mono; signature = Caveat.
+ */
+export const FONT_PAIRING = {
+  sans: 'Inter',
+  display: 'Manrope',
+  mono: 'JetBrains Mono',
+  signature: 'Caveat',
+} as const
+
 export const TYPE_SCALE = {
   hero: { size: '40px', weight: 700 },
   app: { size: '28px', weight: 650 },
@@ -144,6 +156,16 @@ export const ICON_APP = {
 } as const
 
 export type IconAppSize = keyof typeof ICON_APP
+
+/** Mobile shell metrics shared with CSS `--mobile-*`. */
+export const MOBILE_SHELL = {
+  homeIcon: ICON_APP.home,
+  dockIcon: ICON_APP.dock - 4,
+  glyphRem: 3.5,
+  dockHitRem: 3.15,
+  dockBarHeightRem: 4.1,
+  touchMinPx: 44,
+} as const
 
 /** Desktop shortcut size → pixel map (Settings “Desktop Icons”). */
 export const DESKTOP_SHORTCUT_ICON_PX = {

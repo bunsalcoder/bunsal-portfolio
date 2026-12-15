@@ -27,6 +27,7 @@ import {
 } from '../../../os/weather/units'
 import { selectUpcomingHours } from '../../../services/weather'
 import type { WeatherSnapshot } from '../../../os/weather/types'
+import UiIcon from '../icons/UiIcon'
 
 function formatClock(iso: string) {
   const date = new Date(iso)
@@ -98,7 +99,7 @@ function WeatherDetailPanel({
           className="weather-icon-btn"
           onClick={onClose}
         >
-          <FontAwesomeIcon icon={faXmark} className="text-[12px]" />
+          <UiIcon icon={faXmark} size="sm" />
         </button>
       </header>
 
@@ -383,10 +384,7 @@ export default function WeatherWidget() {
             {conditionIcon ? (
               <FontAwesomeIcon icon={conditionIcon} className="text-[16px]" />
             ) : (
-              <FontAwesomeIcon
-                icon={faMagnifyingGlass}
-                className="text-[14px]"
-              />
+              <UiIcon icon={faMagnifyingGlass} size="md" />
             )}
           </span>
         </div>
@@ -434,7 +432,7 @@ export default function WeatherWidget() {
             setSetupOpen((open) => !open)
           }}
         >
-          <FontAwesomeIcon icon={faMagnifyingGlass} className="text-[10px]" />
+          <UiIcon icon={faMagnifyingGlass} size="xs" />
           City
         </button>
         <button
@@ -445,10 +443,7 @@ export default function WeatherWidget() {
             void weather.useDeviceLocation()
           }}
         >
-          <FontAwesomeIcon
-            icon={faLocationCrosshairs}
-            className="text-[10px]"
-          />
+          <UiIcon icon={faLocationCrosshairs} size="xs" />
           Locate
         </button>
         <button
@@ -461,7 +456,7 @@ export default function WeatherWidget() {
             void weather.refresh()
           }}
         >
-          <FontAwesomeIcon icon={faArrowsRotate} className="text-[10px]" />
+          <UiIcon icon={faArrowsRotate} size="xs" />
         </button>
       </div>
 
@@ -539,10 +534,7 @@ export default function WeatherWidget() {
               setSetupOpen(false)
             }}
           >
-            <FontAwesomeIcon
-              icon={faLocationCrosshairs}
-              className="text-[10px]"
-            />
+            <UiIcon icon={faLocationCrosshairs} size="xs" />
             Use current location
           </button>
         </div>

@@ -1,5 +1,4 @@
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
@@ -14,6 +13,7 @@ import {
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import MacDockIcon from '../icons/MacDockIcon'
+import UiIcon from '../icons/UiIcon'
 
 type MobileLibraryProps = {
   open: boolean
@@ -105,13 +105,13 @@ export default function MobileLibrary({
                 aria-label="Close"
                 onClick={onClose}
               >
-                <FontAwesomeIcon icon={faXmark} />
+                <UiIcon icon={faXmark} size="sm" />
               </button>
             </header>
 
             <label className="os-mobile-library-search">
               <span className="os-mobile-library-search-icon" aria-hidden>
-                <FontAwesomeIcon icon={faMagnifyingGlass} />
+                <UiIcon icon={faMagnifyingGlass} size="sm" />
               </span>
               <input
                 ref={searchRef}

@@ -8,7 +8,6 @@ import {
   faWindowRestore,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { motion } from 'motion/react'
 import {
   useEffect,
@@ -27,6 +26,7 @@ import type { AppId } from '../../../os/types'
 import type { DesktopId, VirtualDesktop } from '../../../os/virtualDesktops'
 import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
 import MacDockIcon from '../icons/MacDockIcon'
+import UiIcon from '../icons/UiIcon'
 
 type MissionControlProps = {
   controller: MissionControlController
@@ -135,7 +135,7 @@ function WindowPreviewCard({
                 onFocusWindow(id)
               }}
             >
-              <FontAwesomeIcon icon={faWindowRestore} />
+              <UiIcon icon={faWindowRestore} size="sm" />
             </button>
           ) : (
             <button
@@ -148,7 +148,7 @@ function WindowPreviewCard({
                 onMinimize(id)
               }}
             >
-              <FontAwesomeIcon icon={faMinus} />
+              <UiIcon icon={faMinus} size="sm" />
             </button>
           )}
           <button
@@ -163,7 +163,7 @@ function WindowPreviewCard({
               onMaximize(id)
             }}
           >
-            <FontAwesomeIcon icon={maximized ? faWindowRestore : faExpand} />
+            <UiIcon icon={maximized ? faWindowRestore : faExpand} size="sm" />
           </button>
           <button
             type="button"
@@ -175,7 +175,7 @@ function WindowPreviewCard({
               onClose(id)
             }}
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <UiIcon icon={faXmark} size="sm" />
           </button>
         </span>
       </div>
@@ -371,7 +371,7 @@ function DesktopStrip({
                     title="Remove desktop"
                     onClick={() => onRemove(desk.id)}
                   >
-                    <FontAwesomeIcon icon={faTrash} />
+                    <UiIcon icon={faTrash} size="xs" />
                   </button>
                 ) : null}
               </div>
@@ -388,7 +388,7 @@ function DesktopStrip({
             aria-label="New Desktop"
             onClick={onCreate}
           >
-            <FontAwesomeIcon icon={faPlus} />
+            <UiIcon icon={faPlus} size="sm" />
             <span>New</span>
           </button>
         ) : null}
@@ -618,7 +618,7 @@ export default function MissionControl({
         >
           <div className="os-mission-heading">
             <span className="os-mission-heading-icon" aria-hidden>
-              <FontAwesomeIcon icon={faBorderAll} />
+              <UiIcon icon={faBorderAll} size="md" />
             </span>
             <div>
               <h2 id={labelId} className="os-mission-title">
@@ -637,7 +637,7 @@ export default function MissionControl({
             aria-label="Close Mission Control"
             onClick={closeMissionControl}
           >
-            <FontAwesomeIcon icon={faXmark} />
+            <UiIcon icon={faXmark} size="sm" />
           </button>
         </header>
 
@@ -664,7 +664,7 @@ export default function MissionControl({
           {showEmpty ? (
             <div className="os-mission-empty" role="status">
               <span className="os-mission-empty-icon" aria-hidden>
-                <FontAwesomeIcon icon={faWindowMaximize} />
+                <UiIcon icon={faWindowMaximize} size="lg" />
               </span>
               <h3 className="os-mission-empty-title">No windows open</h3>
               <p className="os-mission-empty-copy">
