@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { MOTION, THEME_BG } from '../os/designTokens'
+import { THEME_BG } from '../os/designTokens'
+import { EASE_OUT, MOTION, readDocumentReducedMotion } from '../os/motion'
+
+const EASE_OUT_CSS = `cubic-bezier(${EASE_OUT.join(', ')})`
 
 export type Theme = 'light' | 'dark'
 
@@ -18,7 +21,10 @@ function getInitialTheme(): Theme {
 }
 
 function prefersReducedMotion() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return (
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    readDocumentReducedMotion()
+  )
 }
 
 function applyThemeToDom(next: Theme) {
@@ -114,7 +120,7 @@ export function useTheme() {
             },
             {
               duration: THEME_MS,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              easing: EASE_OUT_CSS,
               pseudoElement: '::view-transition-new(root)',
             },
           )

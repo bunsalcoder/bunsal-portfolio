@@ -5,7 +5,8 @@ import {
 import { AnimatePresence, motion } from 'motion/react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
-import { ICON_APP, MOTION } from '../../../os/designTokens'
+import { ICON_APP } from '../../../os/designTokens'
+import { osTransition } from '../../../os/motion'
 import { mobileAppTitle } from '../../../os/mobileApps'
 import type { AppId } from '../../../os/types'
 import MacDockIcon from '../icons/MacDockIcon'
@@ -41,11 +42,7 @@ export default function MobileAppView({
         initial={reduced ? false : { opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
-        transition={
-          reduced
-            ? { duration: 0 }
-            : { duration: MOTION.fast / 1000, ease: [0.22, 1, 0.36, 1] }
-        }
+        transition={osTransition(reduced, 'fast')}
       >
         <button
           type="button"

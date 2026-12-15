@@ -283,9 +283,9 @@ export function OsSettingsProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.wallpaperKind = getWallpaperMeta(
       desktop.wallpaperId,
     ).kind
-    document.documentElement.dataset.reduceMotion = desktop.reduceMotion
-      ? 'true'
-      : 'false'
+    // Mirror useOsReducedMotion settings half (system PRM stays in CSS/media).
+    document.documentElement.dataset.reduceMotion =
+      desktop.reduceMotion || !desktop.windowAnimations ? 'true' : 'false'
     document.documentElement.style.setProperty(
       '--dock-icon-size',
       `${desktop.dockIconSize}px`,

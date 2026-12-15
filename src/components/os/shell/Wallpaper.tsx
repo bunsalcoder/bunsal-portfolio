@@ -1,19 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { useOsSettings } from '../../../os/OsSettingsContext'
 import {
   getWallpaperMeta,
   isLiveWallpaperId,
   isPhotoWallpaperId,
 } from '../../../os/wallpapers'
-
-const REDUCE_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-
-function readSystemReducedMotion() {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false
-  }
-  return window.matchMedia(REDUCE_MOTION_QUERY).matches
-}
 
 /**
  * Desktop wallpaper — CSS atmospheres, photo mode, or muted looping live video.
@@ -27,20 +19,7 @@ export default function Wallpaper() {
   const isPhoto = isPhotoWallpaperId(meta.id)
   const isLive = isLiveWallpaperId(meta.id)
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [systemReduceMotion, setSystemReduceMotion] = useState(
-    readSystemReducedMotion,
-  )
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    const media = window.matchMedia(REDUCE_MOTION_QUERY)
-    const sync = () => setSystemReduceMotion(media.matches)
-    sync()
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
-  }, [])
-
-  const preferStatic = systemReduceMotion || desktop.reduceMotion
+  const preferStatic = useOsReducedMotion()
 
   useEffect(() => {
     const video = videoRef.current

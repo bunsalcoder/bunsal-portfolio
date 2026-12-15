@@ -9,7 +9,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
-import { MOTION } from '../../../os/designTokens'
+import { osTransition } from '../../../os/motion'
 import { useOsSettings } from '../../../os/OsSettingsContext'
 import { BRIGHTNESS, type ThemePreference } from '../../../os/types'
 import { requestSettingsDetail } from '../../../os/mobileApps'
@@ -75,7 +75,7 @@ export default function MobileControlCenter({
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={reduced ? { duration: 0 } : { duration: MOTION.fast / 1000 }}
+          transition={osTransition(reduced, 'fast')}
         >
           <button
             type="button"
@@ -93,11 +93,7 @@ export default function MobileControlCenter({
             initial={reduced ? false : { y: -24, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={reduced ? { opacity: 0 } : { y: -16, opacity: 0 }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : { duration: MOTION.smooth / 1000, ease: [0.22, 1, 0.36, 1] }
-            }
+            transition={osTransition(reduced, 'smooth')}
           >
             <header className="os-mobile-cc-header">
               <p className="os-mobile-cc-title">Controls</p>

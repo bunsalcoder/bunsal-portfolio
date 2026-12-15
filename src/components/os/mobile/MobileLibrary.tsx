@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
-import { ICON_APP, MOTION } from '../../../os/designTokens'
+import { ICON_APP } from '../../../os/designTokens'
+import { osTransition } from '../../../os/motion'
 import {
   filterMobileLibraryApps,
   groupMobileLibraryApps,
@@ -74,7 +75,7 @@ export default function MobileLibrary({
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1, pointerEvents: 'auto' }}
           exit={{ opacity: 0, pointerEvents: 'none' }}
-          transition={reduced ? { duration: 0 } : { duration: MOTION.fast / 1000 }}
+          transition={osTransition(reduced, 'fast')}
         >
           <button
             type="button"
@@ -91,11 +92,7 @@ export default function MobileLibrary({
                 ? { opacity: 0, pointerEvents: 'none' }
                 : { y: 24, opacity: 0, pointerEvents: 'none' }
             }
-            transition={
-              reduced
-                ? { duration: 0 }
-                : { duration: MOTION.smooth / 1000, ease: [0.22, 1, 0.36, 1] }
-            }
+            transition={osTransition(reduced, 'smooth')}
           >
             <header className="os-mobile-library-header">
               <h2>App Library</h2>

@@ -24,7 +24,8 @@ import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { APP_BY_ID } from '../../../os/apps'
 import type { AppId } from '../../../os/types'
 import type { DesktopId, VirtualDesktop } from '../../../os/virtualDesktops'
-import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
+import { ICON_APP } from '../../../os/designTokens'
+import { osStaggerDelay, osTransition } from '../../../os/motion'
 import MacDockIcon from '../icons/MacDockIcon'
 import UiIcon from '../icons/UiIcon'
 
@@ -103,15 +104,10 @@ function WindowPreviewCard({
       }}
       initial={reduced ? false : { opacity: 0, y: 10, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={
-        reduced
-          ? { duration: 0 }
-          : {
-              duration: MOTION.normal / 1000,
-              delay: Math.min(index, 6) * 0.012,
-              ease: EASE_OUT,
-            }
-      }
+      transition={{
+        ...osTransition(reduced, 'normal'),
+        delay: osStaggerDelay(reduced, index, 0.012, 6),
+      }}
     >
       <div className="os-mission-card-chrome">
         <span className="os-mission-card-identity">
@@ -605,11 +601,7 @@ export default function MissionControl({
         className="os-mission-control-panel"
         initial={reduced ? false : { opacity: 0, y: 12, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={
-          reduced
-            ? { duration: 0 }
-            : { duration: MOTION.normal / 1000, ease: EASE_OUT }
-        }
+        transition={osTransition(reduced, 'normal')}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header

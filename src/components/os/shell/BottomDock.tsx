@@ -76,7 +76,7 @@ function DockButton({
       aria-label={label}
       aria-pressed={pressed}
       onClick={onClick}
-      className="os-dock-item group relative flex origin-bottom flex-col items-center justify-end transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] active:scale-[0.96]"
+      className="os-dock-item group relative flex origin-bottom flex-col items-center justify-end transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)]"
       style={{
         width: base,
         height: base + lift,
@@ -87,7 +87,10 @@ function DockButton({
         {label}
       </span>
 
-      <MacDockIcon kind={item.macIcon} size={base} />
+      {/* Inner scale so press feedback works with inline magnification transform. */}
+      <span className="os-dock-icon-press inline-flex origin-bottom transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] group-active:scale-[0.96]">
+        <MacDockIcon kind={item.macIcon} size={base} />
+      </span>
 
       <span
         aria-hidden

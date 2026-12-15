@@ -1530,8 +1530,8 @@
     font-variant-numeric: tabular-nums;
     color: var(--text-primary);
     transition:
-      background-color var(--duration-fast) ease,
-      color var(--duration-fast) ease;
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
   }
 
   .calendar-grid--compact .calendar-day {
@@ -1674,8 +1674,8 @@
     font-weight: 550;
     color: var(--text-muted);
     transition:
-      color var(--duration-fast) ease,
-      background-color var(--duration-fast) ease;
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
   }
 
   .weather-chip-btn:hover:not(:disabled) {
@@ -1697,8 +1697,8 @@
     border-radius: var(--radius-sm);
     color: var(--text-muted);
     transition:
-      color var(--duration-fast) ease,
-      background-color var(--duration-fast) ease;
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
   }
 
   .weather-icon-btn:hover {
@@ -1832,7 +1832,7 @@
     border-radius: var(--radius-sm);
     padding: 0.45rem 0.5rem;
     text-align: left;
-    transition: background-color var(--duration-fast) ease;
+    transition: background-color var(--duration-fast) var(--ease-out);
   }
 
   .weather-search-result:hover {
@@ -2296,11 +2296,11 @@
     min-height: 0;
     max-width: none;
     border-radius: var(--window-radius);
+    /* Opacity is driven by motion/react — omit here to avoid competing clocks. */
     transition:
       box-shadow var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out),
-      background-color var(--duration-theme) var(--ease-out),
-      opacity var(--duration-fast) var(--ease-out);
+      background-color var(--duration-theme) var(--ease-out);
   }
 
   .os-window--active {
@@ -4712,11 +4712,11 @@
   }
 
   .os-spaces-slide-left {
-    animation: os-spaces-slide-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: os-spaces-slide-left var(--duration-smooth) var(--ease-out);
   }
 
   .os-spaces-slide-right {
-    animation: os-spaces-slide-right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: os-spaces-slide-right var(--duration-smooth) var(--ease-out);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -9839,7 +9839,7 @@
     max-width: 46rem;
     flex-direction: column;
     gap: 1.25rem;
-    animation: settings-section-in 240ms var(--ease-out);
+    animation: settings-section-in var(--duration-normal) var(--ease-out);
   }
 
   @keyframes settings-section-in {
@@ -12884,7 +12884,7 @@
   }
 
   .os-mapp-expand-icon {
-    transition: transform 0.2s ease;
+    transition: transform var(--duration-normal) var(--ease-out);
   }
 
   .os-mapp-expand-icon--open {

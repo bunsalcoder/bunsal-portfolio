@@ -8,7 +8,9 @@ import {
   faSpinner,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useOsReducedMotion } from '../../../../hooks/useOsReducedMotion'
+import { osTransition } from '../../../../os/motion'
 import {
   useId,
   useState,
@@ -90,7 +92,7 @@ function Field({
 /** Mobile contact experience — shared validation and EmailJS submission. */
 export default function MobileContactApp() {
   const formId = useId()
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useOsReducedMotion()
   const { push: pushNotification } = useNotifications()
   const [values, setValues] = useState<ContactFormValues>(emptyContactValues)
   const [errors, setErrors] = useState<ContactFieldErrors>({})
@@ -105,9 +107,7 @@ export default function MobileContactApp() {
     message: `${formId}-message`,
   }
 
-  const transition = reducedMotion
-    ? { duration: 0 }
-    : { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const }
+  const transition = osTransition(reducedMotion, 'normal')
 
   const updateField =
     (key: keyof ContactFormValues) =>

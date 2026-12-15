@@ -19,7 +19,8 @@ import {
   type SearchCategoryGroup,
   type SearchIcon,
 } from '../../../os/search'
-import { EASE_OUT, ICON_APP, MOTION } from '../../../os/designTokens'
+import { ICON_APP } from '../../../os/designTokens'
+import { osTransition } from '../../../os/motion'
 import MacDockIcon from '../icons/MacDockIcon'
 import UiIcon from '../icons/UiIcon'
 
@@ -204,11 +205,7 @@ export default function SpotlightSearch({ controller }: SpotlightSearchProps) {
         className="os-spotlight-panel"
         initial={reduced ? false : { opacity: 0, scale: 0.97, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={
-          reduced
-            ? { duration: 0 }
-            : { duration: MOTION.normal / 1000, ease: EASE_OUT }
-        }
+        transition={osTransition(reduced, 'normal')}
       >
         <p id={labelId} className="sr-only">
           Spotlight Search
