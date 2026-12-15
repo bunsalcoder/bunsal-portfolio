@@ -102,12 +102,26 @@ export const SIDE_NAV_ORDER: AppId[] = [
   'appearance',
 ]
 
-/** Desktop icon grid — portfolio apps only (no settings). */
-export const DESKTOP_SHORTCUTS = [
+/**
+ * Full portfolio app set (home grids, library peers).
+ * Desktop rail uses a curated subset to avoid mirroring the Dock.
+ */
+export const PORTFOLIO_APPS = [
   'about',
   'projects',
   'experience',
   'skills',
+  'resume',
+  'contact',
+] as const satisfies readonly AppId[]
+
+/**
+ * Desktop shortcut rail — primary recruiter entry points only.
+ * Experience / Tech Stack remain on the Dock + Launchpad.
+ */
+export const DESKTOP_SHORTCUTS = [
+  'about',
+  'projects',
   'resume',
   'contact',
 ] as const satisfies readonly AppId[]
@@ -117,8 +131,6 @@ export type DesktopShortcutId = (typeof DESKTOP_SHORTCUTS)[number]
 export const DESKTOP_SHORTCUT_LABELS: Record<DesktopShortcutId, string> = {
   about: 'About Me',
   projects: 'Projects',
-  experience: 'Experience',
-  skills: 'Tech Stack',
   resume: 'Resume',
   contact: 'Contact',
 }

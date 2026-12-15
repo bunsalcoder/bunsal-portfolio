@@ -1,7 +1,5 @@
 import { useCallback, useRef, useState, type MouseEvent } from 'react'
-
-const MAX_SCALE = 1.22
-const INFLUENCE = 64
+import { DOCK_MAG } from '../os/designTokens'
 
 export function useDockMagnification(enabled = true) {
   const dockRef = useRef<HTMLElement | null>(null)
@@ -19,9 +17,9 @@ export function useDockMagnification(enabled = true) {
         const rect = btn.getBoundingClientRect()
         const mid = rect.left + rect.width / 2
         const dist = Math.abs(event.clientX - mid)
-        if (dist > INFLUENCE) return 1
-        const t = 1 - dist / INFLUENCE
-        return 1 + (MAX_SCALE - 1) * t * t
+        if (dist > DOCK_MAG.influence) return 1
+        const t = 1 - dist / DOCK_MAG.influence
+        return 1 + (DOCK_MAG.maxScale - 1) * t * t
       })
       setScales(next)
     },

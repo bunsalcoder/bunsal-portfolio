@@ -27,7 +27,7 @@ export default function SideNav({
       {desktop.showDesktopShortcuts ? (
         <nav
           aria-label="Desktop apps"
-          className="os-layer-desktop-icons os-desktop-shortcuts absolute top-6 left-4 flex flex-col gap-3 max-lg:hidden xl:left-5"
+          className="os-layer-desktop-icons os-desktop-shortcuts absolute top-[var(--desktop-shortcut-top)] left-[var(--desktop-shortcut-inset)] flex flex-col gap-2.5 max-lg:hidden"
         >
           {DESKTOP_SHORTCUTS.map((id) => {
             const app = APP_BY_ID[id]
@@ -44,10 +44,10 @@ export default function SideNav({
                 aria-label={label}
                 aria-pressed={running}
                 onClick={() => toggleApp(id)}
-                className={`group flex w-[4.75rem] flex-col items-center gap-1.5 rounded-xl px-1 py-1.5 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:scale-[1.04] active:scale-[0.97] ${
+                className={`group flex w-[4.5rem] flex-col items-center gap-1 rounded-[var(--radius-md)] px-1 py-1 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] hover:scale-[1.03] active:scale-[0.97] ${
                   active
-                    ? 'bg-[color-mix(in_srgb,var(--text)_10%,transparent)]'
-                    : 'hover:bg-[color-mix(in_srgb,var(--text)_6%,transparent)]'
+                    ? 'bg-[color-mix(in_srgb,var(--text)_9%,transparent)]'
+                    : 'hover:bg-[color-mix(in_srgb,var(--text)_5%,transparent)]'
                 }`}
               >
                 <span className="relative">
@@ -61,7 +61,7 @@ export default function SideNav({
                     />
                   ) : null}
                 </span>
-                <span className="os-desktop-shortcut-label type-label max-w-full truncate text-center">
+                <span className="os-desktop-shortcut-label type-badge max-w-full truncate text-center font-medium tracking-[0.01em]">
                   {label}
                 </span>
               </button>
