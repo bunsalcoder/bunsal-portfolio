@@ -219,8 +219,8 @@ export default function MobileContactApp() {
 
   return (
     <MobileAppScroll aria-label="Contact" className="os-mapp-contact">
-      <header className="os-mapp-hero os-mapp-hero--compact">
-        <div className="os-mapp-avatar os-mapp-avatar--sm">
+      <header className="os-mapp-contact-ios-card">
+        <div className="os-mapp-avatar">
           <img
             src={profileDark}
             alt={`${site.name} — profile`}
@@ -233,9 +233,44 @@ export default function MobileContactApp() {
             className="profile-photo os-mapp-avatar-img os-mapp-avatar-img--light"
           />
         </div>
-        <div className="os-mapp-hero-copy">
-          <h2 className="os-mapp-name">{site.name}</h2>
-          <p className="os-mapp-role">{contactTitle}</p>
+        <h2 className="os-mapp-name">{site.name}</h2>
+        <p className="os-mapp-role">
+          {contactTitle} · {site.locationShort}
+        </p>
+
+        <div className="os-mapp-quick-actions" aria-label="Quick contact actions">
+          <a href={site.social.email} className="os-mapp-quick-action">
+            <span className="os-mapp-quick-circle" aria-hidden>
+              <FontAwesomeIcon icon={faEnvelope} />
+            </span>
+            <span>Mail</span>
+          </a>
+          <button
+            type="button"
+            className="os-mapp-quick-action"
+            onClick={copyEmail}
+            aria-label={copied ? 'Email copied' : 'Copy email address'}
+          >
+            <span className="os-mapp-quick-circle" aria-hidden>
+              <FontAwesomeIcon icon={copied ? faCircleCheck : faCopy} />
+            </span>
+            <span>{copied ? 'Copied' : 'Copy Email'}</span>
+          </button>
+          {contactSocialLinks.map((link) => (
+            <a
+              key={link.id}
+              href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+              className="os-mapp-quick-action"
+              aria-label={`${link.label}: ${link.handle}`}
+            >
+              <span className="os-mapp-quick-circle" aria-hidden>
+                <FontAwesomeIcon icon={link.icon} />
+              </span>
+              <span>{link.label}</span>
+            </a>
+          ))}
         </div>
       </header>
 
@@ -253,14 +288,6 @@ export default function MobileContactApp() {
               {site.email}
             </a>
           </div>
-          <button
-            type="button"
-            className="os-mapp-icon-btn"
-            onClick={copyEmail}
-            aria-label={copied ? 'Email copied' : 'Copy email address'}
-          >
-            <FontAwesomeIcon icon={copied ? faCircleCheck : faCopy} />
-          </button>
         </div>
         <div className="os-mapp-method">
           <span className="os-mapp-method-icon" aria-hidden>
@@ -272,33 +299,6 @@ export default function MobileContactApp() {
           </div>
         </div>
       </div>
-
-      {contactSocialLinks.length > 0 ? (
-        <div className="os-mapp-socials">
-          <p className="os-mapp-block-title">Profiles</p>
-          <ul className="os-mapp-social-list">
-            {contactSocialLinks.map((link) => (
-              <li key={link.id}>
-                <a
-                  href={link.href}
-                  className="os-mapp-social-link"
-                  target={link.external ? '_blank' : undefined}
-                  rel={link.external ? 'noopener noreferrer' : undefined}
-                  aria-label={`${link.label}: ${link.handle}`}
-                >
-                  <span className="os-mapp-social-icon" aria-hidden>
-                    <FontAwesomeIcon icon={link.icon} />
-                  </span>
-                  <span className="os-mapp-social-copy">
-                    <span className="os-mapp-social-name">{link.label}</span>
-                    <span className="os-mapp-social-handle">{link.handle}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
 
       <AnimatePresence mode="wait" initial={false}>
         {succeeded ? (

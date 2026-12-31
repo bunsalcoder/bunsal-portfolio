@@ -80,6 +80,8 @@ export default function MenuBar() {
     activeDesktopId,
     activeDesktop,
     switchDesktop,
+    closeApp,
+    minimizeApp,
     createDesktop,
     canCreateDesktop,
   } = useWindowManager()
@@ -90,6 +92,7 @@ export default function MenuBar() {
     togglePanel: toggleShellPanel,
   } = useShellPanels()
   const frontmost = frontmostAppId
+  const [appMenu, setAppMenu] = useState<string | null>(null)
   const [now, setNow] = useState(() => new Date())
   const barRef = useRef<HTMLElement>(null)
   const reactId = useId()
@@ -105,7 +108,7 @@ export default function MenuBar() {
   }, [])
 
   useEffect(() => {
-    if (!openPanel) return
+    if (!openPanel && !appMenu) return
     const onPointer = (e: MouseEvent) => {
       const target = e.target
       if (!(target instanceof Node)) return
@@ -119,6 +122,7 @@ export default function MenuBar() {
         return
       }
       setOpenPanel(null)
+      setAppMenu(null)
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
@@ -131,7 +135,7 @@ export default function MenuBar() {
       window.removeEventListener('mousedown', onPointer)
       window.removeEventListener('keydown', onKey, true)
     }
-  }, [openPanel, setOpenPanel])
+  }, [openPanel, appMenu, setOpenPanel])
 
   const togglePanel = useCallback(
     (panel: Exclude<ShellPanelId, null>) => {
@@ -140,8 +144,49 @@ export default function MenuBar() {
     [toggleShellPanel],
   )
 
-  const activeName = frontmost ? APP_BY_ID[frontmost].title : 'Desktop'
   const themeLabel = resolvedTheme === 'dark' ? 'Light Mode' : 'Dark Mode'
+  const appMenus: {
+    label: string
+    items: { label: string; hint?: string; disabled?: boolean; run: () => void }[]
+  }[] = [
+    {
+      label: 'File',
+      items: [
+        {
+          label: 'Close Window',
+          hint: '⌘W',
+          disabled: !frontmost,
+          run: () => frontmost && closeApp(frontmost),
+        },
+      ],
+    },
+    {
+      label: 'View',
+      items: [
+        { label: themeLabel, run: () => setThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark') },
+        { label: 'Appearance Settings…', run: () => openApp('appearance') },
+      ],
+    },
+    {
+      label: 'Window',
+      items: [
+        {
+          label: 'Minimize',
+          hint: '⌘M',
+          disabled: !frontmost,
+          run: () => frontmost && minimizeApp(frontmost),
+        },
+      ],
+    },
+    {
+      label: 'Help',
+      items: [
+        { label: 'Contact Bunsal', run: () => openApp('contact') },
+        { label: 'About Me', run: () => openApp('about') },
+      ],
+    },
+  ]
+  const activeName = frontmost ? APP_BY_ID[frontmost].title : 'Desktop'
   const themeIcon = resolvedTheme === 'dark' ? faSun : faMoon
 
   return (
@@ -168,6 +213,58 @@ export default function MenuBar() {
         >
           {activeName}
         </span>
+
+        <nav
+          aria-label="Application menu"
+          className="type-menubar hidden items-center gap-0.5 lg:flex"
+        >
+          {appMenus.map((menu) => (
+            <div key={menu.label} className="relative">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={appMenu === menu.label}
+                onClick={() =>
+                  setAppMenu(appMenu === menu.label ? null : menu.label)
+                }
+                onMouseEnter={() => appMenu && setAppMenu(menu.label)}
+                className={`rounded-md px-2 py-1 text-text transition-colors hover:bg-[color-mix(in_srgb,var(--text)_8%,transparent)] ${
+                  appMenu === menu.label
+                    ? 'bg-[color-mix(in_srgb,var(--text)_12%,transparent)]'
+                    : ''
+                }`}
+              >
+                {menu.label}
+              </button>
+              {appMenu === menu.label ? (
+                <div
+                  role="menu"
+                  data-os-overlay="true"
+                  className="surface-popover absolute left-0 top-[calc(100%+0.4rem)] z-[300] min-w-[13rem] rounded-xl p-1.5"
+                >
+                  {menu.items.map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      role="menuitem"
+                      disabled={item.disabled}
+                      onClick={() => {
+                        setAppMenu(null)
+                        item.run()
+                      }}
+                      className="type-description flex w-full items-center justify-between gap-6 rounded-md px-2.5 py-1 text-left text-text transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--accent-fg)] disabled:pointer-events-none disabled:opacity-40"
+                    >
+                      <span>{item.label}</span>
+                      {item.hint ? (
+                        <span className="opacity-60">{item.hint}</span>
+                      ) : null}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </nav>
 
         <div className="relative">
           <button

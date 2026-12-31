@@ -55,7 +55,7 @@ function isDesktopContextTarget(target: EventTarget | null) {
 }
 
 export default function Desktop() {
-  const { controls, desktop, setDesktop, setSettingsSection } = useOsSettings()
+  const { desktop, setDesktop, setSettingsSection } = useOsSettings()
   const {
     openApp,
     toggleShowDesktop,
@@ -94,7 +94,6 @@ export default function Desktop() {
     closeMissionControl,
   } = missionControl
   const [contextMenu, setContextMenu] = useState<DesktopContextMenuState>(null)
-  const wallpaperBrightness = 0.55 + (controls.brightness / 100) * 0.7
 
   const closeContextMenu = useCallback(() => setContextMenu(null), [])
 
@@ -254,7 +253,6 @@ export default function Desktop() {
     >
       <div
         className="os-layer-wallpaper pointer-events-none absolute inset-0"
-        style={{ filter: `brightness(${wallpaperBrightness})` }}
         aria-hidden
       >
         <Wallpaper />

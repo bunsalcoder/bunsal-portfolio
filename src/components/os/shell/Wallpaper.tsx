@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
+import AngkorScene from './AngkorScene'
+import PhotoPairScene from './PhotoPairScene'
 import { useOsSettings } from '../../../os/OsSettingsContext'
 import {
   getWallpaperMeta,
+  WALLPAPER_BY_ID,
   isLiveWallpaperId,
   isPhotoWallpaperId,
 } from '../../../os/wallpapers'
@@ -18,6 +21,9 @@ export default function Wallpaper() {
   const meta = getWallpaperMeta(desktop.wallpaperId)
   const isPhoto = isPhotoWallpaperId(meta.id)
   const isLive = isLiveWallpaperId(meta.id)
+  const isSkyDragon =
+    meta.id === 'photo-sky-dragon' || meta.id === 'photo-sky-dragon-light'
+  const isAngkor = meta.id === 'photo-angkor' || meta.id === 'photo-angkor-light'
   const videoRef = useRef<HTMLVideoElement>(null)
   const preferStatic = useOsReducedMotion()
 
@@ -75,6 +81,14 @@ export default function Wallpaper() {
           )}
           <div className="os-wallpaper-live-veil absolute inset-0" />
         </>
+      ) : isAngkor ? (
+        <AngkorScene night={meta.id === 'photo-angkor'} animate={!preferStatic} />
+      ) : isSkyDragon ? (
+        <PhotoPairScene
+          lightSrc={WALLPAPER_BY_ID['photo-sky-dragon-light'].src ?? ''}
+          darkSrc={WALLPAPER_BY_ID['photo-sky-dragon'].src ?? ''}
+          night={meta.id === 'photo-sky-dragon'}
+        />
       ) : isPhoto && meta.src ? (
         <>
           <div
@@ -84,20 +98,7 @@ export default function Wallpaper() {
           />
           <div className="os-wallpaper-photo-veil absolute inset-0" />
         </>
-      ) : (
-        <>
-          <div className="os-wallpaper-premium absolute inset-0" />
-
-          <div className="os-wallpaper-orb os-wallpaper-orb--primary absolute" />
-          <div className="os-wallpaper-orb os-wallpaper-orb--secondary absolute" />
-          <div className="os-wallpaper-orb os-wallpaper-orb--accent absolute" />
-
-          <div className="os-wallpaper-ribbon os-wallpaper-ribbon--a absolute inset-0" />
-          <div className="os-wallpaper-ribbon os-wallpaper-ribbon--b absolute inset-0" />
-
-          <div className="os-wallpaper-veil absolute inset-0" />
-        </>
-      )}
+      ) : null}
     </div>
   )
 }

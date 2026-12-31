@@ -1,10 +1,10 @@
 import {
+  faCompress,
   faDownload,
+  faExpand,
   faFileLines,
   faMagnifyingGlassMinus,
   faMagnifyingGlassPlus,
-  faExpand,
-  faCompress,
   faPrint,
   faRotateRight,
 } from '@fortawesome/free-solid-svg-icons'
@@ -16,6 +16,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react'
+import { experience } from '../../../data/experience'
 import {
   resumeDocument,
   resumeEyebrow,
@@ -25,7 +26,8 @@ import {
   resumeZoomSteps,
   type ResumeZoomPercent,
 } from '../../../data/resume'
-import { site } from '../../../data/site'
+import { education, site } from '../../../data/site'
+import { skillCategories } from '../../../data/skills'
 import { useOsPresentation } from '../../../os/OsPresentationContext'
 import { probeResumeDocument } from '../../../os/resume/probeResumeDocument'
 import { useWindowManager } from '../../../os/WindowManagerContext'
@@ -35,10 +37,10 @@ import Window from '../shell/Window'
 type DocStatus = 'checking' | 'ready' | 'missing' | 'failed'
 type PreviewStatus = 'idle' | 'loading' | 'shown' | 'failed'
 type FitMode = 'custom' | 'width' | 'page'
+type ViewMode = 'document' | 'summary'
 
 const PAGE_ASPECT =
   resumeDocument.pageHeightPts / resumeDocument.pageWidthPts
-/** Base CSS width for one A4 page at 100% zoom (~96dpi). */
 const BASE_PAGE_WIDTH = 794
 const PAGE_GAP = 16
 const VIEWPORT_PAD = 24
@@ -65,8 +67,10 @@ function clampZoom(value: number) {
 
 function ResumeToolbar({
   status,
+  viewMode,
   zoomPercent,
   fitMode,
+  onViewModeChange,
   onZoomOut,
   onZoomIn,
   onFitWidth,
@@ -74,8 +78,10 @@ function ResumeToolbar({
   onPrint,
 }: {
   status: DocStatus
+  viewMode: ViewMode
   zoomPercent: number
   fitMode: FitMode
+  onViewModeChange: (mode: ViewMode) => void
   onZoomOut: () => void
   onZoomIn: () => void
   onFitWidth: () => void
@@ -88,41 +94,12 @@ function ResumeToolbar({
 
   return (
     <div className="resume-toolbar" role="toolbar" aria-label="Resume tools">
-      <div className="resume-toolbar-group resume-toolbar-group--primary">
-        <a
-          href={site.resumeUrl}
-          download={site.resumeFileName}
-          className={`resume-tool resume-tool--accent ${ready ? '' : 'resume-tool--disabled'}`}
-          aria-disabled={!ready}
-          tabIndex={ready ? 0 : -1}
-          onClick={(event) => {
-            if (!ready) event.preventDefault()
-          }}
-        >
-          <FontAwesomeIcon icon={faDownload} className="resume-tool-icon" />
-          <span className="resume-tool-label">Download</span>
-        </a>
-
-        <button
-          type="button"
-          className="resume-tool"
-          onClick={onPrint}
-          disabled={!ready}
-          aria-label="Print resume"
-        >
-          <FontAwesomeIcon icon={faPrint} className="resume-tool-icon" />
-          <span className="resume-tool-label">Print</span>
-        </button>
-      </div>
-
-      <div className="resume-toolbar-sep" aria-hidden />
-
       <div className="resume-toolbar-group resume-toolbar-group--zoom">
         <button
           type="button"
           className="resume-tool resume-tool--icon"
           onClick={onZoomOut}
-          disabled={!ready || zoomPercent <= minZoom}
+          disabled={!ready || viewMode !== 'document' || zoomPercent <= minZoom}
           aria-label="Zoom out"
         >
           <FontAwesomeIcon
@@ -139,7 +116,7 @@ function ResumeToolbar({
           type="button"
           className="resume-tool resume-tool--icon"
           onClick={onZoomIn}
-          disabled={!ready || zoomPercent >= maxZoom}
+          disabled={!ready || viewMode !== 'document' || zoomPercent >= maxZoom}
           aria-label="Zoom in"
         >
           <FontAwesomeIcon
@@ -152,7 +129,7 @@ function ResumeToolbar({
           type="button"
           className={`resume-tool ${fitMode === 'width' ? 'resume-tool--active' : ''}`}
           onClick={onFitWidth}
-          disabled={!ready}
+          disabled={!ready || viewMode !== 'document'}
           aria-pressed={fitMode === 'width'}
           aria-label="Fit to width"
           title="Fit to width"
@@ -167,7 +144,7 @@ function ResumeToolbar({
           type="button"
           className={`resume-tool ${fitMode === 'page' ? 'resume-tool--active' : ''}`}
           onClick={onFitPage}
-          disabled={!ready}
+          disabled={!ready || viewMode !== 'document'}
           aria-pressed={fitMode === 'page'}
           aria-label="Fit to page"
           title="Fit to page"
@@ -177,6 +154,131 @@ function ResumeToolbar({
             Page
           </span>
         </button>
+      </div>
+
+      <div className="resume-mode-segmented" role="group" aria-label="Resume view">
+        <button
+          type="button"
+          className={`resume-mode-btn ${viewMode === 'document' ? 'resume-mode-btn--active' : ''}`}
+          onClick={() => onViewModeChange('document')}
+          aria-pressed={viewMode === 'document'}
+        >
+          Document
+        </button>
+        <button
+          type="button"
+          className={`resume-mode-btn ${viewMode === 'summary' ? 'resume-mode-btn--active' : ''}`}
+          onClick={() => onViewModeChange('summary')}
+          aria-pressed={viewMode === 'summary'}
+        >
+          Interactive Summary
+        </button>
+      </div>
+
+      <div className="resume-toolbar-group resume-toolbar-group--primary">
+        <button
+          type="button"
+          className="resume-tool"
+          onClick={onPrint}
+          disabled={!ready}
+          aria-label="Print resume"
+        >
+          <FontAwesomeIcon icon={faPrint} className="resume-tool-icon" />
+          <span className="resume-tool-label resume-tool-label--optional">
+            Print
+          </span>
+        </button>
+
+        <a
+          href={site.resumeUrl}
+          download={site.resumeFileName}
+          className={`resume-tool resume-tool--accent ${ready ? '' : 'resume-tool--disabled'}`}
+          aria-disabled={!ready}
+          tabIndex={ready ? 0 : -1}
+          onClick={(event) => {
+            if (!ready) event.preventDefault()
+          }}
+        >
+          <FontAwesomeIcon icon={faDownload} className="resume-tool-icon" />
+          <span className="resume-tool-label">Download PDF</span>
+        </a>
+      </div>
+    </div>
+  )
+}
+
+function ResumeInteractiveSummary({
+  onOpenExperience,
+}: {
+  onOpenExperience: () => void
+}) {
+  return (
+    <div className="resume-summary-sheet">
+      <div className="resume-summary-head">
+        <div>
+          <h4 className="resume-summary-name">{site.name}</h4>
+          <p className="resume-summary-role">
+            {site.role} · {site.location}
+          </p>
+        </div>
+        <span className="resume-summary-email">{site.email}</span>
+      </div>
+
+      <p className="resume-summary-tagline">{site.tagline}</p>
+
+      <section className="resume-summary-section">
+        <div className="resume-summary-section-head">
+          <h5>Experience</h5>
+          <button
+            type="button"
+            className="resume-summary-link"
+            onClick={onOpenExperience}
+          >
+            Open in Experience
+          </button>
+        </div>
+        <div className="resume-summary-roles">
+          {experience.map((role) => (
+            <div key={role.id} className="resume-summary-role-card">
+              <div className="resume-summary-role-top">
+                <strong>{role.position}</strong>
+                <span>{role.period}</span>
+              </div>
+              <p className="resume-summary-company">{role.company}</p>
+              <p className="resume-summary-desc">{role.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="resume-summary-cols">
+        <section className="resume-summary-section">
+          <h5>Education</h5>
+          <ul className="resume-summary-list">
+            {education.map((edu) => (
+              <li key={edu.school}>
+                <strong>{edu.degree}</strong>
+                <span>
+                  {edu.school} · {edu.period}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="resume-summary-section">
+          <h5>Core Stack</h5>
+          <div className="resume-summary-chips">
+            {skillCategories
+              .flatMap((cat) => cat.skills.slice(0, 3))
+              .slice(0, 12)
+              .map((skill) => (
+                <span key={skill} className="projects-tag">
+                  {skill}
+                </span>
+              ))}
+          </div>
+        </section>
       </div>
     </div>
   )
@@ -245,6 +347,8 @@ export default function ResumeApp() {
   const [probeKey, setProbeKey] = useState(0)
   const [zoomPercent, setZoomPercent] = useState(100)
   const [fitMode, setFitMode] = useState<FitMode>('width')
+  const [viewMode, setViewMode] = useState<ViewMode>('document')
+  const [activePage, setActivePage] = useState(1)
   const viewportRef = useRef<HTMLDivElement>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const viewportSizeRef = useRef({ width: 0, height: 0 })
@@ -280,8 +384,6 @@ export default function ResumeApp() {
 
   useEffect(() => {
     if (status !== 'ready' || previewStatus !== 'loading') return
-    // Some browsers never fire iframe error for PDF plugins; clear the pending
-    // veil so a reachable document is not stuck behind a loading mask.
     const timer = window.setTimeout(() => {
       setPreviewStatus((current) =>
         current === 'loading' ? 'shown' : current,
@@ -294,8 +396,6 @@ export default function ResumeApp() {
     const { width, height } = viewportSizeRef.current
     if (width <= 0 || height <= 0) return
 
-    // Cap against the real viewport so a wide PDF page cannot inflate fit-width
-    // measurements when a parent flex item temporarily grows with content.
     const measuredWidth = Math.max(120, width - VIEWPORT_PAD * 2)
     const viewportCap =
       typeof window !== 'undefined'
@@ -320,7 +420,7 @@ export default function ResumeApp() {
   }, [pageHeight])
 
   useEffect(() => {
-    if (status !== 'ready') return
+    if (status !== 'ready' || viewMode !== 'document') return
     const node = viewportRef.current
     if (!node) return
 
@@ -335,7 +435,6 @@ export default function ResumeApp() {
     })
 
     observer.observe(node)
-    // Initial fit once the preview mounts.
     const rect = node.getBoundingClientRect()
     viewportSizeRef.current = { width: rect.width, height: rect.height }
     if (fitMode === 'width' || fitMode === 'page') {
@@ -343,7 +442,7 @@ export default function ResumeApp() {
     }
 
     return () => observer.disconnect()
-  }, [applyFit, fitMode, status])
+  }, [applyFit, fitMode, status, viewMode])
 
   const zoomOut = () => {
     const current = nearestZoom(zoomPercent)
@@ -363,8 +462,14 @@ export default function ResumeApp() {
     setFitMode('custom')
   }
 
-  const fitWidth = () => applyFit('width')
-  const fitPage = () => applyFit('page')
+  const jumpToPage = (pageNum: number) => {
+    setActivePage(pageNum)
+    setViewMode('document')
+    const node = viewportRef.current
+    if (!node) return
+    const targetTop = (pageNum - 1) * (pageHeight + PAGE_GAP) * (zoomPercent / 100)
+    node.scrollTo({ top: targetTop, behavior: 'smooth' })
+  }
 
   const printResume = () => {
     if (status !== 'ready') return
@@ -403,8 +508,9 @@ export default function ResumeApp() {
   } satisfies CSSProperties
 
   const viewerSrc = `${resumeDocument.url}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`
-  const showPreview = status === 'ready'
-  const showEmpty = status === 'missing' || status === 'failed'
+  const showPreview = status === 'ready' && viewMode === 'document'
+  const showEmpty =
+    (status === 'missing' || status === 'failed') && viewMode === 'document'
 
   if (presentation === 'mobile') {
     return (
@@ -424,12 +530,14 @@ export default function ResumeApp() {
       toolbar={
         <ResumeToolbar
           status={status}
+          viewMode={viewMode}
           zoomPercent={zoomPercent}
           fitMode={fitMode}
+          onViewModeChange={setViewMode}
           onZoomOut={zoomOut}
           onZoomIn={zoomIn}
-          onFitWidth={fitWidth}
-          onFitPage={fitPage}
+          onFitWidth={() => applyFit('width')}
+          onFitPage={() => applyFit('page')}
           onPrint={printResume}
         />
       }
@@ -442,67 +550,105 @@ export default function ResumeApp() {
             <p className="resume-subtitle">{resumeSubtitle}</p>
           </div>
 
-          {status === 'ready' ? (
-            <div className="resume-doc-meta" aria-label="Document information">
-              <span className="resume-doc-meta-item">{resumeDocument.format}</span>
-              <span className="resume-doc-meta-sep" aria-hidden>
-                ·
-              </span>
-              <span className="resume-doc-meta-item">
-                {resumeDocument.pageCount} pages
-              </span>
-              <span className="resume-doc-meta-sep" aria-hidden>
-                ·
-              </span>
-              <span className="resume-doc-meta-item">
-                {resumeDocument.pageLabel}
-              </span>
-            </div>
-          ) : null}
+          <div className="resume-doc-meta" aria-label="Document information">
+            <span className="resume-doc-filename">{resumeDocument.fileName}</span>
+            {status === 'ready' ? (
+              <>
+                <span className="resume-doc-meta-sep" aria-hidden>
+                  ·
+                </span>
+                <span className="resume-doc-meta-item">
+                  {resumeDocument.pageCount} pages
+                </span>
+                <span className="resume-doc-meta-sep" aria-hidden>
+                  ·
+                </span>
+                <span className="resume-doc-meta-item">
+                  {resumeDocument.pageLabel}
+                </span>
+              </>
+            ) : null}
+          </div>
         </header>
 
-        <div ref={viewportRef} className="resume-main scrollbar-thin">
-          {status === 'checking' ? (
-            <div className="os-app-loading resume-state" role="status">
-              Loading resume document…
-            </div>
+        <div className="resume-preview-workspace">
+          {status === 'ready' && viewMode === 'document' ? (
+            <aside className="resume-thumbs-rail" aria-label="Document pages">
+              {Array.from({ length: resumeDocument.pageCount }, (_, idx) => {
+                const pageNum = idx + 1
+                const active = activePage === pageNum
+                return (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => jumpToPage(pageNum)}
+                    className={`resume-thumb-btn ${active ? 'resume-thumb-btn--active' : ''}`}
+                    aria-label={`Page ${pageNum}`}
+                  >
+                    <span className="resume-thumb-sheet" aria-hidden>
+                      <span className="resume-thumb-bar resume-thumb-bar--head" />
+                      <span className="resume-thumb-bar" />
+                      <span className="resume-thumb-bar" />
+                      <span className="resume-thumb-bar resume-thumb-bar--short" />
+                    </span>
+                    <span className="resume-thumb-num">{pageNum}</span>
+                  </button>
+                )
+              })}
+            </aside>
           ) : null}
 
-          {showEmpty ? (
-            <ResumeEmptyState
-              onRetry={runProbe}
-              onOpenExperience={() => openApp('experience')}
-              onOpenContact={() => openApp('contact')}
-              showDownload={status === 'failed'}
-            />
-          ) : null}
-
-          {showPreview ? (
-            <div className="resume-stage" style={stageStyle}>
-              <div className="resume-paper" style={paperStyle}>
-                {previewStatus === 'loading' ? (
-                  <div className="resume-preview-pending" role="status">
-                    Preparing preview…
+          <div ref={viewportRef} className="resume-main scrollbar-thin">
+            {viewMode === 'summary' ? (
+              <ResumeInteractiveSummary
+                onOpenExperience={() => openApp('experience')}
+              />
+            ) : (
+              <>
+                {status === 'checking' ? (
+                  <div className="os-app-loading resume-state" role="status">
+                    Loading resume document…
                   </div>
                 ) : null}
-                <iframe
-                  key={probeKey}
-                  ref={iframeRef}
-                  className="resume-frame"
-                  title={`${site.name} resume`}
-                  src={viewerSrc}
-                  loading="lazy"
-                  onLoad={() => {
-                    setPreviewStatus('shown')
-                  }}
-                  onError={() => {
-                    setPreviewStatus('failed')
-                    setStatus('failed')
-                  }}
-                />
-              </div>
-            </div>
-          ) : null}
+
+                {showEmpty ? (
+                  <ResumeEmptyState
+                    onRetry={runProbe}
+                    onOpenExperience={() => openApp('experience')}
+                    onOpenContact={() => openApp('contact')}
+                    showDownload={status === 'failed'}
+                  />
+                ) : null}
+
+                {showPreview ? (
+                  <div className="resume-stage" style={stageStyle}>
+                    <div className="resume-paper" style={paperStyle}>
+                      {previewStatus === 'loading' ? (
+                        <div className="resume-preview-pending" role="status">
+                          Preparing preview…
+                        </div>
+                      ) : null}
+                      <iframe
+                        key={probeKey}
+                        ref={iframeRef}
+                        className="resume-frame"
+                        title={`${site.name} resume`}
+                        src={viewerSrc}
+                        loading="lazy"
+                        onLoad={() => {
+                          setPreviewStatus('shown')
+                        }}
+                        onError={() => {
+                          setPreviewStatus('failed')
+                          setStatus('failed')
+                        }}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </Window>

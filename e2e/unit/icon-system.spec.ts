@@ -27,9 +27,9 @@ test.describe('Icon system tokens', () => {
   })
 
   test('defines typography pairing roles', () => {
-    expect(FONT_PAIRING.sans).toBe('Inter')
-    expect(FONT_PAIRING.display).toBe('Manrope')
-    expect(FONT_PAIRING.mono).toBe('JetBrains Mono')
+    expect(FONT_PAIRING.sans).toBe('DM Sans')
+    expect(FONT_PAIRING.display).toBe(FONT_PAIRING.sans)
+    expect(FONT_PAIRING.mono).toBe(FONT_PAIRING.sans)
     expect(FONT_PAIRING.signature).toBe('Caveat')
   })
 
@@ -54,15 +54,15 @@ test.describe('Icon system tokens', () => {
 })
 
 test.describe('Fresh wallpaper defaults', () => {
-  test('defaults to Celestial Dragon Light couple', () => {
-    expect(DEFAULT_WALLPAPER).toBe('live-celestial-dragon')
+  test('defaults to Sky Dragon Day couple', () => {
+    expect(DEFAULT_WALLPAPER).toBe('photo-sky-dragon-light')
     expect(DEFAULT_DESKTOP_PREFERENCES.wallpaperId).toBe(
-      'live-celestial-dragon',
+      'photo-sky-dragon-light',
     )
-    expect(LIVE_WALLPAPER_BY_THEME.light).toBe('live-celestial-dragon')
-    expect(LIVE_WALLPAPER_BY_THEME.dark).toBe('live-azure-dragon')
-    expect(getLiveWallpaperForTheme('light')).toBe('live-celestial-dragon')
-    expect(getLiveWallpaperForTheme('dark')).toBe('live-azure-dragon')
+    expect(LIVE_WALLPAPER_BY_THEME.light).toBe('photo-sky-dragon-light')
+    expect(LIVE_WALLPAPER_BY_THEME.dark).toBe('photo-sky-dragon')
+    expect(getLiveWallpaperForTheme('light')).toBe('photo-sky-dragon-light')
+    expect(getLiveWallpaperForTheme('dark')).toBe('photo-sky-dragon')
     expect(
       getLiveWallpaperForTheme('light', 'live-midnight-flow'),
     ).toBe('live-aurora-mist')

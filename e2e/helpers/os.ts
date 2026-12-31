@@ -141,7 +141,7 @@ export async function clearStoredNotifications(page: Page) {
 }
 
 export async function gotoDesktop(page: Page) {
-  await page.goto('/')
+  await page.goto('/?view=os')
 
   const viewport = page.viewportSize()
   const desktopShell = !viewport || viewport.width >= 1024

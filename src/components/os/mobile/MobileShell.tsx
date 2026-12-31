@@ -8,7 +8,6 @@ import {
 } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { useSpotlightSearch } from '../../../hooks/useSpotlightSearch'
-import { useOsSettings } from '../../../os/OsSettingsContext'
 import type { AppId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import { LazyAppHost } from '../apps/LazyAppHost'
@@ -33,7 +32,6 @@ const SkillsApp = lazy(() => import('../apps/SkillsApp'))
 const SpotlightSearch = lazy(() => import('../shell/SpotlightSearch'))
 
 export default function MobileShell() {
-  const { controls } = useOsSettings()
   const {
     openApp,
     minimizeApp,
@@ -50,7 +48,6 @@ export default function MobileShell() {
   const [libraryOpen, setLibraryOpen] = useState(false)
   const [widgetsOpen, setWidgetsOpen] = useState(false)
 
-  const wallpaperBrightness = 0.55 + (controls.brightness / 100) * 0.7
 
   const foregroundAppId =
     frontmostAppId &&
@@ -188,7 +185,6 @@ export default function MobileShell() {
       <div className="os-mobile-shell relative flex h-[100dvh] flex-col overflow-hidden text-text">
         <div
           className="os-layer-wallpaper pointer-events-none absolute inset-0"
-          style={{ filter: `brightness(${wallpaperBrightness})` }}
           aria-hidden
         >
           <Wallpaper />

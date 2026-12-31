@@ -391,16 +391,19 @@ export default function MobileSkillsApp() {
                       </h3>
                       <span className="os-mapp-count">{items.length}</span>
                     </header>
-                    <div className="os-mapp-skill-grid">
+                    <div className="os-mapp-skill-grid os-mapp-skill-grid--bento">
                       {items.map((tech) => (
                         <button
                           key={tech.id}
                           type="button"
-                          className="os-mapp-skill-item"
+                          className="os-mapp-skill-item os-mapp-skill-item--bento"
                           onClick={() => setSelectedId(tech.id)}
                         >
                           <TechnologyIcon tech={tech} />
-                          <span className="os-mapp-skill-name">{tech.name}</span>
+                          <span className="os-mapp-skill-copy">
+                            <span className="os-mapp-skill-name">{tech.name}</span>
+                            <span className="os-mapp-skill-desc">{tech.description}</span>
+                          </span>
                         </button>
                       ))}
                     </div>

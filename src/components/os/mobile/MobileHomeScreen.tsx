@@ -1,10 +1,16 @@
+import { faCloudSun } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { site } from '../../../data/site'
+import { useWeather } from '../../../hooks/useWeather'
 import { APP_BY_ID } from '../../../os/apps'
 import { ICON_APP } from '../../../os/designTokens'
 import {
   MOBILE_HOME_APPS,
   mobileAppShortLabel,
 } from '../../../os/mobileApps'
+import { useOsSettings } from '../../../os/OsSettingsContext'
 import type { AppId } from '../../../os/types'
+import { weatherIconForCode } from '../../../os/weather/codes'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import MacDockIcon from '../icons/MacDockIcon'
 import MobileGreeting from './MobileGreeting'
@@ -21,6 +27,23 @@ export default function MobileHomeScreen({
   visible,
 }: MobileHomeScreenProps) {
   const { windows } = useWindowManager()
+  const { desktop } = useOsSettings()
+  const weather = useWeather()
+  const unit = desktop.weatherTemperatureUnit
+  const current = weather.snapshot?.current
+  const tempDisplay = current
+    ? `${Math.round(
+        unit === 'fahrenheit'
+          ? (current.temperature * 9) / 5 + 32
+          : current.temperature,
+      )}°`
+    : unit === 'fahrenheit'
+      ? '88°'
+      : '31°'
+  const weatherIcon = current
+    ? weatherIconForCode(current.weatherCode, current.isDay)
+    : faCloudSun
+  const cityDisplay = weather.location?.name ?? site.locationShort
 
   return (
     <div
@@ -28,16 +51,26 @@ export default function MobileHomeScreen({
       aria-hidden={visible ? undefined : true}
     >
       <div className="os-mobile-home-header">
-        <div className="os-mobile-home-header-row">
+        <div className="os-mobile-home-widgets-grid">
           <MobileGreeting />
           <button
             type="button"
-            className="os-mobile-widgets-entry"
+            className="os-mobile-widgets-tile"
             aria-label="Widgets"
             onClick={onOpenWidgets}
           >
-            <MacDockIcon kind="widgets" size={ICON_APP.gridSm} />
-            <span className="os-mobile-widgets-entry-label">Widgets</span>
+            <span className="os-mobile-widgets-tile-top" aria-hidden>
+              <span className="os-mobile-widgets-sun-badge">
+                <FontAwesomeIcon icon={weatherIcon} />
+              </span>
+              <span className="os-mobile-widgets-pill">Widgets</span>
+            </span>
+            <span className="os-mobile-widgets-tile-temp" aria-hidden>
+              {tempDisplay}
+            </span>
+            <span className="os-mobile-widgets-tile-city" aria-hidden>
+              {cityDisplay}
+            </span>
           </button>
         </div>
       </div>

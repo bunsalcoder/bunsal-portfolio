@@ -1,0 +1,180 @@
+.portfolio dialog {
+  --divider: color-mix(in srgb, var(--ink) 10%, transparent);
+  --rail: color-mix(in srgb, var(--panel) 94%, #79a3bd);
+  --detail-accent: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  width: min(920px, 93vw);
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 30px 110px #0d213952, 0 4px 12px #0d213914;
+  overflow: hidden;
+}
+.portfolio dialog[open] { animation: sheet-in .28s cubic-bezier(.16,1,.3,1); }
+.portfolio dialog::backdrop { background: #0b20394d; backdrop-filter: blur(9px); }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.sheet {
+  font-size: 14px;
+  line-height: 1.58;
+  --inset: clamp(22px, 2.5vw, 36px);
+  --bar: 64px;
+  --body: min(584px, 86dvh - var(--bar));
+}
+.sheet * { scrollbar-width: thin; scrollbar-color: var(--divider) transparent; }
+.sheet svg { width: 16px; height: 16px; flex-shrink: 0; }
+.sheet header, .sheet h2, .sheet h4, .role, .period, .resume-job, .profile span, .contact-links > div {
+  display: flex; align-items: center; gap: 10px;
+}
+.sheet header { justify-content: space-between; height: var(--bar); padding: 0 20px 0 26px; border-bottom: 1px solid var(--divider); }
+.sheet :is(h2,h3,h4) { margin: 0; line-height: 1.25; letter-spacing: -.025em; }
+.sheet h2 { font-size: 17px; font-weight: 650; }
+.sheet h2 svg { width: 21px; height: 21px; color: var(--detail-accent); }
+.sheet h3 { font-size: clamp(20px, 1.7vw, 25px); letter-spacing: -.04em; margin-bottom: 6px; }
+.sheet h3 em { color: var(--accent); font-style: normal; }
+.sheet h4 { font-size: 14px; margin: 22px 0 10px; letter-spacing: -.01em; }
+.sheet h4:first-child { margin-top: 0; }
+.sheet h4 svg { color: var(--detail-accent); }
+.sheet p { color: var(--muted); margin: 8px 0 16px; line-height: 1.7; }
+.sheet strong { font-weight: 600; }
+.sheet small { font-size: 12px; color: var(--muted); font-weight: 450; }
+.sheet p a { text-decoration: underline; }
+.sheet .round { width: 34px; height: 34px; background: var(--wash); }
+.sheet .round:hover, .sheet .secondary:hover { background: var(--divider); }
+.sheet .actions { gap: 8px; }
+.sheet .primary, .sheet .secondary { height: 38px; border-radius: 11px; font-size: 13px; padding: 0 16px; gap: 8px; }
+.sheet .primary { box-shadow: 0 3px 8px #d93e161e; }
+.sheet .secondary { background: var(--wash); border-color: var(--divider); }
+.split { display: grid; grid-template-columns: 248px minmax(0,1fr); height: var(--body); }
+.split aside, .reading, .skills, .directory-panel .sheet-body {
+  overflow: auto; overscroll-behavior: contain;
+}
+.split aside {
+  background: var(--rail);
+  border-right: 1px solid var(--divider);
+  padding: 25px 21px;
+}
+.reading { padding: var(--inset); animation: appear .27s ease-out; }
+.profile { display: grid; gap: 10px; margin-bottom: 24px; font-size: 13px; }
+.profile img { width: 100px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; box-shadow: 0 0 0 4px var(--panel), 0 5px 16px #1c365c1a; }
+.profile h3 { margin: 6px 0 2px; font-size: 23px; }
+.profile span { gap: 8px; color: var(--muted); }
+.profile strong { display: block; margin-bottom: 6px; }
+.profile svg { color: var(--detail-accent); }
+.education { margin-top: 24px; }
+.education > div {
+  display: grid; grid-template-columns: 1fr auto; align-items: center;
+  gap: 1px 12px; font-size: 13px; padding: 11px 0; border-top: 1px solid var(--divider);
+}
+.education span { color: var(--muted); grid-column: 1; }
+.education small { grid-column: 2; grid-row: 1/3; }
+.sheet summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--detail-accent); }
+.sheet details { margin-top: 14px; }
+.sheet details[open] summary { margin-bottom: 12px; }
+.split .choices { padding: 20px 12px; }
+.choices h4 { color: var(--muted); font-size: 12px; font-weight: 550; margin: 22px 12px 10px; gap: 7px; }
+.choices h4:first-child { margin-top: 6px; }
+.choices button {
+  justify-content: flex-start; text-align: left; gap: 11px;
+  width: 100%; padding: 11px 12px; border-radius: 12px; margin: 2px 0;
+  color: var(--muted); line-height: 1.35; font-size: 13px; font-weight: 550; border: 1px solid transparent;
+}
+.choices button:hover, .directory :is(a,button):hover { background: var(--wash); transform: none; }
+.choices button[aria-pressed=true] {
+  color: var(--ink); background: var(--panel); border-color: var(--divider);
+  box-shadow: 0 2px 5px #1b3a5609, 0 6px 14px #1b3a5605;
+}
+.choices button[aria-pressed=true]::after { content: ''; flex: none; width: 6px; height: 6px; margin-left: auto; background: var(--accent); border-radius: 50%; }
+.choices button small { margin-left: auto; }
+.choices button:has(> small)[aria-pressed=true]::after { display: none; }
+.choices button[aria-pressed=true] > small { color: var(--detail-accent); font-weight: 700; }
+.choices button img { width: 36px; height: 30px; border-radius: 7px; object-fit: cover; border: 1px solid var(--divider); }
+.employers button { padding-block: 15px; }
+.employers button img, .role img, .resume-job img {
+  width: 36px; height: 36px; object-fit: contain; border-radius: 10px; padding: 4px;
+  background: white; border: 1px solid #1c2e4014;
+}
+.employers button small { display: block; margin-top: 4px; font-size: 11px; }
+.role { gap: 15px; margin-bottom: 14px; }
+.role img { width: 56px; height: 56px; padding: 6px; border-radius: 14px; }
+.period { font-size: 12px; color: var(--muted); margin: 10px 0; }
+.period i { display: block; border-radius: 50%; width: 7px; height: 7px; background: #13af79; box-shadow: 0 0 0 3px #19bf7921; margin-left: 3px; }
+.reading ul { padding-left: 19px; margin: 0; color: var(--muted); font-size: 13px; }
+.reading li { margin-bottom: 7px; padding-left: 3px; }
+.reading li::marker { color: var(--detail-accent); }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tags span { background: var(--rail); border: 1px solid var(--divider); padding: 4px 9px; font-weight: 500; font-size: 12px; border-radius: 8px; }
+.sheet .preview { display: block; overflow: hidden; border: 1px solid var(--divider); border-radius: 14px; margin-bottom: 20px; }
+.preview img { display: block; width: 100%; height: clamp(140px, 24dvh, 230px); object-fit: cover; object-position: top; }
+.sheet :is(input,textarea) {
+  width: 100%; background: var(--rail); color: var(--ink); display: block;
+  border: 1px solid var(--divider); border-radius: 11px;
+  padding: 11px 13px; font: 400 14px/1.4 var(--font); resize: vertical;
+}
+.sheet :is(input,textarea):focus { border-color: var(--accent); outline: 3px solid #fd612218; outline-offset: 0; }
+.sheet label { display: block; font-size: 13px; font-weight: 550; }
+.sheet .search { position: relative; }
+.sheet .search svg { position: absolute; top: 13px; left: 14px; color: var(--muted); }
+.search input[type=search] { padding-left: 40px; }
+.catalog { display: flex; flex-direction: column; padding: 22px 0 0; }
+.catalog .search { margin: 0 22px 12px; }
+.skills {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start;
+  padding: 0 22px 22px; column-gap: 18px;
+}
+.skills section { display: flex; align-items: start; gap: 11px; padding: 15px 0; border-bottom: 1px solid var(--divider); }
+.skills .tech-icon { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; }
+.tech-icon svg { width: 19px; height: 19px; }
+.skills p { margin: 2px 0 0; font-size: 12px; line-height: 1.5; }
+.resume-links { display: grid; gap: 8px; }
+.resume-job { padding: 11px 0; border-top: 1px solid var(--divider); font-size: 13px; }
+.resume-job span { display: block; color: var(--muted); }
+.resume-job small { margin-left: auto; white-space: nowrap; }
+.contact { grid-template-columns: 272px minmax(0,1fr); }
+.sheet .contact-links { display: grid; gap: 14px; border-top: 1px solid var(--divider); padding-top: 20px; }
+.contact-links a { justify-content: start; font-size: 13px; gap: 8px; }
+.contact-links > a svg:last-child, .contact-links button { margin-left: auto; }
+.contact-links a:hover, .contact-links button:hover { color: var(--detail-accent); }
+.contact form { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+.contact form label::first-letter { text-transform: uppercase; }
+.contact form :is(input,textarea) { margin-top: 6px; }
+.contact form label:nth-child(n+3) { grid-column: 1/-1; }
+.contact form button { justify-self: start; }
+.portfolio .directory-panel { width: min(520px, 92vw); }
+.directory-panel .sheet-body { padding: 18px; max-height: var(--body); }
+.directory { margin-top: 10px; }
+.directory :is(a, button) { width: 100%; padding: 12px; gap: 12px; border-radius: 12px; justify-content: start; font-size: 14px; font-weight: 550; }
+.directory svg:first-child { color: var(--detail-accent); width: 18px; height: 18px; }
+.directory svg:last-child { margin-left: auto; color: var(--muted); }
+@media (max-width: 790px) {
+  .sheet { --bar: 55px; --body: min(710px, 90dvh - var(--bar)); --inset: 19px; }
+  .portfolio dialog { border-radius: 20px; }
+  .sheet header { padding: 0 14px 0 20px; }
+  .sheet h2 { font-size: 16px; }
+  .split { display: block; overflow: auto; overscroll-behavior: contain; }
+  .split aside { padding: var(--inset); border-right: 0; border-bottom: 1px solid var(--divider); }
+  .split .choices {
+    display: flex; align-items: center; gap: 6px; overflow-x: auto;
+    padding: 9px 12px; position: sticky; top: 0; z-index: 1;
+  }
+  .choices h4, .choices button[aria-pressed=true]::after { display: none; }
+  .choices button { flex: none; width: auto; padding: 9px 10px; font-size: 12px; }
+  .choices button[aria-pressed=true] { color: var(--detail-accent); }
+  .choices button img { width: 26px; height: 26px; }
+  .profile { grid-template-columns: auto 1fr; column-gap: 17px; row-gap: 3px; align-items: center; margin-bottom: 12px; }
+  .profile img { grid-row: 1/4; width: 78px; }
+  .profile h3 { margin: 0; font-size: 20px; }
+  .profile span { grid-column: 2; font-size: 12px; }
+  .profile strong { margin: 0; }
+  .profile svg { width: 13px; height: 13px; }
+  .resume-links { display: flex; }
+  .resume-job { flex-wrap: wrap; }
+  .resume-job small { width: 100%; padding-left: 46px; }
+  .skills { grid-template-columns: 1fr; }
+  .catalog { height: calc(100% - 68px); }
+  .contact form { display: flex; flex-direction: column; }
+  .contact .contact-links { grid-template-columns: 1fr 1fr; padding-top: 12px; }
+  .contact-links > div { grid-column: 1/-1; }
+  .sheet :is(input,textarea) { font-size: 16px; }
+}

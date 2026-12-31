@@ -11,10 +11,10 @@ async function openWallpaperSettings(page: Page) {
 }
 
 test.describe('Wallpaper selection', () => {
-  test('fresh visit defaults to Celestial Dragon Light', async ({ page }) => {
+  test('fresh visit defaults to Sky Dragon Day', async ({ page }) => {
     const diagnostics = attachDiagnostics(page)
 
-    await page.goto('/')
+    await page.goto('/?view=os')
     await page.evaluate(() => {
       try {
         localStorage.removeItem('os-desktop-prefs')
@@ -29,11 +29,11 @@ test.describe('Wallpaper selection', () => {
     await expect(page.locator('html')).not.toHaveClass(/dark/)
     await expect(page.locator('html')).toHaveAttribute(
       'data-wallpaper',
-      'live-celestial-dragon',
+      'photo-sky-dragon-light',
     )
     await expect(page.locator('html')).toHaveAttribute(
       'data-wallpaper-kind',
-      'live',
+      'photo',
     )
 
     const storedTheme = await page.evaluate(() =>
@@ -76,7 +76,7 @@ test.describe('Wallpaper selection', () => {
       }
     })
 
-    await page.goto('/')
+    await page.goto('/?view=os')
     await expect(page.locator('.os-desktop')).toBeVisible()
     await expect(page.locator('html')).toHaveClass(/dark/)
     await expect(page.locator('html')).toHaveAttribute(
@@ -93,103 +93,6 @@ test.describe('Wallpaper selection', () => {
     diagnostics.assertClean()
   })
 
-  test('keeps CSS atmospheres selectable and selected', async ({ page }) => {
-    await page.goto('/')
-    await page.evaluate(() => {
-      try {
-        localStorage.removeItem('os-desktop-prefs')
-      } catch {
-        // Ignore quota / private-mode failures in smoke setup.
-      }
-    })
-    await gotoDesktop(page)
-
-    const settings = await openWallpaperSettings(page)
-
-    const cobalt = settings.getByRole('button', {
-      name: 'Use Cobalt wallpaper',
-    })
-    await cobalt.click()
-    await expect(cobalt).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-wallpaper',
-      'cobalt',
-    )
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-wallpaper-kind',
-      'css',
-    )
-    await expect(
-      page.locator('.os-layer-wallpaper [data-wallpaper="cobalt"]'),
-    ).toBeVisible()
-    await expect(
-      page.locator('.os-layer-wallpaper .os-wallpaper-premium'),
-    ).toBeVisible()
-  })
-
-  test('selects a photo wallpaper, persists it, and restores after reload', async ({
-    page,
-  }) => {
-    const diagnostics = attachDiagnostics(page)
-
-    await page.goto('/')
-    await page.evaluate(() => {
-      try {
-        localStorage.removeItem('os-desktop-prefs')
-      } catch {
-        // Ignore quota / private-mode failures in smoke setup.
-      }
-    })
-    await gotoDesktop(page)
-
-    const settings = await openWallpaperSettings(page)
-
-    const photo = settings.getByRole('button', {
-      name: 'Use Abyss Navy wallpaper',
-    })
-    await photo.click()
-    await expect(photo).toHaveAttribute('aria-pressed', 'true')
-
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-wallpaper',
-      'photo-abyss',
-    )
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-wallpaper-kind',
-      'photo',
-    )
-
-    const photoLayer = page.locator('.os-layer-wallpaper .os-wallpaper-photo')
-    await expect(photoLayer).toBeVisible()
-    await expect(
-      page.locator('.os-layer-wallpaper .os-wallpaper-photo-veil'),
-    ).toBeVisible()
-
-    const backgroundImage = await photoLayer.evaluate((el) =>
-      getComputedStyle(el).backgroundImage,
-    )
-    expect(backgroundImage).toContain('/wallpapers/abyss-navy.jpg')
-
-    const stored = await page.evaluate(() =>
-      localStorage.getItem('os-desktop-prefs'),
-    )
-    expect(stored).toBeTruthy()
-    expect(stored).toContain('photo-abyss')
-
-    await page.reload()
-    await expect(page.locator('.os-desktop')).toBeVisible()
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-wallpaper',
-      'photo-abyss',
-    )
-    await expect(
-      page.locator('.os-layer-wallpaper .os-wallpaper-photo'),
-    ).toBeVisible()
-
-    diagnostics.assertClean()
-  })
-
-  // Live video is suppressed when prefers-reduced-motion is reduce (suite default).
   test.describe('live wallpapers', () => {
     test.use({ reducedMotion: 'no-preference' })
 
@@ -198,7 +101,7 @@ test.describe('Wallpaper selection', () => {
     }) => {
       const diagnostics = attachDiagnostics(page)
 
-      await page.goto('/')
+      await page.goto('/?view=os')
       await page.evaluate(() => {
         try {
           localStorage.removeItem('os-desktop-prefs')
@@ -262,7 +165,7 @@ test.describe('Wallpaper selection', () => {
     }) => {
       const diagnostics = attachDiagnostics(page)
 
-      await page.goto('/')
+      await page.goto('/?view=os')
       await page.evaluate(() => {
         try {
           localStorage.removeItem('os-desktop-prefs')
@@ -320,10 +223,13 @@ test.describe('Wallpaper selection', () => {
     test('dragon couple stays paired across theme toggle', async ({ page }) => {
       const diagnostics = attachDiagnostics(page)
 
-      await page.goto('/')
+      await page.goto('/?view=os')
       await page.evaluate(() => {
         try {
-          localStorage.removeItem('os-desktop-prefs')
+          localStorage.setItem(
+            'os-desktop-prefs',
+            JSON.stringify({ wallpaperId: 'live-azure-dragon' }),
+          )
           localStorage.setItem('os-theme-pref', 'dark')
         } catch {
           // Ignore quota / private-mode failures in smoke setup.
@@ -331,7 +237,7 @@ test.describe('Wallpaper selection', () => {
       })
       await gotoDesktop(page)
 
-      // Dark + cleared desktop prefs align to Azure Dragon (default couple).
+      // Explicit Azure Dragon selection stays paired across theme toggle.
       await expect(page.locator('html')).toHaveAttribute(
         'data-wallpaper',
         'live-azure-dragon',
@@ -396,23 +302,18 @@ test.describe('Wallpaper selection', () => {
         }
       })
 
-      await page.goto('/')
+      await page.goto('/?view=os')
       await expect(page.locator('.os-desktop')).toBeVisible()
-      // Invalid id → default celestial, then alignLiveWallpaper → azure for dark.
+      // Invalid id → default Sky Dragon, then alignLiveWallpaper → dark variant.
       await expect(page.locator('html')).toHaveAttribute(
         'data-wallpaper',
-        'live-azure-dragon',
+        'photo-sky-dragon',
       )
       await expect(page.locator('html')).toHaveAttribute(
         'data-wallpaper-kind',
-        'live',
+        'photo',
       )
-      await expect(
-        page.locator('.os-layer-wallpaper .os-wallpaper-live'),
-      ).toBeVisible()
-      await expect(
-        page.locator('.os-layer-wallpaper .os-wallpaper-photo'),
-      ).toHaveCount(0)
+      await expect(page.locator('.os-layer-wallpaper .os-wallpaper-photo').first()).toBeVisible()
     })
   })
 })

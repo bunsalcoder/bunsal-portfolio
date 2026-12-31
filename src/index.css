@@ -7,14 +7,8 @@
 /* -------------------------------------------------------------------------- */
 
 @theme {
-  /* Interface text — Inter (readable UI grotesque) */
-  --font-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  /* Display / headings — Manrope (OFL; refined geometric, macOS-adjacent) */
-  --font-display:
-    "Manrope", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Register the display utility alongside Tailwind's built-in sans and mono. */
+  --font-display: var(--font-sans);
   --font-signature: "Caveat", "Segoe Script", cursive;
 
   /* Typography scale */
@@ -10784,11 +10778,11 @@
     }
   }
 
-  /* Home grid uses flex so incomplete final rows center intentionally. */
+  /* iOS-style: incomplete final rows stay left-aligned. */
   .os-mobile-app-grid {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 0.9rem 0.65rem;
     margin: 0;
     padding: 0;
@@ -13050,7 +13044,7 @@
   }
 
   .os-mapp-code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 0.78em;
     word-break: break-all;
   }
@@ -13295,4 +13289,2002 @@
     transform: none;
     transition: none;
   }
+}
+
+/* ---------- Angkor animated wallpaper ---------- */
+.os-angkor {
+  --px: 0;
+  --py: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --fade: 2.2s;
+}
+
+.os-angkor-stage {
+  position: absolute;
+  inset: -3%;
+  transform: translate3d(calc(var(--px) * -10px), calc(var(--py) * -6px), 0) scale(1.03);
+}
+
+.os-angkor-img {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center bottom;
+  transition: opacity var(--fade) ease-in-out;
+}
+
+.os-angkor--night .os-angkor-img--dark,
+.os-angkor--day .os-angkor-img--light { opacity: 1; }
+.os-angkor--night .os-angkor-img--light,
+.os-angkor--day .os-angkor-img--dark { opacity: 0; }
+
+.os-angkor-night,
+.os-angkor-day {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity var(--fade) ease-in-out;
+}
+.os-angkor--night .os-angkor-night,
+.os-angkor--day .os-angkor-day { opacity: 1; }
+.os-angkor--day .os-angkor-night,
+.os-angkor--night .os-angkor-day { opacity: 0; }
+
+.os-angkor-layer {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--px) * -16px), calc(var(--py) * -10px), 0);
+}
+
+.os-angkor-stage--front {
+  pointer-events: none;
+  transition: opacity var(--fade) ease-in-out;
+}
+.os-angkor-temple {
+  transition: opacity var(--fade) ease-in-out;
+}
+.os-angkor--night .os-angkor-temple--light,
+.os-angkor--day .os-angkor-temple--dark { opacity: 0; }
+.os-angkor--night .os-angkor-temple--dark,
+.os-angkor--day .os-angkor-temple--light { opacity: 1; }
+.os-angkor-temple {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center bottom;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: center bottom;
+  mask-position: center bottom;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* ----- Night ----- */
+.os-angkor-star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--c, #fff);
+  box-shadow: 0 0 7px 1px var(--c, #fff);
+  opacity: 0.4;
+}
+
+.os-angkor-net { position: absolute; inset: 0; width: 100%; height: 100%; }
+.os-angkor-net line {
+  stroke: rgb(170 195 255 / 0.28);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.os-angkor-node {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #cfe0ff;
+  box-shadow: 0 0 10px 2px rgb(140 175 255 / 0.9);
+}
+
+.os-angkor-milky {
+  position: absolute;
+  left: -10%;
+  top: -5%;
+  width: 120%;
+  height: 55%;
+  background: linear-gradient(
+    168deg,
+    transparent 28%,
+    rgb(150 130 255 / 0.13) 42%,
+    rgb(190 210 255 / 0.2) 50%,
+    rgb(255 190 160 / 0.1) 58%,
+    transparent 72%
+  );
+  filter: blur(26px);
+}
+
+.os-angkor-aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  mix-blend-mode: screen;
+  opacity: 0.35;
+}
+.os-angkor-aurora--a {
+  left: 8%; top: 4%; width: 46vw; height: 22vh;
+  background: radial-gradient(ellipse, rgb(90 140 255 / 0.55), transparent 70%);
+}
+.os-angkor-aurora--b {
+  left: 48%; top: 10%; width: 44vw; height: 24vh;
+  background: radial-gradient(ellipse, rgb(190 90 255 / 0.45), transparent 70%);
+}
+
+.os-angkor-moonpos {
+  position: absolute;
+  left: 68.3%;
+  top: 63.5%;
+  width: 0;
+  height: 0;
+  transition: transform var(--fade) ease-in-out;
+}
+.os-angkor--day .os-angkor-moonpos {
+  transform: translate3d(0, 220px, 0);
+}
+.os-angkor-moon {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fffdf2, #e9e4d2 60%, #cfc9b5);
+  box-shadow:
+    0 0 28px 8px rgb(255 250 225 / 0.45),
+    0 0 120px 50px rgb(160 180 255 / 0.22);
+}
+
+.os-angkor-shoot {
+  position: absolute;
+  width: 160px;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), #fff);
+  border-radius: 999px;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #bcd0ff);
+}
+.os-angkor-shoot--a { top: 10%; left: 62%; }
+.os-angkor-shoot--b { top: 26%; left: 28%; }
+.os-angkor-shoot--c { top: 6%; left: 86%; }
+
+.os-angkor-firefly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffd98a;
+  box-shadow: 0 0 10px 3px rgb(255 200 110 / 0.8);
+  opacity: 0;
+}
+
+/* ----- Day ----- */
+.os-angkor-stage--sun,
+.os-angkor-stage--moon {
+  container-type: size;
+  pointer-events: none;
+}
+/* Same box the background image occupies (cover, bottom-centered, 16:9). */
+.os-angkor-cover {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100cqw, 177.78cqh);
+  aspect-ratio: 1344 / 756;
+  transform: translateX(-50%);
+}
+.os-angkor-sun {
+  position: absolute;
+  left: 68.3%;
+  top: 63.5%;
+  width: 0;
+  height: 0;
+  transition: transform var(--fade) ease-in-out;
+}
+.os-angkor--night .os-angkor-sun {
+  transform: translate3d(0, 220px, 0);
+}
+.os-angkor-sun-core {
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 251 235 / 0.95) 0%,
+    rgb(255 226 160 / 0.75) 28%,
+    rgb(255 190 120 / 0.28) 55%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+}
+.os-angkor-rays {
+  position: absolute;
+  width: 1400px;
+  height: 1400px;
+  margin: -700px 0 0 -700px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgb(255 236 190 / 0.2) 0deg 3deg,
+    transparent 3deg 11deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+  mix-blend-mode: soft-light;
+}
+
+.os-angkor-cloud {
+  position: absolute;
+  left: -60vw;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 40% 55% at 28% 55%, rgb(255 255 255 / 0.95), transparent 70%),
+    radial-gradient(ellipse 36% 60% at 62% 45%, rgb(255 255 255 / 0.9), transparent 70%),
+    radial-gradient(ellipse 30% 50% at 82% 60%, rgb(255 244 235 / 0.8), transparent 70%);
+  filter: blur(14px);
+  mix-blend-mode: screen;
+}
+
+.os-angkor-birds {
+  position: absolute;
+  left: -10vw;
+  width: 140px;
+  height: 40px;
+  transform: scale(var(--s, 1));
+}
+.os-angkor-bird {
+  position: absolute;
+  width: 22px;
+  height: 9px;
+  fill: none;
+  stroke: rgb(70 80 120 / 0.75);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transform-origin: 50% 70%;
+}
+
+.os-angkor-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 236 180 / 0.95), rgb(255 214 150 / 0));
+  opacity: 0;
+}
+
+/* ----- Both ----- */
+.os-angkor-glow {
+  position: absolute;
+  left: 20%;
+  right: 0;
+  bottom: 8%;
+  height: 48%;
+  background: radial-gradient(ellipse at 62% 100%, rgb(255 170 90 / 0.4), transparent 65%);
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.os-angkor-mist {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 18% 100% at 20% 50%, rgb(255 255 255 / 0.2), transparent 70%),
+    radial-gradient(ellipse 22% 100% at 55% 50%, rgb(255 255 255 / 0.16), transparent 70%),
+    radial-gradient(ellipse 16% 100% at 85% 50%, rgb(255 255 255 / 0.18), transparent 70%);
+  filter: blur(10px);
+}
+.os-angkor-mist--a { bottom: 12%; height: 9%; }
+.os-angkor-mist--b { bottom: 5%; height: 7%; opacity: 0.8; }
+
+.os-angkor-water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12%;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.08) 0 1px, transparent 1px 7px);
+  mask-image: linear-gradient(to bottom, transparent, #000 40%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%, transparent);
+}
+
+/* ----- Animations (only when motion is allowed) ----- */
+.os-angkor--animated .os-angkor-stage { animation: angkor-push 60s ease-in-out infinite alternate; }
+.os-angkor--animated .os-angkor-star { animation: angkor-twinkle var(--t) ease-in-out var(--d) infinite; }
+.os-angkor--animated .os-angkor-node { animation: angkor-node 5s ease-in-out var(--d) infinite; }
+.os-angkor--animated .os-angkor-net line { animation: angkor-line 6s ease-in-out var(--d) infinite; }
+.os-angkor--animated .os-angkor-milky { animation: angkor-milky 40s ease-in-out infinite alternate; }
+.os-angkor--animated .os-angkor-aurora--a { animation: angkor-aurora 18s ease-in-out infinite alternate; }
+.os-angkor--animated .os-angkor-aurora--b { animation: angkor-aurora 24s ease-in-out -8s infinite alternate-reverse; }
+.os-angkor--animated .os-angkor-moon { animation: angkor-moon 8s ease-in-out infinite; }
+.os-angkor--animated .os-angkor-shoot--a { animation: angkor-shoot 9s ease-in 2s infinite; }
+.os-angkor--animated .os-angkor-shoot--b { animation: angkor-shoot 14s ease-in 6s infinite; }
+.os-angkor--animated .os-angkor-shoot--c { animation: angkor-shoot 19s ease-in 11s infinite; }
+.os-angkor--animated .os-angkor-firefly { animation: angkor-firefly var(--t) ease-in-out var(--d) infinite; }
+.os-angkor--animated .os-angkor-rays { animation: angkor-spin 120s linear infinite; }
+.os-angkor--animated .os-angkor-sun-core { animation: angkor-sun 6s ease-in-out infinite; }
+.os-angkor--animated .os-angkor-cloud { animation: angkor-cloud var(--t) linear var(--d) infinite; }
+.os-angkor--animated .os-angkor-birds { animation: angkor-fly var(--t) linear var(--d) infinite; }
+.os-angkor--animated .os-angkor-bird { animation: angkor-flap var(--f) ease-in-out infinite; }
+.os-angkor--animated .os-angkor-mote { animation: angkor-mote var(--t) ease-in-out var(--d) infinite; }
+.os-angkor--animated .os-angkor-glow { animation: angkor-breathe 7s ease-in-out infinite; }
+.os-angkor--animated .os-angkor-mist--a { animation: angkor-mist 70s linear infinite; }
+.os-angkor--animated .os-angkor-mist--b { animation: angkor-mist 110s linear -40s infinite reverse; }
+.os-angkor--animated .os-angkor-water { animation: angkor-ripple 6s linear infinite; }
+
+@keyframes angkor-push { from { scale: 1; } to { scale: 1.05; } }
+@keyframes angkor-twinkle { 0%,100% { opacity: .15; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.3); } }
+@keyframes angkor-node { 0%,100% { opacity: .35; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.4); } }
+@keyframes angkor-line { 0%,100% { stroke-opacity: .25; } 50% { stroke-opacity: 1; } }
+@keyframes angkor-milky { from { transform: translateX(-3%) rotate(-1deg); } to { transform: translateX(3%) rotate(1deg); } }
+@keyframes angkor-aurora { from { transform: translate3d(-6vw, 0, 0) scale(1); opacity: .22; } to { transform: translate3d(8vw, 4vh, 0) scale(1.2); opacity: .5; } }
+@keyframes angkor-moon { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.12); } }
+@keyframes angkor-shoot {
+  0% { opacity: 0; transform: translate3d(0,0,0) rotate(-28deg); }
+  2% { opacity: 1; }
+  9% { opacity: 0; transform: translate3d(-320px, 170px, 0) rotate(-28deg); }
+  100% { opacity: 0; transform: translate3d(-320px, 170px, 0) rotate(-28deg); }
+}
+@keyframes angkor-firefly {
+  0% { opacity: 0; transform: translate3d(0,0,0); }
+  20% { opacity: 1; }
+  50% { opacity: .35; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0); }
+}
+@keyframes angkor-spin { to { transform: rotate(360deg); } }
+@keyframes angkor-sun { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes angkor-cloud { from { transform: translate3d(0,0,0); } to { transform: translate3d(175vw,0,0); } }
+@keyframes angkor-fly { from { transform: translate3d(0,0,0) scale(var(--s,1)); } to { transform: translate3d(125vw,-12vh,0) scale(var(--s,1)); } }
+@keyframes angkor-flap { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.35); } }
+@keyframes angkor-mote { 0%,100% { opacity: 0; transform: translate3d(0,0,0); } 50% { opacity: .85; transform: translate3d(16px,-26px,0); } }
+@keyframes angkor-breathe { 0%,100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.06); filter: brightness(1.25); } }
+@keyframes angkor-mist { from { transform: translateX(0); } to { transform: translateX(25%); } }
+@keyframes angkor-ripple { from { background-position: 0 0; } to { background-position: 0 14px; } }
+
+/* ========================================================================== */
+/* macOS Tahoe & iOS 26 "Liquid Glass" Portfolio Redesign                     */
+/* ========================================================================== */
+
+:root {
+  --window-radius: 1.25rem;
+  --dock-radius: 1.5rem;
+}
+
+/* ---------- 1. Liquid Glass Window Chrome & Vibrancy Sidebars ---------- */
+.os-window.glass-window {
+  background: color-mix(in srgb, var(--surface-window) 86%, transparent);
+  backdrop-filter: blur(28px) saturate(1.45);
+  -webkit-backdrop-filter: blur(28px) saturate(1.45);
+  border: 1px solid color-mix(in srgb, #fff 55%, var(--border));
+  box-shadow:
+    0 24px 64px -12px rgba(15, 23, 42, 0.24),
+    0 4px 16px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.dark .os-window.glass-window {
+  background: color-mix(in srgb, var(--surface-window) 82%, transparent);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 28px 72px -12px rgba(0, 0, 0, 0.62),
+    0 6px 20px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.os-window .os-app-sidebar {
+  background: color-mix(in srgb, var(--surface-sidebar) 66%, transparent);
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  border-right: 0.5px solid var(--border);
+}
+
+.dark .os-window .os-app-sidebar {
+  background: color-mix(in srgb, #0d1424 62%, transparent);
+}
+
+.os-window .os-app-content {
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+}
+
+/* ---------- 2. Desktop Liquid Glass Greeting Card ---------- */
+.os-desktop-greeting-halo {
+  display: none;
+}
+
+.os-desktop-greeting-copy {
+  max-width: 24.5rem;
+  padding: 1.15rem 1.35rem 1.2rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--glass-fill-strong) 72%, transparent);
+  backdrop-filter: blur(24px) saturate(1.45);
+  -webkit-backdrop-filter: blur(24px) saturate(1.45);
+  border: 1px solid color-mix(in srgb, #fff 56%, var(--border));
+  box-shadow:
+    0 18px 44px -10px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.dark .os-desktop-greeting-copy {
+  background: rgba(13, 20, 36, 0.64);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 20px 48px -10px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.os-desktop-greeting-title,
+.os-desktop-greeting-role,
+.os-desktop-greeting-desc,
+.os-desktop-greeting-meta,
+:root:not(.dark) .os-desktop-greeting-title,
+:root:not(.dark) .os-desktop-greeting-role,
+:root:not(.dark) .os-desktop-greeting-desc,
+:root:not(.dark) .os-desktop-greeting-meta {
+  text-shadow: none;
+}
+
+.os-desktop-greeting-actions {
+  gap: 0.55rem;
+}
+
+.os-desktop-greeting-action {
+  border-radius: 999px;
+  padding-inline: 1rem;
+}
+
+/* ---------- 3. Mobile Home Dual Liquid Glass Widgets ---------- */
+.os-mobile-home-widgets-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.88fr);
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+.os-mobile-home-widgets-grid .os-mobile-greeting {
+  max-width: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.3rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 1.3rem;
+  background: color-mix(in srgb, var(--mobile-glass) 74%, transparent);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, #fff 50%, var(--mobile-border));
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.dark .os-mobile-home-widgets-grid .os-mobile-greeting {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.os-mobile-greeting-avatar-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.15rem;
+}
+
+.os-mobile-greeting-avatar {
+  position: relative;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.os-mobile-greeting-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+}
+
+.os-mobile-greeting-img--dark {
+  display: none;
+}
+.dark .os-mobile-greeting-img--dark {
+  display: block;
+}
+.dark .os-mobile-greeting-img--light {
+  display: none;
+}
+
+.os-mobile-greeting-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #3478f6;
+  font-size: 0.65rem;
+}
+
+.os-mobile-greeting-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.22;
+}
+
+.os-mobile-greeting-role {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--mobile-text-2);
+}
+
+.os-mobile-widgets-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0.8rem 0.85rem;
+  border-radius: 1.3rem;
+  background: color-mix(in srgb, var(--mobile-glass) 74%, transparent);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, #fff 50%, var(--mobile-border));
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: var(--mobile-text);
+  transition: transform var(--duration-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dark .os-mobile-widgets-tile {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.os-mobile-widgets-tile:active {
+  transform: scale(0.96);
+}
+
+.os-mobile-widgets-tile-top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.os-mobile-widgets-sun-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(145deg, #56b4ff, #2478f0);
+  color: #fff;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 10px rgba(36, 120, 240, 0.3);
+}
+
+.os-mobile-widgets-pill {
+  font-size: 0.62rem;
+  font-weight: 600;
+  padding: 0.14rem 0.42rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mobile-text) 10%, transparent);
+  color: var(--mobile-text-2);
+}
+
+.os-mobile-widgets-tile-temp {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-top: 0.25rem;
+}
+
+.os-mobile-widgets-tile-city {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--mobile-text-2);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 359px) {
+  .os-mobile-home-widgets-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 0.45rem;
+  }
+  .os-mobile-home-widgets-grid .os-mobile-greeting,
+  .os-mobile-widgets-tile {
+    padding: 0.65rem 0.7rem;
+  }
+  .os-mobile-widgets-tile-temp {
+    font-size: 1.35rem;
+  }
+}
+
+/* ---------- 4. About App Active Apple-Blue Pill & Bento Cards ---------- */
+.about-nav-item--active {
+  background: var(--accent-primary) !important;
+  color: var(--accent-fg) !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+}
+
+.about-nav-item--active .about-nav-icon {
+  color: var(--accent-fg) !important;
+}
+
+.about-highlight {
+  border-radius: 1rem;
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ---------- 5. Projects App Finder/App-Store Sidebar & Cards ---------- */
+.os-app-sidebar.projects-sidebar {
+  width: 13rem;
+}
+
+.projects-sidebar-inner {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.75rem;
+}
+
+.projects-sidebar-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.projects-sidebar-search .projects-search-input {
+  width: 100%;
+  padding: 0.42rem 1.75rem 0.42rem 1.85rem;
+  border-radius: 0.55rem;
+  font-size: 0.78rem;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border: 0.5px solid var(--border);
+  color: var(--text);
+}
+
+.projects-sidebar-search .projects-search-icon {
+  position: absolute;
+  left: 0.6rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.projects-search-clear-btn {
+  position: absolute;
+  right: 0.45rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.projects-sidebar-nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.18rem;
+  overflow-y: auto;
+}
+
+.projects-sidebar-group-label {
+  margin: 0.55rem 0.45rem 0.2rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.projects-sidebar-group-label:first-child {
+  margin-top: 0.1rem;
+}
+
+.projects-sidebar-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.44rem 0.6rem;
+  border-radius: 0.55rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.projects-sidebar-item:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.projects-sidebar-item--active,
+.projects-sidebar-item--active:hover {
+  background: var(--accent-primary);
+  color: var(--accent-fg);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-primary) 28%, transparent);
+}
+
+.projects-sidebar-icon {
+  width: 0.95rem;
+  font-size: 0.8rem;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.projects-sidebar-item--active .projects-sidebar-icon {
+  color: var(--accent-fg);
+}
+
+.projects-sidebar-badge {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.projects-sidebar-footer {
+  display: flex;
+  gap: 0.4rem;
+  padding-top: 0.55rem;
+  border-top: 0.5px solid var(--border);
+}
+
+.projects-sidebar-jump {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: 0.55rem;
+  border: 0.5px solid var(--border);
+  background: color-mix(in srgb, var(--surface-elevated) 75%, transparent);
+  color: var(--text-secondary);
+  font-size: 0.73rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.projects-sidebar-jump:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.projects-hero-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 0.9rem;
+  border-radius: 1.1rem;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 92% 18%, color-mix(in srgb, var(--accent-primary) 16%, transparent), transparent 52%),
+    radial-gradient(circle at 75% 88%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 48%),
+    var(--surface-secondary);
+}
+
+.projects-hero-banner-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.projects-tech-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-bottom: 1.1rem;
+}
+
+.projects-grid--appstore {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .projects-grid--appstore {
+    grid-template-columns: 1fr;
+  }
+}
+
+.projects-card--appstore {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 1.05rem;
+  border-radius: 1.05rem;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.projects-card--appstore:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.projects-card-hit {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.projects-card-appstore-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.75rem;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+.projects-card--appstore .projects-card-body {
+  padding: 0;
+}
+
+.projects-card-thumb--framed {
+  width: 6.75rem;
+  height: 6.75rem;
+  aspect-ratio: 1 / 1;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0f172a;
+  box-shadow: var(--shadow-sm);
+}
+
+.projects-card-thumb--framed img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.projects-card-footer-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 0.5px solid var(--divider);
+}
+
+.projects-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 0.5px solid var(--border);
+  background: var(--surface-secondary);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.projects-pill-btn:hover {
+  background: var(--surface-hover);
+}
+
+.projects-pill-btn--primary {
+  background: var(--accent-primary);
+  border-color: transparent;
+  color: var(--accent-fg);
+}
+
+.projects-pill-btn--primary:hover {
+  background: var(--accent-hover);
+}
+
+.projects-card-action-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.projects-card-action-link:hover {
+  color: var(--accent-primary);
+}
+
+@media (max-width: 720px) {
+  .projects-card-appstore-row {
+    grid-template-columns: 1fr;
+  }
+  .projects-card-thumb--framed {
+    width: 100%;
+    height: 9rem;
+  }
+}
+
+/* ---------- 6. Experience Master-Detail Split View ---------- */
+.os-app-sidebar.experience-sidebar {
+  width: 14rem;
+}
+
+.experience-sidebar-inner {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.75rem;
+}
+
+.experience-sidebar-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.25rem 0.25rem 0.55rem;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.experience-sidebar-eyebrow {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.experience-sidebar-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.experience-sidebar-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.28rem;
+  overflow-y: auto;
+}
+
+.experience-sidebar-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.55rem;
+  border-radius: 0.65rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.experience-sidebar-item:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.experience-sidebar-item--active,
+.experience-sidebar-item--active:hover {
+  background: var(--accent-primary);
+  color: var(--accent-fg);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 28%, transparent);
+}
+
+.experience-sidebar-item-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.experience-sidebar-company {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.experience-sidebar-period {
+  font-size: 0.68rem;
+  opacity: 0.76;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.experience-sidebar-footer {
+  display: flex;
+  gap: 0.4rem;
+  padding-top: 0.55rem;
+  border-top: 0.5px solid var(--border);
+}
+
+.experience-detail-intro {
+  margin-bottom: 1rem;
+}
+
+.experience-detail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.35rem;
+  border-radius: 1.15rem;
+  border: 1px solid var(--border);
+  background: var(--surface-secondary);
+  box-shadow: var(--shadow-xs);
+}
+
+.experience-detail-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+}
+
+.experience-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.9rem;
+}
+
+.experience-bento-panel {
+  padding: 1rem 1.1rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+}
+
+.experience-checklist {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.825rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.experience-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.experience-check-icon {
+  margin-top: 0.22rem;
+  color: var(--success);
+  flex-shrink: 0;
+}
+
+.experience-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding-top: 0.35rem;
+}
+
+/* ---------- 7. Tech Stack Segmented Control ---------- */
+.skills-filters--macos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.skills-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  padding: 0.22rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border: 0.5px solid var(--border);
+}
+
+.skills-seg-btn {
+  padding: 0.32rem 0.72rem;
+  border-radius: 0.48rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.skills-seg-btn:hover {
+  color: var(--text);
+}
+
+.skills-seg-btn--active {
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.skills-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 13rem;
+}
+
+/* ---------- 8. Resume Preview.app Chrome & Interactive Summary ---------- */
+.resume-mode-segmented {
+  display: inline-flex;
+  padding: 0.18rem;
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border: 0.5px solid var(--border);
+}
+
+.resume-mode-btn {
+  padding: 0.26rem 0.68rem;
+  border-radius: 0.42rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.resume-mode-btn--active {
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.resume-doc-filename {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.resume-preview-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.resume-thumbs-rail {
+  display: flex;
+  width: 6.5rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 0.5rem;
+  border-right: 0.5px solid var(--border);
+  background: color-mix(in srgb, var(--surface-secondary) 85%, transparent);
+  overflow-y: auto;
+}
+
+@media (max-width: 760px) {
+  .resume-thumbs-rail {
+    display: none;
+  }
+}
+
+.resume-thumb-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  padding: 0.3rem;
+  border-radius: 0.55rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.resume-thumb-sheet {
+  display: flex;
+  width: 3.9rem;
+  height: 5.3rem;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.5rem 0.45rem;
+  border-radius: 0.3rem;
+  background: #fff;
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.resume-thumb-btn--active .resume-thumb-sheet {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 28%, transparent);
+}
+
+.resume-thumb-bar {
+  display: block;
+  height: 3px;
+  width: 100%;
+  border-radius: 2px;
+  background: #cbd5e1;
+}
+
+.resume-thumb-bar--head {
+  height: 5px;
+  width: 68%;
+  background: #64748b;
+  margin-bottom: 0.15rem;
+}
+
+.resume-thumb-bar--short {
+  width: 55%;
+}
+
+.resume-thumb-num {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.resume-thumb-btn--active .resume-thumb-num {
+  color: var(--accent-primary);
+}
+
+.resume-summary-sheet {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.75rem 2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.resume-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--divider);
+}
+
+.resume-summary-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.resume-summary-role {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--accent-primary);
+  font-weight: 500;
+}
+
+.resume-summary-email {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.resume-summary-tagline {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.resume-summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.resume-summary-section h5 {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.resume-summary-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.resume-summary-link {
+  border: 0;
+  background: transparent;
+  color: var(--accent-primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resume-summary-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.resume-summary-role-card {
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.75rem;
+  border: 0.5px solid var(--border);
+  background: var(--surface-secondary);
+}
+
+.resume-summary-role-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.resume-summary-role-top span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.resume-summary-company {
+  margin: 0.12rem 0 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent-primary);
+}
+
+.resume-summary-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.resume-summary-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.resume-summary-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+}
+
+.resume-summary-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.resume-summary-list span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.resume-summary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* ---------- 9. System Settings Profile Row, Colored Icons & Active Wallpaper ---------- */
+.settings-sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.settings-sidebar-avatar {
+  position: relative;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.settings-sidebar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.settings-nav-icon--colored {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 0.38rem;
+  color: #fff !important;
+  font-size: 0.72rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+}
+
+.settings-nav-item--active {
+  background: var(--accent-primary) !important;
+  color: var(--accent-fg) !important;
+}
+
+.settings-active-wallpaper-card {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface-secondary);
+}
+
+.settings-active-wallpaper-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 0.65rem;
+  background-size: cover;
+  background-position: center;
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.settings-active-wallpaper-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 0.35rem;
+  width: 48%;
+  height: 0.35rem;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.settings-active-wallpaper-eyebrow {
+  margin: 0;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.settings-active-wallpaper-title {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.settings-active-wallpaper-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 560px) {
+  .settings-active-wallpaper-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- 10. iOS 26 Mobile Apps Grouped Inset Surfaces ---------- */
+.os-mobile-window .os-mapp-scroll {
+  background: #f2f2f7;
+}
+
+.dark .os-mobile-window .os-mapp-scroll {
+  background: #000000;
+}
+
+.os-mobile-window .os-mapp-section {
+  padding: 0.95rem 1rem;
+  border-radius: 1.1rem;
+  background: #ffffff;
+  border: 0.5px solid rgba(15, 23, 42, 0.07);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+.dark .os-mobile-window .os-mapp-section {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+
+.os-mapp-hero--centered {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.15rem 1rem;
+  border-radius: 1.15rem;
+  background: #ffffff;
+  border: 0.5px solid rgba(15, 23, 42, 0.07);
+  gap: 0.65rem;
+}
+
+.dark .os-mapp-hero--centered {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.os-mapp-avatar--lg {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.os-mapp-hero-copy--centered {
+  align-items: center;
+}
+
+.os-mapp-meta-row--centered {
+  justify-content: center;
+}
+
+.os-mapp-highlights--trio {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.os-mapp-segmented {
+  display: flex;
+  padding: 0.2rem;
+  border-radius: 0.68rem;
+  background: rgba(118, 118, 128, 0.14);
+  gap: 0.15rem;
+}
+
+.dark .os-mapp-segmented {
+  background: rgba(118, 118, 128, 0.28);
+}
+
+.os-mapp-segmented-btn {
+  flex: 1;
+  padding: 0.38rem 0.45rem;
+  border-radius: 0.52rem;
+  border: 0;
+  background: transparent;
+  color: var(--mobile-text-2, var(--text-secondary));
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.os-mapp-segmented-btn--active {
+  background: #ffffff;
+  color: #111827;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.dark .os-mapp-segmented-btn--active {
+  background: #3a3a3c;
+  color: #ffffff;
+}
+
+/* Mobile Experience iOS */
+.os-mapp-company-pills {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  scrollbar-width: none;
+}
+
+.os-mapp-company-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.os-mapp-company-pill {
+  flex-shrink: 0;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dark .os-mapp-company-pill {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.os-mapp-company-pill--active,
+.dark .os-mapp-company-pill--active {
+  background: var(--accent-primary);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-primary) 34%, transparent);
+}
+
+.os-mapp-exp-focused {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.os-mapp-exp-card--hero {
+  border-radius: 1.15rem;
+  background: #ffffff;
+  border: 0.5px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .os-mapp-exp-card--hero {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.os-mapp-inset-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.os-mapp-inset-heading {
+  margin: 0 0 0 0.45rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.os-mapp-checklist-card {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 1.05rem;
+  background: #ffffff;
+  border: 0.5px solid rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.dark .os-mapp-checklist-card {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.os-mapp-checklist-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.78rem 0.95rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.os-mapp-checklist-row + .os-mapp-checklist-row {
+  border-top: 0.5px solid var(--divider);
+}
+
+.os-mapp-checklist-icon {
+  margin-top: 0.18rem;
+  color: #22c55e;
+  flex-shrink: 0;
+}
+
+.os-mapp-bullet-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  margin-top: 0.45rem;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+/* Mobile Skills 2-col Bento */
+.os-mapp-skill-grid--bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.os-mapp-skill-item--bento {
+  align-items: flex-start;
+  text-align: left;
+  padding: 0.72rem;
+  border-radius: 0.95rem;
+  background: #ffffff;
+  border: 0.5px solid rgba(15, 23, 42, 0.07);
+}
+
+.dark .os-mapp-skill-item--bento {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.os-mapp-skill-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.os-mapp-skill-desc {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Mobile Resume Quick Look & Floating Bar */
+.os-mapp-resume-shell {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.os-mapp-resume-scroll > .os-mapp-scroll-inner {
+  padding-bottom: 5.25rem;
+}
+
+.os-mapp-resume-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem;
+  border-radius: 1.1rem;
+  background: #ffffff;
+  border: 0.5px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .os-mapp-resume-summary-card {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.os-mapp-resume-sheet-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 0.5px solid var(--divider);
+}
+
+.os-mapp-resume-sheet-header strong {
+  font-size: 1.05rem;
+}
+
+.os-mapp-resume-sheet-header span {
+  font-size: 0.78rem;
+  color: var(--accent-primary);
+}
+
+.os-mapp-resume-summary-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.os-mapp-resume-floating-bar {
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.65rem;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 1.15rem;
+  background: color-mix(in srgb, var(--surface-elevated) 82%, transparent);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  z-index: 10;
+}
+
+.os-mapp-resume-floating-bar .os-mapp-cta {
+  flex: 1;
+  justify-content: center;
+  font-size: 0.76rem;
+}
+
+/* Mobile Contact iOS Sheet */
+.os-mapp-contact-ios-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+  padding: 1.15rem 1rem 1rem;
+  border-radius: 1.15rem;
+  background: #ffffff;
+  border: 0.5px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .os-mapp-contact-ios-card {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.os-mapp-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.55rem;
+}
+
+.os-mapp-quick-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: 0.85rem;
+  border: 0;
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+  color: var(--accent-primary);
+  text-decoration: none;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.os-mapp-quick-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: #ffffff;
+  font-size: 0.88rem;
+}
+
+/* Mobile Settings Apple ID Profile Card & Tinted Badges */
+.os-mobile-settings-profile-card {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.85rem;
+  border-radius: 1rem;
+  border: 0.5px solid var(--border);
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dark .os-mobile-settings-profile-card {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.os-mobile-settings-profile-avatar {
+  position: relative;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.os-mobile-settings-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.os-mobile-settings-profile-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.os-mobile-settings-profile-name {
+  font-size: 0.98rem;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.os-mobile-settings-profile-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.os-mobile-settings-row-icon--tinted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.45rem;
+  color: #ffffff !important;
 }

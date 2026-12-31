@@ -1,33 +1,27 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App'
 import { THEME_BG } from './os/designTokens'
-import './index.css'
+import './fonts.css'
 
-const pref = localStorage.getItem('os-theme-pref')
-const stored = localStorage.getItem('theme')
-const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-const theme =
-  pref === 'light' || pref === 'dark'
-    ? pref
-    : pref === 'auto'
-      ? prefersDark
-        ? 'dark'
-        : 'light'
-      : stored === 'light' || stored === 'dark'
-        ? stored
-        : 'light'
-document.documentElement.classList.toggle('dark', theme === 'dark')
-const themeColor = document.querySelector('meta[name="theme-color"]')
-if (themeColor) {
-  themeColor.setAttribute(
-    'content',
-    theme === 'dark' ? THEME_BG.dark : THEME_BG.light,
+async function loadOS() {
+  const fonts = document.createElement('link')
+  fonts.rel = 'stylesheet'
+  fonts.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap'
+  document.head.append(fonts)
+  const pref = localStorage.getItem('os-theme-pref')
+  const stored = localStorage.getItem('theme')
+  const dark = pref === 'auto'
+    ? window.matchMedia('(prefers-color-scheme: dark)').matches
+    : (pref ?? stored) === 'dark'
+  document.documentElement.classList.toggle('dark', dark)
+  document.title = 'BUNSAL OS — Developer Portfolio'
+  document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    'content', dark ? THEME_BG.dark : THEME_BG.light,
   )
+  const [app] = await Promise.all([import('./App'), import('./index.css')])
+  return app
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const os = new URLSearchParams(location.search).get('view') === 'os'
+const { default: App } = await (os ? loadOS() : import('./island/Portfolio'))
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

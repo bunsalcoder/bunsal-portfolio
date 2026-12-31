@@ -280,40 +280,15 @@ export default function SkillsApp() {
         </header>
 
         {!selected ? (
-          <div className="skills-filters">
-            <div className="skills-search">
-              <FontAwesomeIcon
-                icon={faMagnifyingGlass}
-                className="skills-search-icon"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value)
-                  setSelectedId(null)
-                }}
-                placeholder="Search technologies"
-                className="skills-search-input"
-                aria-label="Search technologies"
-              />
-              {query ? (
-                <button
-                  type="button"
-                  className="skills-search-clear"
-                  aria-label="Clear search"
-                  onClick={() => setQuery('')}
-                >
-                  <FontAwesomeIcon icon={faXmark} />
-                </button>
-              ) : null}
-            </div>
-
-            <div className="skills-filter-row" aria-label="Technology categories">
-              <span className="skills-filter-label">Category</span>
+          <div className="skills-filters skills-filters--macos">
+            <div
+              className="skills-segmented"
+              role="group"
+              aria-label="Technology categories"
+            >
               <button
                 type="button"
-                className={`skills-chip ${category === ALL ? 'skills-chip--active' : ''}`}
+                className={`skills-seg-btn ${category === ALL ? 'skills-seg-btn--active' : ''}`}
                 onClick={() => setCategoryFilter(ALL)}
               >
                 All
@@ -322,13 +297,43 @@ export default function SkillsApp() {
                 <button
                   key={cat.id}
                   type="button"
-                  className={`skills-chip ${category === cat.id ? 'skills-chip--active' : ''}`}
+                  className={`skills-seg-btn ${category === cat.id ? 'skills-seg-btn--active' : ''}`}
                   onClick={() => setCategoryFilter(cat.id)}
                   title={cat.title}
                 >
                   {cat.shortTitle}
                 </button>
               ))}
+            </div>
+
+            <div className="skills-toolbar-right">
+              <div className="skills-search">
+                <FontAwesomeIcon
+                  icon={faMagnifyingGlass}
+                  className="skills-search-icon"
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value)
+                    setSelectedId(null)
+                  }}
+                  placeholder="Search technologies"
+                  className="skills-search-input"
+                  aria-label="Search technologies"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    className="skills-search-clear"
+                    aria-label="Clear search"
+                    onClick={() => setQuery('')}
+                  >
+                    <FontAwesomeIcon icon={faXmark} />
+                  </button>
+                ) : null}
+              </div>
               {filtersActive ? (
                 <button
                   type="button"
@@ -336,7 +341,7 @@ export default function SkillsApp() {
                   onClick={clearFilters}
                 >
                   <FontAwesomeIcon icon={faXmark} className="mr-1" />
-                  Clear filters
+                  Reset
                 </button>
               ) : null}
             </div>
