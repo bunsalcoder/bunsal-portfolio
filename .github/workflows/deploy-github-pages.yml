@@ -1,4 +1,4 @@
-# Deploy BUNSAL OS static build to GitHub Pages.
+# Deploy the portfolio static build to GitHub Pages.
 # Preparation only until Pages + secrets are configured and a push/dispatch is approved.
 #
 # Expected public URL (project site):

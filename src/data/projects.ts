@@ -1,4 +1,4 @@
-import { publicUrl } from '../os/publicUrl'
+import { publicUrl } from '../lib/publicUrl'
 
 export type ProjectAccentTone = 'primary' | 'secondary' | 'cyan'
 
@@ -15,7 +15,6 @@ export type Project = {
   category: ProjectCategory
   role: string
   technologies: string[]
-  /** Maps to shared OS accent tokens — never a one-off hex palette. */
   accentTone: ProjectAccentTone
   featured?: boolean
   /** Verified when live and/or GitHub links are confirmed public. */
@@ -204,21 +203,6 @@ export const projects: Project[] = [
   },
 ]
 
-export const projectsEyebrow = 'SELECTED WORK'
-export const projectsHeading = 'Projects'
-export const projectsSubtitle =
-  'Professional products from employment are listed first. Public learning projects below have a live demo and source.'
-
-/** Shown when a public-project category is active and employment work is hidden. */
-export const publicCategoryFilterNote =
-  'These categories filter public learning projects only. Professional employment work is under All, and in Experience.'
-
-export const professionalWorkHeading = 'Professional work'
-export const professionalWorkNote =
-  'Names and contributions already recorded in the CV and Experience. No public demo or repository is linked.'
-
-export const publicProjectsHeading = 'Public learning projects'
-
 export type ProfessionalWork = {
   id: string
   name: string
@@ -270,46 +254,3 @@ export const professionalWork: ProfessionalWork[] = [
   },
 ]
 
-export function filterProfessionalWork(
-  items: ProfessionalWork[],
-  query: string,
-  technology: string,
-): ProfessionalWork[] {
-  const q = query.trim().toLowerCase()
-  return items.filter((item) => {
-    if (technology !== 'all' && !item.technologies.includes(technology)) {
-      return false
-    }
-    if (!q) return true
-    const haystack = [
-      item.name,
-      item.context,
-      item.summary,
-      item.contribution,
-      ...item.products,
-      ...item.technologies,
-    ]
-      .join(' ')
-      .toLowerCase()
-    return haystack.includes(q)
-  })
-}
-
-export const PROJECT_ACCENT_CSS: Record<ProjectAccentTone, string> = {
-  primary: 'var(--accent-primary)',
-  secondary: 'var(--accent-2)',
-  cyan: 'var(--cyan)',
-}
-
-export function getProjectById(id: string): Project | undefined {
-  return projects.find((project) => project.id === id)
-}
-
-/** Featured projects first; stable order otherwise. */
-export function sortProjectsForBrowse(items: Project[]): Project[] {
-  return [...items].sort((a, b) => {
-    const featuredDelta = Number(Boolean(b.featured)) - Number(Boolean(a.featured))
-    if (featuredDelta !== 0) return featuredDelta
-    return 0
-  })
-}

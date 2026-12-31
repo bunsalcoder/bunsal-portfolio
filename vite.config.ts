@@ -1,7 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
@@ -111,5 +110,5 @@ function localStaticAssets(): Plugin {
 
 export default defineConfig({
   base: basePath,
-  plugins: [react(), tailwindcss(), localStaticAssets()],
+  plugins: [react(), localStaticAssets()],
 })

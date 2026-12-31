@@ -4,7 +4,7 @@ const PORT = Number(process.env.SMOKE_PORT ?? 4173)
 const BASE_URL = `http://127.0.0.1:${PORT}`
 
 /**
- * BUNSAL OS smoke suite (BUN-031).
+ * Portfolio smoke suite.
  * Runs against the local production build via `vite preview`.
  */
 export default defineConfig({

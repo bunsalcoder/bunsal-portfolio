@@ -103,7 +103,7 @@ test('the pier greeting cycles and stays out of dialogs and free orbit', async (
   await expect(speech).toBeHidden()
 })
 
-test('visitors without WebGL can navigate and switch to the OS portfolio', async ({ page }) => {
+test('visitors without WebGL can still navigate the portfolio', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
@@ -116,6 +116,6 @@ test('visitors without WebGL can navigate and switch to the OS portfolio', async
   await expect(page.locator('.island-stage.still')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Free Orbit' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Menu' }).click()
-  await page.getByRole('link', { name: 'Bunsal OS' }).click()
-  await expect(page.locator('.os-desktop')).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'About', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'About me' })).toBeVisible()
 })

@@ -1,12 +1,8 @@
-# BUNSAL OS
+# Bunsal Portfolio
 
-Personal developer portfolio presented as an interactive desktop operating system simulation.
+Personal developer portfolio presented as an interactive 3D island. Visitors tour landmarks for About, Skills, Projects, Experience, Résumé, and Contact, with day/night lighting, free orbit, and a searchable menu.
 
-Open apps from the dock or side navigation, manage windows (focus, minimize, maximize, resize, show desktop), switch themes and accents in System Settings / Control Center, and use desktop interactions such as the context menu, App Switcher, Spotlight search (`Ctrl+K`), and keyboard shortcuts.
-
-**Session vs persisted state:** Theme, accent, wallpaper, dock/widget visibility, motion prefs, brightness, weather location/cache, world-clock cities, calendar events, and Focus Timer preferences/session state persist in `localStorage`. Window positions, sizes, open/minimized/maximized state, and stacking order are session-only — a reload opens a clean desktop. Within a visit, move/resize/minimize/maximize still behave normally and stay clamped to the usable stage.
-
-**Applications:** About Me, Projects, Experience, Tech Stack, Resume, Contact, System Settings.
+**Applications / sections:** About Me, Tech Stack, Projects, Experience, Résumé, Contact.
 
 ---
 
@@ -16,15 +12,9 @@ Open apps from the dock or side navigation, manage windows (focus, minimize, max
 |---|---|
 | UI | React 19 + TypeScript |
 | Build | Vite 8 |
-| Styling | Tailwind CSS 4 |
-| Motion | Motion |
-| Icons | Font Awesome |
+| 3D | Three.js |
+| Icons | Lucide + Font Awesome |
 | Contact delivery | EmailJS (`@emailjs/browser`) |
-| Weather | Open-Meteo (free non-commercial forecast + geocoding) |
-| World Clock | Browser `Intl` + IANA timezones (no API) |
-| Calendar | Local month view + personal events (`localStorage`) |
-| System Monitor | Browser runtime / network / optional JS heap (no fabricated hardware) |
-| Focus Timer | Pomodoro-style focus / break timer (deadline-based, local only) |
 
 Package manager: **npm** (`package-lock.json`).
 
@@ -76,64 +66,8 @@ VITE_EMAILJS_PUBLIC_KEY=
 - Vite embeds `VITE_*` values at **build** time. Set them in CI/CD for production builds; runtime-only env injection on a static host will not update an already-built `dist/`.
 - Restart the dev server after changing env vars (Vite reads them at startup).
 - If any variable is missing, Contact fails honestly with a not-configured state and suggests mailto instead of pretending success.
-- No other application feature flags or API keys are required. Weather uses Open-Meteo without a key.
 
 Template parameters sent by the app: `to_name`, `from_name`, `from_email`, `reply_to`, `subject`, `message`. Keep the EmailJS dashboard template placeholders aligned with those names. Before public traffic, restrict EmailJS allowed origins and review sending limits in the EmailJS dashboard.
-
----
-
-## Weather (Open-Meteo)
-
-The Widget Center weather card uses the free [Open-Meteo](https://open-meteo.com/en/docs) Forecast and Geocoding APIs. **No API key is required.** Open Widget Center from the menu bar grid icon.
-
-- **License:** Open-Meteo’s free API is intended for **non-commercial** use. This portfolio demo qualifies; do not reuse the same client path for a commercial product without Open-Meteo’s commercial terms.
-- **Location:** Visitors choose a city (geocoding search) or allow a **one-time** browser geolocation fix. Coordinates are rounded (~3 decimals) and stored only in `localStorage` (`os-weather`) on the visitor’s device for forecast refresh — they are not sent to any first-party backend.
-- **Units:** Forecasts are requested in metric (°C, km/h, mm). Celsius/Fahrenheit is a display preference under System Settings → Widgets (`weatherTemperatureUnit` in `os-desktop-prefs`).
-- **Refresh:** Successful results are cached locally and refreshed about every 15 minutes while the tab is visible; failed refreshes keep the last valid cache and mark it stale.
-
----
-
-## World Clock
-
-The Widget Center World Clock card shows live local times for pinned cities using the browser’s native `Intl.DateTimeFormat` API and IANA timezone identifiers. **No API key or network request is required.**
-
-- **Defaults:** Phnom Penh, London, New York, Tokyo.
-- **Management:** Add/search curated cities, remove, and reorder on the widget; duplicate IANA zones are blocked.
-- **Persistence:** Visibility and city list live in `os-desktop-prefs` (`showWorldClockWidget`, `worldClockCities`) via System Settings → Widgets.
-- **Updates:** One shared one-second timer (pauses while the tab is hidden; resyncs on return). Offsets follow DST rules from Intl — never hardcoded.
-
----
-
-## Calendar
-
-The Widget Center Calendar card shows a compact local-timezone month grid with optional personal events. **No API or backend is required.** Events are never seeded with fictional appointments.
-
-- **Events:** Title + date required; optional start/end time and notes. Create, edit, and delete from the expanded widget.
-- **Persistence:** Event data lives in a dedicated versioned `os-calendar` key (separate from `os-desktop-prefs`). Visibility is `showCalendarWidget` under System Settings → Widgets.
-- **Dates:** Civil `YYYY-MM-DD` keys in the visitor’s local timezone — no UTC day-shift bugs; leap years and month lengths use native `Date` math.
-- **Reminders:** Optional in-session browser notifications for timed events, only after an explicit “Enable reminders” click. They do **not** fire when the tab is closed (no service worker).
-
----
-
-## System Monitor
-
-The Widget Center System Monitor card surfaces **browser-accessible** runtime and connectivity information only. It does **not** invent CPU, GPU, disk, battery, or physical RAM metrics.
-
-- **Compact view:** Online/offline status, page uptime, optional effective connection type, and JavaScript heap summary when `performance.memory` exists.
-- **Details:** Runtime (uptime, visibility, online), Memory (JS heap used/total — clearly labeled as browser heap, not system RAM), Network (online + Network Information API fields when supported), and Browser environment (name, platform, viewport, pixel ratio).
-- **Lifecycle:** Online/offline, visibility, resize, and connection `change` events; a one-second visibility-aware tick for uptime/heap refresh. Unsupported APIs show Unavailable/Unsupported — never simulated gauges.
-- **Persistence:** Visibility via `showSystemMonitorWidget` in `os-desktop-prefs` (System Settings → Widgets).
-
----
-
-## Focus Timer
-
-The Widget Center Focus Timer card is a Pomodoro-style productivity timer for Focus, Short Break, and Long Break sessions. **No API or backend is required.**
-
-- **Timing:** Deadline-based (not tick subtraction), so remaining time stays accurate after background tab throttling, visibility changes, and reloads.
-- **Sessions:** Only completed Focus sessions are counted. Switching modes or resetting never fabricates history. After four Focus sessions (configurable), a Long Break is recommended.
-- **Persistence:** Versioned `os-focus-timer` store (preferences, stats, active deadline). Visibility via `showFocusTimerWidget` in `os-desktop-prefs` (System Settings → Widgets).
-- **Notifications:** In-app Notification Center alerts on completion. Optional browser alerts only after an explicit permission click, and only while the tab is open.
 
 ---
 
@@ -153,8 +87,8 @@ Public URL after build (when the file was present at build time):
 | GitHub Pages project site | `/bunsal-portfolio/docs/HUL Bunsal - Full-Stack Application.pdf` |
 
 - The plaintext PDF is **intentionally excluded from Git** (entire `docs/` directory is gitignored).
-- It is required for the Resume application in local development and for a complete production deploy.
-- On `npm run build`, Vite’s `localStaticAssets` plugin copies the PDF into `dist/docs/` when the source file exists. Locally, a missing PDF warns and Resume shows an honest unavailable state. Production CI sets `REQUIRE_RESUME_PDF=1` and **fails** if the PDF is missing.
+- It is required for the Résumé panel in local development and for a complete production deploy.
+- On `npm run build`, Vite’s `localStaticAssets` plugin copies the PDF into `dist/docs/` when the source file exists. Locally, a missing PDF warns and Résumé shows an honest unavailable state. Production CI sets `REQUIRE_RESUME_PDF=1` and **fails** if the PDF is missing.
 - **Do not commit** the plaintext CV (`docs/*.pdf`) or `.resume-passphrase.local`.
 - **Verified size (local file):** ~197 KB (`201152` bytes). GitHub Actions secrets are limited to **64 KB** each, so embedding the PDF (or base64) in a repository secret is **not viable**.
 - **CI injection (preferred):** commit encrypted `private/resume.pdf.gpg` and set repository secret `RESUME_PDF_PASSPHRASE`. CI decrypts to `docs/…pdf` before build. Create/update the ciphertext with `npm run encrypt:resume`.
@@ -177,7 +111,6 @@ Public URL after build (when the file was present at build time):
 | `npm run encrypt:resume` | Encrypt `docs/…pdf` → `private/resume.pdf.gpg` for commit |
 | `npm run verify:pages` | Post-build checks for base path, `404.html`, resume, manifest |
 | `npm run smoke` | Production smoke build (dummy EmailJS env) + Playwright suite |
-| `npm run test:unit` | Playwright unit specs under `e2e/unit` |
 | `npm run test:smoke` | Re-run Playwright against an existing `dist/` / preview |
 
 First-time Playwright setup (once per machine): `npx playwright install chromium`.
@@ -201,7 +134,7 @@ First-time Playwright setup (once per machine): `npx playwright install chromium
    ```
    Preview then serves under `http://127.0.0.1:4173/bunsal-portfolio/`.
 5. **Verify:**
-   - **Resume** — PDF loads / downloads at the base-aware `/docs/…` URL.
+   - **Résumé** — PDF loads / downloads at the base-aware `/docs/…` URL.
    - **Contact** — form submits when EmailJS env vars are set; without them, not-configured / mailto path remains honest.
 
 ---
@@ -279,10 +212,6 @@ Or use **Actions → Deploy GitHub Pages → Run workflow** for a manual rebuild
 3. Rebuild and redeploy so asset URLs are root-absolute again.
 4. Keep EmailJS allowed origins updated for the custom domain.
 
-### Asset size notes (GitHub Pages)
-
-Inspected local `public/` (~114 MB). Largest live-wallpaper files are ~11–23 MB (under GitHub’s soft ~100 MB per-file publishing guideline). Total published site size after build is on the order of ~115 MB (under the soft ~1 GB site guideline). Live wallpapers dominate bandwidth; they were **not** deleted or recompressed in this preparation. Revisit separate media hosting only with owner approval.
-
 **PWA:** `manifest.webmanifest` uses relative icon paths and `start_url` / `scope` of `.` so installation metadata works under `/bunsal-portfolio/`. There is **no service worker**.
 
 **SPA fallback:** `dist/404.html` is a copy of `index.html` for GitHub Pages unknown paths. The app has no client-side route tree today; the shell still boots from that fallback.
@@ -298,8 +227,8 @@ Inspected local `public/` (~114 MB). Largest live-wallpaper files are ~11–23 M
 - [ ] `npm run lint` and `npm run build` succeed
 - [ ] Optional: `npm run build:pages` + `npm run verify:pages`
 - [ ] `dist/docs/…pdf` exists after build
-- [ ] `npm run preview` — Resume PDF, Contact configured state, desktop + mobile shells
-- [ ] Optional: `npm run test:unit` / `npm run smoke` (smoke uses dummy EmailJS; does not send real mail)
+- [ ] `npm run preview` — Résumé PDF, Contact configured state, desktop + mobile island
+- [ ] Optional: `npm run smoke` (smoke uses dummy EmailJS; does not send real mail)
 - [ ] GitHub Pages source = GitHub Actions; secrets configured; EmailJS allowed origins updated
 - [ ] Do not commit `docs/`, `.env.local`, or `tmp/`
 
@@ -314,34 +243,20 @@ Edit data modules under `src/data/`:
 - `experience.ts` — roles and timeline
 - `projects.ts` — project cards and details (screenshots under each project’s `details.screenshots`)
 - `skills.ts` — Tech Stack
-- `contact.ts` / `resume.ts` — Contact and Resume copy / document metadata
+- `contact.ts` — Contact copy and form limits
+
+Island landmarks and chapter copy live in `src/island/chapters.ts`.
 
 ---
 
 ## Keyboard shortcuts
 
-Source of truth: `src/os/keyboard.ts` (`OS_SHORTCUTS`), wired by `src/hooks/useOsKeyboardShortcuts.ts`, Spotlight (`useSpotlightSearch`), and the App Switcher. Do not treat this README as ahead of that registry.
-
-Desktop window-management chords apply only at **viewport width ≥ 1024px** (tablet/mobile stay touch-first). Spotlight (`Ctrl+K`) works on all viewports. Behavior can vary by **host OS**, **browser**, **keyboard layout**, **browser extensions**, and whether the **browser tab has focus**. A web app **cannot** reliably override native OS shortcuts or reserved browser commands even when it calls `preventDefault`.
-
-**Shared conditions (window-management chords):** ignored while focus is in an editable field (`input` / `textarea` / `select` / contenteditable), while a shell overlay (menubar panel, popover, dialog, Spotlight) is open, or while the App Switcher is open — except App Switcher Tab chords, which are handled before those checks. `Ctrl` is the primary modifier on non-Apple platforms; `Cmd` (Meta) on Apple.
-
-| Shortcut | Action | Context | Limitations & alternatives |
-|---|---|---|---|
-| **Alt + Tab** / **Shift + Alt + Tab** / **Ctrl + Alt + Tab** | Open or cycle the App Switcher among open apps (including minimized). Release **Alt** to confirm, or click an item. While open: **Enter** / **Space** confirm; arrow keys move selection; **Escape** dismisses. | Desktop ≥1024px; ≥1 open app. Tab chords still work in editable fields. Plain **Ctrl+Tab** / **Cmd+Tab** are left to the browser. | **Host OS often steals Alt+Tab** (sometimes Ctrl+Alt+Tab) before the page sees it — cannot be overridden in-browser. When keys reach the page, Alt+Tab cycles forward, Shift+Alt+Tab backward, and **Ctrl+Alt+Tab** is the in-app fallback. Window blur mid-hold cancels without activating. **Alternatives:** bottom Dock, desktop side-nav icons, click a window. |
-| **Ctrl + K** / **Super + Space** | Open or close Spotlight universal search (apps, projects, navigation, actions). While open: arrow keys move selection; **Enter** opens; **Escape** closes. | All viewports. Ignored while typing in editable fields outside Spotlight. | **Super/Meta+Space is often stolen** by the host OS (system Spotlight / launcher / input source). Prefer **Ctrl+K**, Dock → Search, or the mobile dock Search button. |
-| **Escape** | Dismiss Spotlight, App Switcher, desktop context menu, or menubar popovers. Does **not** close app windows. | Shell overlays / Spotlight / App Switcher. | Rarely intercepted. Close/switch apps via traffic lights or Dock instead. |
-| **Ctrl/Cmd + W** | Close the frontmost visible app window. | Desktop ≥1024px; frontmost app; not in editable / overlay / switcher. | Browsers often close the **browser tab** instead; extensions may bind this too. **Alternatives:** traffic-light close; reopen from Dock. |
-| **Ctrl/Cmd + M** | Minimize the frontmost visible app window. | Same as close. | On macOS, **Cmd+M** commonly minimizes the **browser window**. **Alternatives:** traffic-light minimize; Dock icon toggle on the frontmost app. |
-| **Ctrl/Cmd + Shift + M** | Restore minimized app windows. | Desktop ≥1024px; not in editable / overlay / switcher. | Less often reserved, still subject to focus/extensions. **Alternatives:** Dock or App Switcher. |
-| **Ctrl/Cmd + Shift + F** | Toggle maximize / restore for the frontmost app. | Same as close. | May conflict with browser/extension find or fullscreen-style chords. **Alternative:** traffic-light maximize. |
-| **Ctrl/Cmd + Alt + D** | Toggle Show Desktop (hide / restore windows). | Desktop ≥1024px; not in editable / overlay / switcher. | Some OS/browser/extension chords may still intercept Alt+D-style bindings. **Alternatives:** Dock → Show Desktop; empty-desktop context menu → Show Desktop / Restore Windows. |
-| **Ctrl/Cmd + ,** | Open System Settings (Appearance). | Desktop ≥1024px; not in editable / overlay / switcher. | Often reserved for the **browser’s own Settings**. **Alternatives:** Dock → System Settings; side-nav Settings icon; context menu → System Settings. |
-| **Ctrl + Alt + →** | Switch to the next virtual desktop (wraps). | All viewports; ignored in editable fields. | Uses **Ctrl+Alt** (not Cmd) to reduce macOS Spaces collisions. **Alternatives:** menubar desktop indicator; Mission Control strip. |
-| **Ctrl + Alt + ←** | Switch to the previous virtual desktop (wraps). | Same as next desktop. | Same limitations as next desktop. |
-| **Ctrl + Shift + Alt + N** | Create a new virtual desktop and switch to it. | All viewports; ignored in editable fields; soft max of 9 desktops. | Prefer Mission Control **New** or the menubar workspace menu when the chord is unavailable. |
-
-Virtual desktops persist under `localStorage` key `os-virtual-desktops` (versioned). Window geometry remains session-only; desktop membership is restored on reload. Mission Control lists windows from **all** desktops; the normal desktop stage shows only the active desktop’s windows.
+| Shortcut | Action |
+|---|---|
+| **Arrow keys** | Move to the previous / next island chapter |
+| **Home** | Return to the island overview |
+| **Ctrl/Cmd + K** | Open or close the menu and search |
+| **Escape** | Close a details panel, or exit free orbit |
 
 ---
 
@@ -355,6 +270,4 @@ Virtual desktops persist under `localStorage` key `os-virtual-desktops` (version
 | EmailJS template mismatch | Dashboard placeholders must match `to_name`, `from_name`, `from_email`, `reply_to`, `subject`, `message`. Prefer a portfolio-specific template body (not the EmailJS default footer copy). |
 | Missing resume PDF | Place the real file at `docs/HUL Bunsal - Full-Stack Application.pdf`. Dev serves it via middleware; production build copies it into `dist/docs/`. |
 | Production build failures | Confirm Node 20+, a clean `npm install`, and that `tsc -b` / Vite errors are resolved. A missing PDF warns but does not fail the build. |
-| Alt+Tab opens the host OS switcher, not BUNSAL OS | Expected on many systems — the OS intercepts the chord first. Try **Ctrl+Alt+Tab** when the page has focus, or use the Dock / side-nav. See [Keyboard shortcuts](#keyboard-shortcuts). |
-| Super/Meta+Space does nothing in the browser | Expected — the OS often intercepts it. Use **Ctrl+K** or Dock → Search instead. |
-| Ctrl/Cmd+W closes the browser tab | Expected browser reservation. Use the window traffic-light close control instead. |
+| Island stays on the still fallback | WebGL 2 is unavailable. The tour, menu, and details panels still work. |
