@@ -63,15 +63,11 @@ export const DOCK_MAG = {
   liftPx: 14,
 } as const
 
-/**
- * Font pairing (CSS `--font-*`).
- * Display = Manrope (OFL via Google Fonts); interface = Inter;
- * mono = JetBrains Mono; signature = Caveat.
- */
+/** Primary families for the shared CSS font roles and the OS signature. */
 export const FONT_PAIRING = {
-  sans: 'Inter',
-  display: 'Manrope',
-  mono: 'JetBrains Mono',
+  sans: 'DM Sans',
+  display: 'DM Sans',
+  mono: 'DM Sans',
   signature: 'Caveat',
 } as const
 

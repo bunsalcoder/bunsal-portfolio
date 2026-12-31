@@ -2,10 +2,17 @@ import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import {
   faArrowLeft,
   faArrowRight,
+  faBriefcase,
   faCheck,
-  faChevronDown,
+  faCode,
+  faEnvelope,
   faExternalLink,
+  faFlask,
+  faGlobe,
+  faLayerGroup,
   faMagnifyingGlass,
+  faStar,
+  faTableCellsLarge,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -34,14 +41,22 @@ import MobileProjectsApp from '../mobile/apps/MobileProjectsApp'
 import Window from '../shell/Window'
 
 const ALL = 'all' as const
+const FEATURED = 'featured' as const
 
-type CategoryFilter = typeof ALL | ProjectCategory
+type CategoryFilter = typeof ALL | typeof FEATURED | ProjectCategory
+
+const CATEGORY_ICON: Record<ProjectCategory, typeof faGlobe> = {
+  Frontend: faCode,
+  'Full-Stack': faLayerGroup,
+  'Web Applications': faGlobe,
+  Experiments: faFlask,
+}
 
 function collectCategories(items: Project[]): ProjectCategory[] {
   const order: ProjectCategory[] = [
-    'Web Applications',
     'Frontend',
     'Full-Stack',
+    'Web Applications',
     'Experiments',
   ]
   const present = new Set(items.map((p) => p.category))
@@ -71,51 +86,93 @@ function ProjectCard({
   const accent = PROJECT_ACCENT_CSS[project.accentTone]
 
   return (
-    <button
-      type="button"
-      className="projects-card"
+    <article
+      className="projects-card projects-card--appstore"
       style={{ ['--project-accent' as string]: accent }}
-      onClick={() => onOpen(project.id)}
     >
-      <div className="projects-card-thumb">
-        {thumb ? (
-          <img src={thumb.src} alt={thumb.alt} />
-        ) : (
-          <span className="projects-card-thumb-mark" aria-hidden>
-            {project.name.slice(0, 2).toUpperCase()}
-          </span>
-        )}
-      </div>
-      <div className="projects-card-body">
-        <div className="projects-card-top">
-          <span className="projects-card-category">Public · {project.category}</span>
-          <span className="projects-card-badges">
-            {project.featured ? (
-              <span className="projects-featured">Featured</span>
-            ) : null}
-            {project.verified ? (
-              <span className="projects-verified">
-                <FontAwesomeIcon icon={faCheck} />
-                Verified
+      <button
+        type="button"
+        className="projects-card-hit"
+        onClick={() => onOpen(project.id)}
+      >
+        <div className="projects-card-appstore-row">
+          <div className="projects-card-body">
+            <div className="projects-card-top">
+              <span className="projects-card-category">{project.category}</span>
+              <span className="projects-card-badges">
+                {project.featured ? (
+                  <span className="projects-featured">Featured</span>
+                ) : null}
+                {project.verified ? (
+                  <span className="projects-verified">
+                    <FontAwesomeIcon icon={faCheck} />
+                    Verified
+                  </span>
+                ) : null}
               </span>
-            ) : null}
-          </span>
+            </div>
+            <h3 className="projects-card-title">{project.name}</h3>
+            <p className="projects-card-desc">{project.shortDescription}</p>
+            <div className="projects-card-tags">
+              {project.technologies.slice(0, 4).map((tech) => (
+                <span key={tech} className="projects-tag">
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="projects-card-thumb projects-card-thumb--framed">
+            {thumb ? (
+              <img src={thumb.src} alt={thumb.alt} />
+            ) : (
+              <span className="projects-card-thumb-mark" aria-hidden>
+                {project.name.slice(0, 2).toUpperCase()}
+              </span>
+            )}
+          </div>
         </div>
-        <h3 className="projects-card-title">{project.name}</h3>
-        <p className="projects-card-desc">{project.shortDescription}</p>
-        <div className="projects-card-tags">
-          {project.technologies.slice(0, 4).map((tech) => (
-            <span key={tech} className="projects-tag">
-              {tech}
-            </span>
-          ))}
-        </div>
-        <span className="projects-card-action">
-          View details
+      </button>
+
+      <div className="projects-card-footer-pills">
+        {project.links?.live ? (
+          <a
+            href={project.links.live}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="projects-pill-btn projects-pill-btn--primary"
+          >
+            Live Demo
+          </a>
+        ) : (
+          <button
+            type="button"
+            className="projects-pill-btn projects-pill-btn--primary"
+            onClick={() => onOpen(project.id)}
+          >
+            Inspect
+          </button>
+        )}
+        {project.links?.github ? (
+          <a
+            href={project.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="projects-pill-btn"
+          >
+            Source
+          </a>
+        ) : null}
+        <button
+          type="button"
+          className="projects-card-action-link"
+          onClick={() => onOpen(project.id)}
+        >
+          Details
           <FontAwesomeIcon icon={faArrowRight} />
-        </span>
+        </button>
       </div>
-    </button>
+    </article>
   )
 }
 
@@ -156,21 +213,21 @@ function ProfessionalWorkSection({
             <div>
               <span className="projects-work-label">Role stack</span>
               <div className="projects-work-footer">
-              <div className="projects-card-tags">
-                {item.technologies.map((tech) => (
-                  <span key={tech} className="projects-tag">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              <button
-                type="button"
-                className="projects-jump"
-                onClick={onOpenExperience}
-              >
-                View in Experience
-                <FontAwesomeIcon icon={faArrowRight} />
-              </button>
+                <div className="projects-card-tags">
+                  {item.technologies.map((tech) => (
+                    <span key={tech} className="projects-tag">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="projects-jump"
+                  onClick={onOpenExperience}
+                >
+                  View in Experience
+                  <FontAwesomeIcon icon={faArrowRight} />
+                </button>
               </div>
             </div>
           </li>
@@ -317,7 +374,6 @@ export default function ProjectsApp() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryFilter>(ALL)
   const [technology, setTechnology] = useState<string>(ALL)
-  const [techFiltersOpen, setTechFiltersOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [seenDeepLinkRequestId, setSeenDeepLinkRequestId] = useState<
     number | null
@@ -326,7 +382,6 @@ export default function ProjectsApp() {
   const categories = useMemo(() => collectCategories(projects), [])
   const technologies = useMemo(() => collectTechnologies(projects), [])
 
-  // Skills → Projects deep link: apply valid IDs during render; ignore invalid.
   if (
     projectsDeepLink != null &&
     projectsDeepLink.requestId !== seenDeepLinkRequestId
@@ -338,7 +393,6 @@ export default function ProjectsApp() {
     }
   }
 
-  // Clear the one-shot request after it has been observed.
   useEffect(() => {
     if (!projectsDeepLink) return
     clearProjectsDeepLink()
@@ -347,7 +401,14 @@ export default function ProjectsApp() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     const matched = projects.filter((project) => {
-      if (category !== ALL && project.category !== category) return false
+      if (category === FEATURED && !project.featured) return false
+      if (
+        category !== ALL &&
+        category !== FEATURED &&
+        project.category !== category
+      ) {
+        return false
+      }
       if (technology !== ALL && !project.technologies.includes(technology)) {
         return false
       }
@@ -369,8 +430,6 @@ export default function ProjectsApp() {
   const categoryActive = category !== ALL
   const technologyActive = technology !== ALL
   const filtersActive = categoryActive || technologyActive || queryActive
-  const activeFilterCount =
-    (categoryActive ? 1 : 0) + (technologyActive ? 1 : 0) + (queryActive ? 1 : 0)
 
   const clearFilters = () => {
     setQuery('')
@@ -392,64 +451,131 @@ export default function ProjectsApp() {
     )
   }
 
-  return (
-    <Window id="projects" bodyClassName="flex min-h-0 flex-col overflow-hidden p-0">
-      <div className="projects-shell">
-        <header className="projects-header">
-          <div className="projects-header-copy">
-            <p className="projects-eyebrow">{projectsEyebrow}</p>
-            <h2 className="projects-title">{projectsHeading}</h2>
-            <p className="projects-subtitle">
-              {category === ALL ? projectsSubtitle : publicCategoryFilterNote}
-            </p>
-          </div>
-          <div className="projects-header-aside">
-            <span className="projects-count">
-              {selected
-                ? '1 selected'
-                : `${filtered.length} of ${projects.length} public`}
-            </span>
-            <button
-              type="button"
-              className="projects-jump"
-              onClick={() => openApp('experience')}
-            >
-              Experience
-              <FontAwesomeIcon icon={faArrowRight} />
-            </button>
-            <button
-              type="button"
-              className="projects-jump"
-              onClick={() => openApp('contact')}
-            >
-              Contact
-              <FontAwesomeIcon icon={faArrowRight} />
-            </button>
-          </div>
-        </header>
+  const sidebar = (
+    <div className="projects-sidebar-inner">
+      <div className="projects-sidebar-search">
+        <FontAwesomeIcon
+          icon={faMagnifyingGlass}
+          className="projects-search-icon"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            if (selectedId) setSelectedId(null)
+          }}
+          placeholder="Search projects..."
+          className="projects-search-input"
+          aria-label="Search projects"
+        />
+        {queryActive ? (
+          <button
+            type="button"
+            className="projects-search-clear-btn"
+            aria-label="Clear search"
+            onClick={() => setQuery('')}
+          >
+            <FontAwesomeIcon icon={faXmark} />
+          </button>
+        ) : null}
+      </div>
 
-        {!selected ? (
-          <div className="projects-filters">
-            <div className="projects-filter-toolbar">
-              <div className="projects-search">
-                <FontAwesomeIcon
-                  icon={faMagnifyingGlass}
-                  className="projects-search-icon"
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search by name or description"
-                  className="projects-search-input"
-                  aria-label="Search projects"
-                />
+      <nav className="projects-sidebar-nav" aria-label="Public learning projects">
+        <p className="projects-sidebar-group-label">Discover</p>
+        <button
+          type="button"
+          className={`projects-sidebar-item ${category === ALL ? 'projects-sidebar-item--active' : ''}`}
+          onClick={() => {
+            setSelectedId(null)
+            setCategory(ALL)
+          }}
+        >
+          <FontAwesomeIcon icon={faTableCellsLarge} className="projects-sidebar-icon" />
+          <span>All Projects</span>
+          <span className="projects-sidebar-badge">{projects.length}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`projects-sidebar-item ${category === FEATURED ? 'projects-sidebar-item--active' : ''}`}
+          onClick={() => {
+            setSelectedId(null)
+            setCategory(FEATURED)
+          }}
+        >
+          <FontAwesomeIcon icon={faStar} className="projects-sidebar-icon" />
+          <span>Featured</span>
+        </button>
+
+        <p className="projects-sidebar-group-label">Categories</p>
+        {categories.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={`projects-sidebar-item ${category === item ? 'projects-sidebar-item--active' : ''}`}
+            onClick={() => {
+              setSelectedId(null)
+              setCategory(item)
+            }}
+          >
+            <FontAwesomeIcon
+              icon={CATEGORY_ICON[item]}
+              className="projects-sidebar-icon"
+            />
+            <span>{item}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="projects-sidebar-footer">
+        <button
+          type="button"
+          className="projects-sidebar-jump"
+          onClick={() => openApp('experience')}
+        >
+          <FontAwesomeIcon icon={faBriefcase} />
+          <span>Experience</span>
+        </button>
+        <button
+          type="button"
+          className="projects-sidebar-jump"
+          onClick={() => openApp('contact')}
+        >
+          <FontAwesomeIcon icon={faEnvelope} />
+          <span>Contact</span>
+        </button>
+      </div>
+    </div>
+  )
+
+  return (
+    <Window
+      id="projects"
+      sidebar={sidebar}
+      sidebarClassName="projects-sidebar"
+      bodyClassName="flex min-h-0 flex-col overflow-hidden p-0"
+    >
+      <div className="projects-shell">
+        <div className="projects-main scrollbar-thin">
+          <div className="projects-main-inner">
+            <div className="projects-hero-banner">
+              <div className="projects-hero-banner-copy">
+                <p className="projects-eyebrow">{projectsEyebrow}</p>
+                <h2 className="projects-title">{projectsHeading}</h2>
+                <p className="projects-subtitle">
+                  {category === ALL || category === FEATURED
+                    ? projectsSubtitle
+                    : publicCategoryFilterNote}
+                </p>
               </div>
-              {filtersActive ? (
-                <div className="projects-filter-meta">
-                  <span className="projects-filter-count" aria-live="polite">
-                    {activeFilterCount} active
-                  </span>
+              <div className="projects-hero-banner-meta">
+                <span className="projects-count">
+                  {selected
+                    ? '1 selected'
+                    : `${filtered.length} of ${projects.length} public`}
+                </span>
+                {filtersActive && !selected ? (
                   <button
                     type="button"
                     className="projects-clear"
@@ -458,95 +584,36 @@ export default function ProjectsApp() {
                     <FontAwesomeIcon icon={faXmark} className="mr-1" />
                     Reset
                   </button>
-                </div>
-              ) : null}
-            </div>
-
-            <div
-              className="projects-filter-row projects-filter-row--primary"
-              role="group"
-              aria-label="Public learning projects"
-            >
-              <span className="projects-filter-label">Public</span>
-              <button
-                type="button"
-                className={`projects-chip ${category === ALL ? 'projects-chip--active' : ''}`}
-                onClick={() => setCategory(ALL)}
-              >
-                All
-              </button>
-              {categories.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={`projects-chip ${category === item ? 'projects-chip--active' : ''}`}
-                  onClick={() => setCategory(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-
-            <div className="projects-tech-panel">
-              <div className="projects-tech-summary">
-                <button
-                  type="button"
-                  className={`projects-more-toggle${techFiltersOpen ? ' projects-more-toggle--open' : ''}`}
-                  aria-expanded={techFiltersOpen}
-                  aria-controls="projects-tech-filters"
-                  onClick={() => setTechFiltersOpen((open) => !open)}
-                >
-                  More filters
-                  {technologyActive && !techFiltersOpen ? (
-                    <span className="projects-more-badge">1</span>
-                  ) : null}
-                  <FontAwesomeIcon icon={faChevronDown} aria-hidden />
-                </button>
-                {technologyActive && !techFiltersOpen ? (
-                  <button
-                    type="button"
-                    className="projects-chip projects-chip--tech projects-chip--active"
-                    onClick={() => setTechFiltersOpen(true)}
-                    aria-label={`Technology filter: ${technology}. Expand to change.`}
-                  >
-                    {technology}
-                  </button>
                 ) : null}
               </div>
-
-              {techFiltersOpen ? (
-                <div
-                  id="projects-tech-filters"
-                  className="projects-filter-row projects-filter-row--tech motion-smooth"
-                  role="group"
-                  aria-label="Technology"
-                >
-                  <span className="projects-filter-label">Tech</span>
-                  <button
-                    type="button"
-                    className={`projects-chip projects-chip--tech ${technology === ALL ? 'projects-chip--active' : ''}`}
-                    onClick={() => setTechnology(ALL)}
-                  >
-                    All
-                  </button>
-                  {technologies.map((tech) => (
-                    <button
-                      key={tech}
-                      type="button"
-                      className={`projects-chip projects-chip--tech ${technology === tech ? 'projects-chip--active' : ''}`}
-                      onClick={() => setTechnology(tech)}
-                    >
-                      {tech}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
             </div>
-          </div>
-        ) : null}
 
-        <div className="projects-main scrollbar-thin">
-          <div className="projects-main-inner">
+            {!selected ? (
+              <div
+                className="projects-tech-strip"
+                role="group"
+                aria-label="Technology"
+              >
+                <button
+                  type="button"
+                  className={`projects-chip projects-chip--tech ${technology === ALL ? 'projects-chip--active' : ''}`}
+                  onClick={() => setTechnology(ALL)}
+                >
+                  All stacks
+                </button>
+                {technologies.slice(0, 10).map((tech) => (
+                  <button
+                    key={tech}
+                    type="button"
+                    className={`projects-chip projects-chip--tech ${technology === tech ? 'projects-chip--active' : ''}`}
+                    onClick={() => setTechnology(tech)}
+                  >
+                    {tech}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
             {selected ? (
               <div className="projects-panel motion-smooth">
                 <ProjectDetail
@@ -573,10 +640,6 @@ export default function ProjectsApp() {
               </div>
             ) : (
               <>
-                <ProfessionalWorkSection
-                  items={professionalVisible}
-                  onOpenExperience={() => openApp('experience')}
-                />
                 <section
                   className="projects-public"
                   aria-labelledby="projects-public-heading"
@@ -589,7 +652,7 @@ export default function ProjectsApp() {
                       No public learning projects match these filters.
                     </p>
                   ) : (
-                    <div className="projects-grid motion-smooth">
+                    <div className="projects-grid projects-grid--appstore motion-smooth">
                       {filtered.map((project) => (
                         <ProjectCard
                           key={project.id}
@@ -600,6 +663,11 @@ export default function ProjectsApp() {
                     </div>
                   )}
                 </section>
+
+                <ProfessionalWorkSection
+                  items={professionalVisible}
+                  onOpenExperience={() => openApp('experience')}
+                />
               </>
             )}
           </div>

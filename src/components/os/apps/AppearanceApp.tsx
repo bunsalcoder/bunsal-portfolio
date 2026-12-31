@@ -12,6 +12,9 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import profileDark from '../../../assets/profile.jpg'
+import profileLight from '../../../assets/profile-light.jpg'
+import { site } from '../../../data/site'
 import { ACCENTS } from '../../../os/accents'
 import { OS_SHORTCUTS, type ShortcutDef } from '../../../os/keyboard'
 import { useOsPresentation } from '../../../os/OsPresentationContext'
@@ -35,9 +38,7 @@ import {
   SETTINGS_DETAIL_EVENT,
 } from '../../../os/mobileApps'
 import {
-  CSS_WALLPAPERS,
   LIVE_WALLPAPER_PAIRS,
-  PHOTO_WALLPAPERS,
   WALLPAPER_BY_ID,
   getLiveWallpaperPair,
   getWallpaperMeta,
@@ -52,15 +53,16 @@ const NAV: {
   id: SettingsSectionId
   label: string
   icon: typeof faPalette
+  color: string
 }[] = [
-  { id: 'appearance', label: 'Appearance', icon: faPalette },
-  { id: 'wallpaper', label: 'Wallpaper', icon: faImage },
-  { id: 'desktop', label: 'Desktop', icon: faDesktop },
-  { id: 'dock', label: 'Dock', icon: faTableColumns },
-  { id: 'windows', label: 'Windows', icon: faWindowMaximize },
-  { id: 'widgets', label: 'Widgets', icon: faTableCells },
-  { id: 'keyboard', label: 'Keyboard', icon: faKeyboard },
-  { id: 'about', label: 'About', icon: faCircleInfo },
+  { id: 'appearance', label: 'Appearance', icon: faPalette, color: '#3B82F6' },
+  { id: 'wallpaper', label: 'Wallpaper', icon: faImage, color: '#06B6D4' },
+  { id: 'desktop', label: 'Desktop', icon: faDesktop, color: '#6366F1' },
+  { id: 'dock', label: 'Dock', icon: faTableColumns, color: '#10B981' },
+  { id: 'windows', label: 'Windows', icon: faWindowMaximize, color: '#8B5CF6' },
+  { id: 'widgets', label: 'Widgets', icon: faTableCells, color: '#F59E0B' },
+  { id: 'keyboard', label: 'Keyboard', icon: faKeyboard, color: '#64748B' },
+  { id: 'about', label: 'About', icon: faCircleInfo, color: '#EC4899' },
 ]
 
 const THEMES: { id: ThemePreference; label: string; hint: string }[] = [
@@ -325,19 +327,6 @@ export default function AppearanceApp() {
 
   const sidebar = (
     <div className="settings-sidebar">
-      <div className="settings-sidebar-brand">
-        <span
-          aria-hidden
-          className="type-label inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-hover)] font-bold text-[var(--accent-fg)]"
-        >
-          B
-        </span>
-        <div className="min-w-0">
-          <p className="type-nav font-semibold text-text">System Settings</p>
-          <p className="type-badge text-text-soft">BUNSAL OS</p>
-        </div>
-      </div>
-
       <label className="settings-search">
         <span className="sr-only">Search settings</span>
         <input
@@ -348,6 +337,29 @@ export default function AppearanceApp() {
           className="settings-search-input"
         />
       </label>
+
+      <div className="settings-sidebar-profile">
+        <div className="settings-sidebar-avatar">
+          <img
+            src={profileDark}
+            alt=""
+            aria-hidden
+            className="profile-photo about-avatar-img about-avatar-img--dark"
+          />
+          <img
+            src={profileLight}
+            alt=""
+            aria-hidden
+            className="profile-photo about-avatar-img about-avatar-img--light"
+          />
+        </div>
+        <div className="min-w-0">
+          <p className="type-nav truncate font-semibold text-text">
+            {site.name}
+          </p>
+          <p className="type-badge truncate text-text-soft">BUNSAL OS</p>
+        </div>
+      </div>
 
       <nav className="settings-nav" aria-label="Settings categories">
         {filteredNav.map((item) => {
@@ -362,7 +374,11 @@ export default function AppearanceApp() {
                 active ? 'settings-nav-item--active' : ''
               }`}
             >
-              <span className="settings-nav-icon" aria-hidden>
+              <span
+                className="settings-nav-icon settings-nav-icon--colored"
+                style={{ background: item.color }}
+                aria-hidden
+              >
                 <FontAwesomeIcon icon={item.icon} />
               </span>
               <span>{item.label}</span>
@@ -442,10 +458,6 @@ export default function AppearanceApp() {
       const activePaper = getWallpaperMeta(desktop.wallpaperId)
       let kindHint: string
       switch (activePaper.kind) {
-        case 'css':
-          kindHint =
-            'CSS atmospheres adapt automatically between light and dark themes.'
-          break
         case 'photo':
           kindHint =
             'Photo wallpapers keep a subtle contrast veil so desktop chrome stays readable.'
@@ -464,13 +476,38 @@ export default function AppearanceApp() {
           break
         }
       }
+      const activePreviewSrc =
+        activePaper.src ?? activePaper.posterSrc ?? activePaper.thumbSrc
       content = (
         <SectionFrame
           title="Wallpaper"
-          description="Choose a live wallpaper couple, CSS atmosphere, or curated photographic backdrop."
+          description="Choose a wallpaper couple. Each has a matching light and dark scene."
         >
+          <div className="settings-active-wallpaper-card">
+            <div
+              className="settings-active-wallpaper-screen"
+              style={
+                activePreviewSrc
+                  ? { backgroundImage: `url(${activePreviewSrc})` }
+                  : undefined
+              }
+              aria-hidden
+            >
+              <span className="settings-active-wallpaper-dock" />
+            </div>
+            <div className="settings-active-wallpaper-meta">
+              <p className="settings-active-wallpaper-eyebrow">Active Scene</p>
+              <h4 className="settings-active-wallpaper-title">
+                {activePaper.label}
+              </h4>
+              <p className="settings-active-wallpaper-desc">
+                {activePaper.description}
+              </p>
+            </div>
+          </div>
+
           <div>
-            <p className="settings-group-label">Live</p>
+            <p className="settings-group-label">Wallpapers</p>
             <div className="flex flex-col gap-3">
               {LIVE_WALLPAPER_PAIRS.map((pair) => {
                 const darkPaper = WALLPAPER_BY_ID[pair.dark]
@@ -498,32 +535,6 @@ export default function AppearanceApp() {
                   </div>
                 )
               })}
-            </div>
-          </div>
-          <div>
-            <p className="settings-group-label">Atmospheres</p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {CSS_WALLPAPERS.map((paper) => (
-                <WallpaperThumb
-                  key={paper.id}
-                  paper={paper}
-                  selected={desktop.wallpaperId === paper.id}
-                  onSelect={() => setWallpaper(paper.id)}
-                />
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="settings-group-label">Photography</p>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {PHOTO_WALLPAPERS.map((paper) => (
-                <WallpaperThumb
-                  key={paper.id}
-                  paper={paper}
-                  selected={desktop.wallpaperId === paper.id}
-                  onSelect={() => setWallpaper(paper.id)}
-                />
-              ))}
             </div>
           </div>
           <p className="type-description text-text-muted">

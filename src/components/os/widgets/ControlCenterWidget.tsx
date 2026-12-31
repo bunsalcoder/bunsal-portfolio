@@ -1,6 +1,6 @@
-import { faGear, faSun } from '@fortawesome/free-solid-svg-icons'
+import { faGear } from '@fortawesome/free-solid-svg-icons'
 import { useOsSettings } from '../../../os/OsSettingsContext'
-import { BRIGHTNESS, type ThemePreference } from '../../../os/types'
+import { type ThemePreference } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import UiIcon from '../icons/UiIcon'
 
@@ -12,8 +12,6 @@ const THEMES: { id: ThemePreference; label: string }[] = [
 
 export default function ControlCenterWidget() {
   const {
-    controls,
-    setControl,
     resolvedTheme,
     themePreference,
     setThemePreference,
@@ -26,25 +24,6 @@ export default function ControlCenterWidget() {
       <p className="type-badge font-semibold tracking-wide text-text-soft uppercase">
         Quick Controls
       </p>
-
-      <label className="control-center-slider block">
-        <span className="control-center-slider-label mb-1.5">
-          <UiIcon icon={faSun} size="xs" />
-          Brightness
-          <span className="tabular-nums text-text-soft">
-            {controls.brightness}%
-          </span>
-        </span>
-        <input
-          type="range"
-          min={BRIGHTNESS.min}
-          max={BRIGHTNESS.max}
-          value={controls.brightness}
-          onChange={(e) => setControl('brightness', Number(e.target.value))}
-          className="control-center-range"
-          aria-label="Wallpaper brightness"
-        />
-      </label>
 
       <div>
         <div

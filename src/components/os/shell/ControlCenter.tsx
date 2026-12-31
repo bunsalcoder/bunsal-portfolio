@@ -11,9 +11,7 @@ import {
   faEyeSlash,
   faGear,
   faGlobe,
-  faMoon,
   faPlugCircleXmark,
-  faSun,
   faTableCells,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
@@ -31,7 +29,7 @@ import {
   formatOnline,
   type NetworkReading,
 } from '../../../os/systemMonitor'
-import { BRIGHTNESS, OS_VERSION, type ThemePreference } from '../../../os/types'
+import { OS_VERSION, type ThemePreference } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import UiIcon from '../icons/UiIcon'
 
@@ -102,9 +100,6 @@ export default function ControlCenter({
   const {
     themePreference,
     setThemePreference,
-    resolvedTheme,
-    controls,
-    setControl,
     desktop,
     setDesktop,
     setSettingsSection,
@@ -171,30 +166,6 @@ export default function ControlCenter({
           />
           <BatteryStatusTile battery={battery} />
         </div>
-      </section>
-
-      <section className="control-center-section" aria-label="Brightness">
-        <label className="control-center-slider">
-          <span className="control-center-slider-label">
-            <UiIcon
-              icon={resolvedTheme === 'dark' ? faMoon : faSun}
-              size="xs"
-            />
-            Brightness
-            <span className="tabular-nums text-[var(--cc-text-secondary)]">
-              {controls.brightness}%
-            </span>
-          </span>
-          <input
-            type="range"
-            min={BRIGHTNESS.min}
-            max={BRIGHTNESS.max}
-            value={controls.brightness}
-            onChange={(e) => setControl('brightness', Number(e.target.value))}
-            className="control-center-range"
-            aria-label="Wallpaper brightness"
-          />
-        </label>
       </section>
 
       <section className="control-center-section" aria-label="Appearance">

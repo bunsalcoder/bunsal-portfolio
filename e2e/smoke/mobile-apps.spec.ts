@@ -69,18 +69,18 @@ test.describe('Mobile portfolio apps (BUN-053)', () => {
     await expect(projects.getByRole('heading', { name: 'Selected work' })).toBeVisible()
   })
 
-  test('Experience timeline expands a role', async ({ page }) => {
+  test('Experience switches companies and shows achievements & responsibilities', async ({ page }) => {
     await openMobileApp(page, 'experience')
     const experience = page.locator('[data-os-mobile-app="experience"]')
-    await expect(experience.getByRole('heading', { name: 'Career' })).toBeVisible()
-    const expand = experience.getByRole('button', { name: /Show responsibilities|Hide details/ }).first()
-    if ((await expand.getAttribute('aria-expanded')) !== 'true') {
-      await expand.click()
-    }
-    await expect(expand).toHaveAttribute('aria-expanded', 'true')
+    await expect(experience.getByRole('heading', { name: 'Experience', level: 2 })).toBeVisible()
     await expect(
-      experience.getByRole('heading', { name: /Responsibilities|Technologies used/ }).first(),
+      experience.getByRole('heading', { name: /RESPONSIBILITIES|VERIFIED ACHIEVEMENTS/i }).first(),
     ).toBeVisible()
+    const pills = experience.getByRole('tab')
+    if ((await pills.count()) > 1) {
+      await pills.nth(1).click()
+      await expect(pills.nth(1)).toHaveAttribute('aria-selected', 'true')
+    }
   })
 
   test('Skills categories and related project deep link', async ({ page }) => {

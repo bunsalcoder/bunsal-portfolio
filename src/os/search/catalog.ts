@@ -207,7 +207,7 @@ function actionSearchItems(): SearchItem[] {
       category: 'action',
       title: 'Open Control Center',
       description: 'Quick system controls',
-      keywords: ['control', 'center', 'brightness', 'toggles'],
+      keywords: ['control', 'center', 'toggles'],
       icon: { type: 'fa', icon: faSliders },
       target: { kind: 'action', actionId: 'open-control-center' },
     },

@@ -1,14 +1,14 @@
 import { publicUrl } from './publicUrl'
 
-export type WallpaperKind = 'css' | 'photo' | 'live'
-
-export type CssWallpaperId = 'midnight' | 'cobalt' | 'violet' | 'horizon'
+export type WallpaperKind = 'photo' | 'live'
 
 export type PhotoWallpaperId =
-  | 'photo-abyss'
-  | 'photo-charcoal'
-  | 'photo-violet'
-  | 'photo-horizon'
+  | 'photo-sky-dragon'
+  | 'photo-sky-dragon-light'
+  | 'photo-angkor'
+  | 'photo-angkor-light'
+  | 'photo-aurora'
+  | 'photo-aurora-light'
 
 export type LiveWallpaperId =
   | 'live-midnight-flow'
@@ -16,7 +16,7 @@ export type LiveWallpaperId =
   | 'live-azure-dragon'
   | 'live-celestial-dragon'
 
-export type WallpaperId = CssWallpaperId | PhotoWallpaperId | LiveWallpaperId
+export type WallpaperId = PhotoWallpaperId | LiveWallpaperId
 
 export type WallpaperMeta = {
   id: WallpaperId
@@ -33,67 +33,55 @@ export type WallpaperMeta = {
   posterSrc?: string
 }
 
-/** Official abstract premium wallpapers — CSS atmospheres. */
-export const CSS_WALLPAPERS: WallpaperMeta[] = [
-  {
-    id: 'midnight',
-    label: 'Midnight',
-    description: 'Navy foundation with restrained cobalt depth.',
-    kind: 'css',
-  },
-  {
-    id: 'cobalt',
-    label: 'Cobalt',
-    description: 'Cooler atmosphere with stronger blue presence.',
-    kind: 'css',
-  },
-  {
-    id: 'violet',
-    label: 'Violet Dusk',
-    description: 'Soft violet atmosphere over midnight navy.',
-    kind: 'css',
-  },
-  {
-    id: 'horizon',
-    label: 'Horizon',
-    description: 'Balanced low horizon glow for lighter desks.',
-    kind: 'css',
-  },
-]
-
 /** Curated photographic wallpapers — local optimized JPEGs only. */
 export const PHOTO_WALLPAPERS: WallpaperMeta[] = [
   {
-    id: 'photo-abyss',
-    label: 'Abyss Navy',
-    description: 'Deep navy mist with a soft upper light bloom.',
+    id: 'photo-sky-dragon',
+    label: 'Sky Dragon — Night',
+    description: 'A silver dragon coiling through moonlit clouds above snowy peaks.',
     kind: 'photo',
-    src: publicUrl('/wallpapers/abyss-navy.jpg'),
-    thumbSrc: publicUrl('/wallpapers/abyss-navy-thumb.jpg'),
+    src: publicUrl('/wallpapers/sky-dragon/sky-dragon-dark.webp'),
+    thumbSrc: publicUrl('/wallpapers/sky-dragon/sky-dragon-dark-thumb.webp'),
   },
   {
-    id: 'photo-charcoal',
-    label: 'Charcoal Beam',
-    description: 'Charcoal depth with a muted cobalt light shaft.',
+    id: 'photo-sky-dragon-light',
+    label: 'Sky Dragon — Day',
+    description: 'A pearl-white dragon drifting through bright clouds above snowy peaks.',
     kind: 'photo',
-    src: publicUrl('/wallpapers/charcoal-cobalt.jpg'),
-    thumbSrc: publicUrl('/wallpapers/charcoal-cobalt-thumb.jpg'),
+    src: publicUrl('/wallpapers/sky-dragon/sky-dragon-light.webp'),
+    thumbSrc: publicUrl('/wallpapers/sky-dragon/sky-dragon-light-thumb.webp'),
   },
   {
-    id: 'photo-violet',
-    label: 'Violet Veil',
-    description: 'Quiet violet dusk haze over midnight navy.',
+    id: 'photo-angkor',
+    label: 'Angkor Dusk',
+    description: 'Angkor Wat at blue hour with faint circuit lines — Phnom Penh to production.',
     kind: 'photo',
-    src: publicUrl('/wallpapers/violet-dusk.jpg'),
-    thumbSrc: publicUrl('/wallpapers/violet-dusk-thumb.jpg'),
+    src: publicUrl('/wallpapers/generated/angkor-dawn-dark.jpg'),
+    thumbSrc: publicUrl('/wallpapers/generated/angkor-dawn-dark-thumb.jpg'),
   },
   {
-    id: 'photo-horizon',
-    label: 'Horizon Mist',
-    description: 'Low cobalt horizon glow with generous calm space.',
+    id: 'photo-angkor-light',
+    label: 'Angkor Sunrise',
+    description: 'Angkor Wat at sunrise in pale sky, lilac and gold.',
     kind: 'photo',
-    src: publicUrl('/wallpapers/horizon-mist.jpg'),
-    thumbSrc: publicUrl('/wallpapers/horizon-mist-thumb.jpg'),
+    src: publicUrl('/wallpapers/generated/angkor-dawn-light.jpg'),
+    thumbSrc: publicUrl('/wallpapers/generated/angkor-dawn-light-thumb.jpg'),
+  },
+  {
+    id: 'photo-aurora',
+    label: 'Aurora Flow — Dark',
+    description: 'Silky indigo, blue and magenta light ribbons on deep navy.',
+    kind: 'photo',
+    src: publicUrl('/wallpapers/generated/aurora-flow.jpg'),
+    thumbSrc: publicUrl('/wallpapers/generated/aurora-flow-thumb.jpg'),
+  },
+  {
+    id: 'photo-aurora-light',
+    label: 'Aurora Flow — Light',
+    description: 'Pastel sky, lilac and peach ribbons of soft light.',
+    kind: 'photo',
+    src: publicUrl('/wallpapers/generated/aurora-flow-light.jpg'),
+    thumbSrc: publicUrl('/wallpapers/generated/aurora-flow-light-thumb.jpg'),
   },
 ]
 
@@ -145,25 +133,45 @@ export const LIVE_WALLPAPERS: WallpaperMeta[] = [
   },
 ]
 
-/** All selectable wallpapers (live, CSS, then photo). */
+/** All selectable wallpapers (live, then photo). */
 export const WALLPAPERS: WallpaperMeta[] = [
   ...LIVE_WALLPAPERS,
-  ...CSS_WALLPAPERS,
   ...PHOTO_WALLPAPERS,
 ]
 
 /** Dark ↔ light couples. Theme toggle stays inside the active couple. */
-export type LiveWallpaperPairId = 'flow' | 'dragon'
+export type LiveWallpaperPairId = 'sky-dragon' | 'angkor' | 'aurora' | 'flow' | 'dragon'
 
 export type LiveWallpaperPair = {
   id: LiveWallpaperPairId
   label: string
   description: string
-  dark: LiveWallpaperId
-  light: LiveWallpaperId
+  dark: WallpaperId
+  light: WallpaperId
 }
 
 export const LIVE_WALLPAPER_PAIRS: LiveWallpaperPair[] = [
+  {
+    id: 'sky-dragon',
+    label: 'Sky Dragon',
+    description: 'Dragon over snowy mountains',
+    dark: 'photo-sky-dragon',
+    light: 'photo-sky-dragon-light',
+  },
+  {
+    id: 'angkor',
+    label: 'Angkor',
+    description: 'Angkor Wat with developer circuit lines',
+    dark: 'photo-angkor',
+    light: 'photo-angkor-light',
+  },
+  {
+    id: 'aurora',
+    label: 'Aurora',
+    description: 'Silky flowing light ribbons',
+    dark: 'photo-aurora',
+    light: 'photo-aurora-light',
+  },
   {
     id: 'flow',
     label: 'Flow',
@@ -180,16 +188,16 @@ export const LIVE_WALLPAPER_PAIRS: LiveWallpaperPair[] = [
   },
 ]
 
-/** Fresh-visit default couple — Celestial / Azure Dragon. */
+/** Fresh-visit default couple — Sky Dragon. */
 const DEFAULT_LIVE_PAIR: LiveWallpaperPair =
-  LIVE_WALLPAPER_PAIRS.find((pair) => pair.id === 'dragon') ??
+  LIVE_WALLPAPER_PAIRS.find((pair) => pair.id === 'sky-dragon') ??
   LIVE_WALLPAPER_PAIRS[0]
 
 /** Default couple used when no live pair is active. */
 export const LIVE_WALLPAPER_BY_THEME = {
   dark: DEFAULT_LIVE_PAIR.dark,
   light: DEFAULT_LIVE_PAIR.light,
-} as const satisfies Record<'dark' | 'light', LiveWallpaperId>
+} as const satisfies Record<'dark' | 'light', WallpaperId>
 
 /** Fresh installations start on Celestial Dragon — Light. */
 export const DEFAULT_WALLPAPER: WallpaperId = LIVE_WALLPAPER_BY_THEME.light
@@ -200,7 +208,7 @@ export const WALLPAPER_BY_ID = Object.fromEntries(
 
 const WALLPAPER_IDS = new Set<string>(WALLPAPERS.map((w) => w.id))
 
-const LIVE_PAIR_BY_WALLPAPER_ID = new Map<LiveWallpaperId, LiveWallpaperPair>(
+const LIVE_PAIR_BY_WALLPAPER_ID = new Map<WallpaperId, LiveWallpaperPair>(
   LIVE_WALLPAPER_PAIRS.flatMap((pair) => [
     [pair.dark, pair],
     [pair.light, pair],
@@ -222,7 +230,6 @@ export function isLiveWallpaperId(id: WallpaperId): id is LiveWallpaperId {
 export function getLiveWallpaperPair(
   id: WallpaperId,
 ): LiveWallpaperPair | null {
-  if (!isLiveWallpaperId(id)) return null
   return LIVE_PAIR_BY_WALLPAPER_ID.get(id) ?? null
 }
 
@@ -230,7 +237,7 @@ export function getLiveWallpaperPair(
 export function getLiveWallpaperForTheme(
   theme: 'dark' | 'light',
   currentId?: WallpaperId,
-): LiveWallpaperId {
+): WallpaperId {
   const pair = (currentId ? getLiveWallpaperPair(currentId) : null) ?? DEFAULT_LIVE_PAIR
   return pair[theme]
 }

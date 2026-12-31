@@ -5,6 +5,9 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { useEffect, useState, type ReactNode } from 'react'
+import profileDark from '../../../assets/profile.jpg'
+import profileLight from '../../../assets/profile-light.jpg'
+import { site } from '../../../data/site'
 import { SETTINGS_DETAIL_EVENT } from '../../../os/mobileApps'
 import type { SettingsSectionId } from '../../../os/types'
 import { useWindowManager } from '../../../os/WindowManagerContext'
@@ -14,6 +17,7 @@ export type MobileSettingsNavItem = {
   id: SettingsSectionId
   label: string
   icon: IconDefinition
+  color?: string
 }
 
 type MobileSettingsProps = {
@@ -25,15 +29,10 @@ type MobileSettingsProps = {
   content: ReactNode
   onHome: () => void
   onOpenSwitcher: () => void
-  /** When true, open the current category detail (Control Center deep link). */
   startInDetail?: boolean
   onDetailHandled?: () => void
 }
 
-/**
- * Smartphone-style System Settings: searchable category list + full-width detail.
- * Reuses the same section content and OsSettings persistence as desktop Settings.
- */
 export default function MobileSettings({
   nav,
   query,
@@ -106,6 +105,39 @@ export default function MobileSettings({
             />
           </label>
 
+          <button
+            type="button"
+            className="os-mobile-settings-profile-card"
+            onClick={() => {
+              onSelectSection('about')
+              setShowDetail(true)
+            }}
+          >
+            <div className="os-mobile-settings-profile-avatar">
+              <img
+                src={profileDark}
+                alt=""
+                aria-hidden
+                className="profile-photo os-mapp-avatar-img os-mapp-avatar-img--dark"
+              />
+              <img
+                src={profileLight}
+                alt=""
+                aria-hidden
+                className="profile-photo os-mapp-avatar-img os-mapp-avatar-img--light"
+              />
+            </div>
+            <div className="os-mobile-settings-profile-copy">
+              <span className="os-mobile-settings-profile-name">{site.name}</span>
+              <span className="os-mobile-settings-profile-sub">
+                BUNSAL OS · Appearance &amp; System
+              </span>
+            </div>
+            <span className="os-mobile-settings-row-chevron" aria-hidden>
+              <UiIcon icon={faChevronRight} size="xs" />
+            </span>
+          </button>
+
           <nav
             className="os-mobile-settings-group"
             aria-label="Settings categories"
@@ -122,7 +154,11 @@ export default function MobileSettings({
                   setShowDetail(true)
                 }}
               >
-                <span className="os-mobile-settings-row-icon" aria-hidden>
+                <span
+                  className="os-mobile-settings-row-icon os-mobile-settings-row-icon--tinted"
+                  style={item.color ? { background: item.color } : undefined}
+                  aria-hidden
+                >
                   <UiIcon icon={item.icon} size="sm" />
                 </span>
                 <span className="os-mobile-settings-row-label">{item.label}</span>

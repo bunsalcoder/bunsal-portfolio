@@ -2,8 +2,6 @@ import {
   faDesktop,
   faGear,
   faImage,
-  faMoon,
-  faSun,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { AnimatePresence, motion } from 'motion/react'
@@ -11,7 +9,7 @@ import { useEffect, useRef } from 'react'
 import { useOsReducedMotion } from '../../../hooks/useOsReducedMotion'
 import { osTransition } from '../../../os/motion'
 import { useOsSettings } from '../../../os/OsSettingsContext'
-import { BRIGHTNESS, type ThemePreference } from '../../../os/types'
+import { type ThemePreference } from '../../../os/types'
 import { requestSettingsDetail } from '../../../os/mobileApps'
 import { useWindowManager } from '../../../os/WindowManagerContext'
 import UiIcon from '../icons/UiIcon'
@@ -36,9 +34,6 @@ export default function MobileControlCenter({
   const {
     themePreference,
     setThemePreference,
-    resolvedTheme,
-    controls,
-    setControl,
     setSettingsSection,
   } = useOsSettings()
   const { openApp } = useWindowManager()
@@ -106,29 +101,6 @@ export default function MobileControlCenter({
                 <UiIcon icon={faXmark} size="sm" />
               </button>
             </header>
-
-            <section className="os-mobile-cc-card" aria-label="Brightness">
-              <label className="os-mobile-cc-slider">
-                <span className="os-mobile-cc-slider-label">
-                  <UiIcon
-                    icon={resolvedTheme === 'dark' ? faMoon : faSun}
-                    size="xs"
-                  />
-                  Brightness
-                  <span className="tabular-nums">{controls.brightness}%</span>
-                </span>
-                <input
-                  type="range"
-                  min={BRIGHTNESS.min}
-                  max={BRIGHTNESS.max}
-                  value={controls.brightness}
-                  onChange={(e) =>
-                    setControl('brightness', Number(e.target.value))
-                  }
-                  aria-label="Wallpaper brightness"
-                />
-              </label>
-            </section>
 
             <section className="os-mobile-cc-card" aria-label="Theme">
               <p className="os-mobile-cc-heading">Appearance</p>
