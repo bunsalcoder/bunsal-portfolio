@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Clock3, FileText, Mail, MapPin, Menu, Minus, Moon, Mouse, Orbit, Plus, RotateCcw, Sun, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Clock3, FileText, Mail, MapPin, Menu, Minus, Mouse, Orbit, Plus, RotateCcw, X } from 'lucide-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faGithub, faLinkedinIn } from '@fortawesome/free-brands-svg-icons'
 import { site } from '../data/site'
 import { chapters, islandWidths } from './chapters'
 import type { createScene } from './scene'
 import { Sky } from './Sky'
+import ThemeToggle from './ThemeToggle'
 import './portfolio.css'
 import './landmarks.css'
 
@@ -55,8 +56,11 @@ export default function Portfolio() {
   const [project, setProject] = useState(0)
   const [orbit, setOrbit] = useState(false)
   const [night, setNight] = useState(() => localStorage.getItem('island-theme') === 'night')
+  const [themeSwitching, setThemeSwitching] = useState(false)
   const [status, setStatus] = useState<'loading' | 'live' | 'still'>('loading')
   const canvas = useRef<HTMLCanvasElement>(null)
+  const shell = useRef<HTMLElement>(null)
+  const themeTimer = useRef(0)
   const pins = useRef<HTMLDivElement>(null)
   const intro = useRef<HTMLElement>(null)
   const banner = useRef<HTMLButtonElement>(null)
@@ -152,7 +156,26 @@ export default function Portfolio() {
     }
   }, [panel, orbit])
 
-  return <main className={`portfolio ${night ? 'night' : ''} ${orbit ? 'orbit' : ''}`}
+  function toggleNight(event: { clientX: number; clientY: number }) {
+    const root = shell.current
+    const x = event.clientX || root?.getBoundingClientRect().right || window.innerWidth - 48
+    const y = event.clientY || 42
+    document.documentElement.style.setProperty('--theme-origin-x', `${x}px`)
+    document.documentElement.style.setProperty('--theme-origin-y', `${y}px`)
+    if (root) {
+      root.style.setProperty('--theme-origin-x', `${x}px`)
+      root.style.setProperty('--theme-origin-y', `${y}px`)
+      void root.offsetWidth
+    }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.clearTimeout(themeTimer.current)
+    setThemeSwitching(!reduced)
+    if (!reduced) {
+      themeTimer.current = window.setTimeout(() => setThemeSwitching(false), 1160)
+    }
+    setNight(value => !value)
+  }
+  return <main ref={shell} className={`portfolio ${night ? 'night' : ''} ${orbit ? 'orbit' : ''} ${themeSwitching ? 'theme-switching' : ''}`}
     onTouchStart={e => { swipe.current = [e.touches[0].clientX, e.touches[0].clientY] }}
     onTouchEnd={e => {
       if (panel !== null || orbit || e.touches.length) return
@@ -160,9 +183,13 @@ export default function Portfolio() {
       const dy = swipe.current[1] - e.changedTouches[0].clientY
       if (Math.max(Math.abs(dx), Math.abs(dy)) > 55) visit(chapter + Math.sign(Math.abs(dx) > Math.abs(dy) ? dx : dy))
     }}>
-    <Sky />
+    <div className="sky-stack" aria-hidden="true">
+      <div className="sky-layer sky-layer--day"><Sky idPrefix="sky-day" /></div>
+      <div className="sky-layer sky-layer--night"><Sky idPrefix="sky-night" /></div>
+    </div>
     <div className={`island-stage ${status}${wide ? ' wide' : ''}`}>
       <canvas ref={canvas} aria-label="Interactive island with six portfolio landmarks" />
+      {status !== 'live' ? <div className="island-still-night" aria-hidden="true" /> : null}
       <div className="roof-marker" ref={marker} aria-hidden="true" style={{ '--place': current.color } as CSSProperties}/>
       <div className="host-speech" ref={speech} aria-hidden="true">
         {status === 'live' && !orbit && panel === null && (!chapter || wide) &&
@@ -196,8 +223,8 @@ export default function Portfolio() {
           onClick={() => choose(i)}>{label}</button>)}
       </nav>
       <div className="tools">
-        <button className="glass round" onClick={() => setNight(!night)} aria-label={night ? 'Switch To Day' : 'Switch To Night'}>
-          {night ? <Sun /> : <Moon />}
+        <button className="glass round" onClick={toggleNight} aria-label={night ? 'Switch To Day' : 'Switch To Night'}>
+          <ThemeToggle night={night} />
         </button>
         <button className="menu" onClick={() => setPanel(0)} title="Menu and search (⌘/Ctrl K)">Menu <Menu size={18}/></button>
       </div>

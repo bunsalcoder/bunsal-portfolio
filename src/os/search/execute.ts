@@ -1,11 +1,12 @@
 import { MISSION_CONTROL_OPEN_EVENT } from '../missionControl'
+import type { ThemeChangeSource } from '../../hooks/useTheme'
 import type { AppId, SettingsSectionId, ThemePreference } from '../types'
 import type { SearchActionId, SearchItem, SearchTarget } from './types'
 
 export type SpotlightExecuteDeps = {
   openApp: (id: AppId, options?: { projectId?: string }) => void
   setSettingsSection: (section: SettingsSectionId) => void
-  setThemePreference: (pref: ThemePreference) => void
+  setThemePreference: (pref: ThemePreference, origin?: ThemeChangeSource) => void
   toggleShowDesktop: () => void
   openWidgetCenter: () => void
   openNotificationCenter: () => void

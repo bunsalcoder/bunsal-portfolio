@@ -51,10 +51,15 @@ export const MOTION = {
   normal: 200,
   smooth: 280,
   theme: 300,
+  /** Circular light/dark reveal. */
+  themeReveal: 1100,
 } as const
 
 /** Matches `--ease-out` — timed ease-out only (no spring physics). */
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const
+
+/** Softer curve so the theme wipe stays visible across the full reveal. */
+export const EASE_THEME_REVEAL = [0.33, 0, 0.2, 1] as const
 
 /** Dock magnification curve (desktop only). */
 export const DOCK_MAG = {

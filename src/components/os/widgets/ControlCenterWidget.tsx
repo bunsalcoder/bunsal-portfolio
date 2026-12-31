@@ -36,7 +36,7 @@ export default function ControlCenterWidget() {
               key={theme.id}
               type="button"
               aria-pressed={themePreference === theme.id}
-              onClick={() => setThemePreference(theme.id)}
+              onClick={(event) => setThemePreference(theme.id, event)}
               className={`control-center-theme-btn ${
                 themePreference === theme.id
                   ? 'control-center-theme-btn--active'
