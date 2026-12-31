@@ -86,7 +86,7 @@ export const experience: ExperienceItem[] = [
       src: publicUrl('/experience/infinity.png'),
       alt: 'Infinity Information & App Dev logo',
     },
-    position: 'Full-Stack Developer',
+    position: 'Full-Stack Engineer',
     period: 'Dec 2023 — Jun 2025',
     startMonth: '2023-12',
     endMonth: '2025-06',

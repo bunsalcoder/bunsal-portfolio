@@ -3,6 +3,7 @@ export function Sky({ idPrefix = 'sky' }: { idPrefix?: string }) {
   const cloud = `${idPrefix}-cloud`
   const bird = `${idPrefix}-bird`
   const sparkle = `${idPrefix}-sparkle`
+  const wave = `${idPrefix}-wave`
 
   return <div className="sky" aria-hidden="true">
     <svg viewBox="0 0 1440 900" preserveAspectRatio="none" width="100%" height="100%">
@@ -16,6 +17,11 @@ export function Sky({ idPrefix = 'sky' }: { idPrefix?: string }) {
         </g>
         <path id={bird} d="M0 0Q10 0 14 8Q18 0 31 -2Q20 2 15 12Q9 4 0 0" />
         <path id={sparkle} d="M0 -9Q1 -1 7 0Q1 1 0 9Q-1 1 -7 0Q-1 -1 0 -9"/>
+        <g id={wave}>
+          <path fill="currentColor" opacity=".32" d="M-112 3C-68 5 -50 -15 -8 -10S51 10 111 1Q70 14 19 6T-45 2Q-78 9 -112 3"/>
+          <path d="M-92 2C-56 0 -49 -15 -8 -11Q13 -9 38 1C-28 -16 -47 2 -92 2M46 3Q72 6 97 2Q75 10 46 3"/>
+          <path opacity=".65" d="M-52 9Q-23 3 5 9Q-23 7 -52 9M14 10l22 2 -14 1Z"/>
+        </g>
       </defs>
       <g className="clouds">
         <use href={`#${cloud}`} x="-155" y="130"/>
@@ -40,13 +46,28 @@ export function Sky({ idPrefix = 'sky' }: { idPrefix?: string }) {
       <g className="stars" fill="white">
         {Array.from({ length: 92 }, (_, i) => <circle key={i} cx={i * 433.12 % 1440} cy={(i ** 2 * 9.84) % 330} r={i % 3 * .6 + .36}/>)}
       </g>
-      <g className="ripples" fill="white">
-        {Array.from({ length: 320 }, (_, i) => {
-          const x = (i * 756.27) % 1480 - 20
-          const y = 369 + (i ** 2 * 59.47) % 550
-          return i % 17 === 0 ? <use key={i} href={`#${sparkle}`} x={x} y={y}/> :
-            <ellipse key={i} cx={x} cy={y} rx={3 + i % 21} ry={.5 + (y - 366) / 450} opacity={.18 + i % 7 * .089}/>
+      <g className="sea" fill="white">
+        {/* Foreshorten the distant rows, including how far each crest travels. */}
+        {Array.from({ length: 80 }, (_, i) => {
+          const row = Math.floor(i / 8)
+          const depth = (row + (i * .618 % 1)) / 10
+          const x = (i % 8) * 195 + (row * 117 + i * 37) % 165 - 85
+          const y = 376 + 510 * depth ** 1.4
+          const width = .46 + .5 * depth + i % 3 * .14
+          return <g key={i} transform={`translate(${x} ${y}) scale(${width} ${.22 + depth})`}>
+            <use className="sea-wave" href={`#${wave}`} style={{
+              animationDelay: `${-(i * 1.73 % 7)}s`, animationDuration: `${4.6 + i % 5 * .47}s`,
+            }}/>
+          </g>
         })}
+        <g className="ripples">
+          {Array.from({ length: 240 }, (_, i) => {
+            const x = (i * 756.27) % 1480 - 20
+            const y = 375 + (i ** 2 * 59.47) % 550
+            return i % 17 === 0 ? <use key={i} className="glint" href={`#${sparkle}`} x={x} y={y}/> :
+              <ellipse key={i} cx={x} cy={y} rx={3 + i % 21} ry={.5 + (y - 366) / 450} opacity={.18 + i % 7 * .089}/>
+          })}
+        </g>
       </g>
     </svg>
   </div>

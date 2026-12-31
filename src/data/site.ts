@@ -3,7 +3,7 @@ import { publicUrl } from '../lib/publicUrl'
 export const site = {
   name: 'Bunsal',
   fullName: 'Bunsal',
-  role: 'Full-Stack Developer',
+  role: 'Full-Stack Engineer',
   email: 'hul.bunsal@gmail.com',
   location: 'Based in Phnom Penh, Cambodia',
   locationShort: 'Phnom Penh',
@@ -18,7 +18,7 @@ export const site = {
   tagline:
     'I build web applications end to end: backend services, product interfaces, realtime features, and business systems.',
   summary:
-    'Full-stack developer in Phnom Penh. Work covers Java and Spring Boot services, Node.js and Laravel APIs, and product UI in React, Next.js, Vue, and Nuxt — including WebSocket multiplayer, scheduled jobs, and payment or third-party integrations.',
+    'Full-stack engineer in Phnom Penh. Work covers Java and Spring Boot services, Node.js and Laravel APIs, and product UI in React, Next.js, Vue, and Nuxt — including WebSocket multiplayer, scheduled jobs, and payment or third-party integrations.',
   /**
    * Professional profile destinations. Only non-empty values are shown in UI.
    * LinkedIn share/utm query params stripped.

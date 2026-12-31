@@ -75,14 +75,17 @@ body:has(.portfolio.theme-switching) { transition: background-color 1.1s cubic-b
 .birds { animation: drift 17s ease-in-out infinite alternate-reverse; }
 .horizon { color: #5eb8ce; }
 .stars { opacity: 0; }
-.ripples { opacity: .84; animation: drift 14s ease-in-out infinite alternate; }
-.ripples use { animation: shine 3s ease-in-out infinite alternate; }
-.ripples use:nth-child(odd) { animation-delay: -2.1s; }
+.sea { color: #038eae; opacity: .88; }
+.sea-wave { opacity: .48; animation: roll-wave linear infinite; }
+.ripples { opacity: .68; animation: drift 9s ease-in-out infinite alternate; }
+.glint { animation: shine 3s ease-in-out infinite alternate; }
+.glint:nth-child(odd) { animation-delay: -2.1s; }
 .sky-layer--night .sky {
   background: linear-gradient(#0b1935, #294579 27%, #a48bb2 40.5%, #2e689f 41%, #154779 65%, #0e2a50);
   --mist: #0c2342;
 }
-.sky-layer--night .clouds, .sky-layer--night .ripples { opacity: .17; }
+.sky-layer--night .clouds { opacity: .17; }
+.sky-layer--night .sea { color: #67cfff; opacity: .32; }
 .sky-layer--day .stars { opacity: 0; }
 .sky-layer--night .stars { opacity: 1; }
 .sky-layer--night .horizon { color: #1e3960; }
@@ -221,6 +224,12 @@ body:has(.portfolio.theme-switching) { transition: background-color 1.1s cubic-b
 .orbit-tip span { margin: 0 14px 0 8px; }
 @media (max-width: 1100px) { .orbit-tip span { display: none; } }
 @keyframes drift { to { transform: translateX(28px); } }
+@keyframes roll-wave {
+  0% { transform: translate(-38px, -16px) scale(.45, .12); opacity: 0; }
+  32% { transform: translate(-14px, 6px) scale(.85, .85); opacity: .75; }
+  52% { transform: translate(2px, 20px) scale(1, 1); opacity: 1; }
+  100% { transform: translate(40px, 54px) scale(1.24, .08); opacity: 0; }
+}
 @keyframes shine { from { opacity: .17; } to { opacity: .95; } }
 @keyframes appear { from { opacity: 0; transform: translateY(10px); } }
 
@@ -246,11 +255,13 @@ body:has(.portfolio.theme-switching) { transition: background-color 1.1s cubic-b
   .portfolio .round, .portfolio .menu { height: 41px; font-size: 13px; }
   .portfolio .round { width: 41px; }
   .portfolio .menu { padding-inline: 16px; gap: 6px; }
-  .sky-stack, .sky-layer, .sky { height: 76%; }
+  .sky-stack { height: 56%; }
   .portfolio { background: #edfafa; }
   .portfolio.night { background: #0c2342; }
-  .sky::after { background: linear-gradient(transparent 51%, var(--mist) 96%); }
-  .sky::before { position: absolute; content: ''; inset: 98% 0 -45%; background: linear-gradient(var(--mist), transparent); }
+  .sky-layer--day .sky { --mist: #edfafa; }
+  .sky::after { background: linear-gradient(transparent 69%, var(--mist) 99%); }
+  .orbit .sky-stack { height: 88%; }
+  .orbit .sky::after { opacity: 1; }
   .island-stage { top: 6.5%; height: 46%; }
   .island-stage:not(.live)::before, .island-stage:not(.live) .island-still-night, .still .map-pins { left: 50%; top: 55.5%; width: min(100%, 66dvh); }
   .orbit .island-stage { height: 73%; }
