@@ -3,11 +3,11 @@
  * Reuses MOTION / EASE_OUT from designTokens — ease-out only, no springs.
  */
 
-import { EASE_OUT, MOTION } from './designTokens'
+import { EASE_OUT, EASE_THEME_REVEAL, MOTION } from './designTokens'
 
-export { EASE_OUT, MOTION }
+export { EASE_OUT, EASE_THEME_REVEAL, MOTION }
 
-export type MotionSpeed = 'fast' | 'normal' | 'smooth' | 'theme'
+export type MotionSpeed = 'fast' | 'normal' | 'smooth' | 'theme' | 'themeReveal'
 
 /** Timed ease-out transitions keyed by duration token. */
 export const motionTransition = {
@@ -16,6 +16,7 @@ export const motionTransition = {
   normal: { duration: MOTION.normal / 1000, ease: EASE_OUT } as const,
   smooth: { duration: MOTION.smooth / 1000, ease: EASE_OUT } as const,
   theme: { duration: MOTION.theme / 1000, ease: EASE_OUT } as const,
+  themeReveal: { duration: MOTION.themeReveal / 1000, ease: EASE_THEME_REVEAL } as const,
 }
 
 /** Window open / close / minimize / restore. */

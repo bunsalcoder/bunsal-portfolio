@@ -12,6 +12,7 @@ test.describe('Motion system', () => {
     expect(MOTION.normal).toBe(200)
     expect(MOTION.smooth).toBe(280)
     expect(MOTION.theme).toBe(300)
+    expect(MOTION.themeReveal).toBe(1100)
   })
 
   test('EASE_OUT is a timed ease-out curve (no spring)', () => {

@@ -115,7 +115,7 @@ export default function MobileControlCenter({
                         ? ' os-mobile-cc-theme--active'
                         : ''
                     }`}
-                    onClick={() => setThemePreference(theme.id)}
+                    onClick={(event) => setThemePreference(theme.id, event)}
                   >
                     {theme.label}
                   </button>

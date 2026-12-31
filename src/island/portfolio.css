@@ -1,4 +1,10 @@
+:root {
+  --theme-origin-x: calc(100% - 48px);
+  --theme-origin-y: 42px;
+}
 body { margin: 0; background: #cceffd; }
+body:has(.portfolio.night) { background: #112642; }
+body:has(.portfolio.theme-switching) { transition: background-color 1.1s cubic-bezier(.33, 0, .2, 1); }
 .portfolio {
   --ink: #102843;
   --muted: #38556a;
@@ -45,9 +51,17 @@ body { margin: 0; background: #cceffd; }
   box-shadow: 0 5px 18px #1649660c; backdrop-filter: blur(18px);
 }
 .portfolio .glass:is(button, a):hover { background: var(--panel); box-shadow: 0 5px 16px #16496619; }
-.sky, .sky::after, .island-stage, .island-stage canvas, .map-pins { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky-stack, .sky-layer, .sky, .sky::after, .island-stage, .island-stage canvas, .map-pins { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky-stack { z-index: -2; pointer-events: none; }
+.sky-layer--night {
+  clip-path: circle(0px at var(--theme-origin-x, calc(100% - 48px)) var(--theme-origin-y, 42px));
+  transition: clip-path 1.1s cubic-bezier(.33, 0, .2, 1);
+}
+.portfolio.night .sky-layer--night {
+  clip-path: circle(150vmax at var(--theme-origin-x, calc(100% - 48px)) var(--theme-origin-y, 42px));
+}
 .sky {
-  z-index: -2; pointer-events: none;
+  pointer-events: none;
   background: linear-gradient(#99d9fb, #e5f8ff 36%, #fffbe5 40.5%, #9ee4ef 41%, #66d7e8 66%, #90e7e6);
   --mist: #f5fbff;
 }
@@ -64,13 +78,41 @@ body { margin: 0; background: #cceffd; }
 .ripples { opacity: .84; animation: drift 14s ease-in-out infinite alternate; }
 .ripples use { animation: shine 3s ease-in-out infinite alternate; }
 .ripples use:nth-child(odd) { animation-delay: -2.1s; }
-.night .sky {
+.sky-layer--night .sky {
   background: linear-gradient(#0b1935, #294579 27%, #a48bb2 40.5%, #2e689f 41%, #154779 65%, #0e2a50);
   --mist: #0c2342;
 }
-.night .clouds, .night .ripples { opacity: .17; }
-.night .stars { opacity: 1; }
-.night .horizon { color: #1e3960; }
+.sky-layer--night .clouds, .sky-layer--night .ripples { opacity: .17; }
+.sky-layer--day .stars { opacity: 0; }
+.sky-layer--night .stars { opacity: 1; }
+.sky-layer--night .horizon { color: #1e3960; }
+.portfolio.theme-switching,
+.portfolio.theme-switching .glass,
+.portfolio.theme-switching .pin,
+.portfolio.theme-switching .intro,
+.portfolio.theme-switching .intro h2,
+.portfolio.theme-switching .intro p,
+.portfolio.theme-switching footer,
+.portfolio.theme-switching .brand,
+.portfolio.theme-switching nav,
+.portfolio.theme-switching .chapter {
+  transition: color 1.1s cubic-bezier(.33, 0, .2, 1), background-color 1.1s cubic-bezier(.33, 0, .2, 1),
+    border-color 1.1s cubic-bezier(.33, 0, .2, 1), box-shadow 1.1s cubic-bezier(.33, 0, .2, 1);
+}
+.island-theme-toggle { display: block; overflow: visible; }
+.island-theme-toggle__rays, .island-theme-toggle__core, .island-theme-toggle__bite {
+  transform-box: fill-box; transform-origin: center;
+  transition: transform 1.1s cubic-bezier(.33, 0, .2, 1), opacity 1.1s cubic-bezier(.33, 0, .2, 1);
+}
+.island-theme-toggle__bite { transform: translate(-8px, 7px) scale(.18); }
+.island-theme-toggle--night .island-theme-toggle__rays { opacity: 0; transform: rotate(-48deg) scale(.35); }
+.island-theme-toggle--night .island-theme-toggle__core { transform: scale(1.18); }
+.island-theme-toggle--night .island-theme-toggle__bite { transform: none; }
+.island-still-night {
+  display: none;
+  clip-path: circle(0px at var(--theme-origin-x, calc(100% - 48px)) var(--theme-origin-y, 42px));
+  transition: clip-path 1.1s cubic-bezier(.33, 0, .2, 1);
+}
 .island-stage { z-index: -1; }
 .island-stage canvas { touch-action: none; }
 .live .pin { --stem: 15px; left: 0; top: 0; will-change: translate; }
@@ -86,7 +128,16 @@ body { margin: 0; background: #cceffd; }
   width: min(70%, 133vh); height: auto; aspect-ratio: 16 / 11;
 }
 .island-stage:not(.live)::before { content: ''; background: url('/island-day.webp') center / contain no-repeat; }
-.night .island-stage:not(.live)::before { background-image: url('/island-night.webp'); }
+.island-stage:not(.live) .island-still-night {
+  display: block;
+  position: absolute; inset: 54.7% auto auto 64.4%; translate: -50% -50%;
+  width: min(70%, 133vh); height: auto; aspect-ratio: 16 / 11;
+  background: url('/island-night.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+.portfolio.night .island-still-night {
+  clip-path: circle(150vmax at var(--theme-origin-x, calc(100% - 48px)) var(--theme-origin-y, 42px));
+}
 .still canvas { display: none; }
 .still .pin { translate: -50% calc(-100% - 15px) !important; }
 .still .pin:nth-child(1) { left: 23% !important; top: 36% !important; }
@@ -195,13 +246,13 @@ body { margin: 0; background: #cceffd; }
   .portfolio .round, .portfolio .menu { height: 41px; font-size: 13px; }
   .portfolio .round { width: 41px; }
   .portfolio .menu { padding-inline: 16px; gap: 6px; }
-  .sky { height: 76%; }
+  .sky-stack, .sky-layer, .sky { height: 76%; }
   .portfolio { background: #edfafa; }
   .portfolio.night { background: #0c2342; }
   .sky::after { background: linear-gradient(transparent 51%, var(--mist) 96%); }
   .sky::before { position: absolute; content: ''; inset: 98% 0 -45%; background: linear-gradient(var(--mist), transparent); }
   .island-stage { top: 6.5%; height: 46%; }
-  .island-stage:not(.live)::before, .still .map-pins { left: 50%; top: 55.5%; width: min(100%, 66dvh); }
+  .island-stage:not(.live)::before, .island-stage:not(.live) .island-still-night, .still .map-pins { left: 50%; top: 55.5%; width: min(100%, 66dvh); }
   .orbit .island-stage { height: 73%; }
   .orbit-tip { bottom: 11%; width: max-content; max-width: 90%; font-size: 12px; }
   .portfolio .pin { width: 31px; height: 31px; translate: -50% calc(-100% - 8px); }

@@ -83,6 +83,7 @@ test.describe('Motion system & reduced motion', () => {
         normal: ms('--duration-normal'),
         smooth: ms('--duration-smooth'),
         theme: ms('--duration-theme'),
+        themeReveal: ms('--duration-theme-reveal'),
         ease: style.getPropertyValue('--ease-out').trim(),
       }
     })
@@ -91,6 +92,7 @@ test.describe('Motion system & reduced motion', () => {
     expect(tokens.normal).toBe(200)
     expect(tokens.smooth).toBe(280)
     expect(tokens.theme).toBe(300)
+    expect(tokens.themeReveal).toBe(1100)
     expect(tokens.ease).toContain('cubic-bezier')
   })
 })

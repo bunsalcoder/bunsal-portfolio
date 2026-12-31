@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BUNSAL — Full-Stack Developer | Interactive 3D Voxel World</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans (Display), Inter (Editorial UI), JetBrains Mono (Index & Code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 & Lucide Icons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — HARU DAYLIGHT (DEFAULT) & NIGHTTIME VOXEL MODE
+       ========================================================================== */
+    :root,
+    :root[data-theme="light"] {
+      --bg-sky: #E7F3FF;
+      --surface-card: rgba(255, 255, 255, 0.90);
+      --surface-solid: #FFFFFF;
+      --surface-subtle: #F4F7FB;
+      --surface-pill: rgba(255, 255, 255, 0.84);
+      --border-soft: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-ink: #18212F;
+      --text-muted: #556275;
+      --text-faint: #8A96A8;
+      --accent-coral: #FF5A5F;
+      --accent-indigo: #4F46E5;
+      --accent-sky: #0EA5E9;
+      --accent-mint: #10B981;
+      --accent-amber: #F59E0B;
+      --shadow-card: 0 24px 60px -16px rgba(24, 33, 47, 0.14), 0 4px 14px -4px rgba(24, 33, 47, 0.06);
+      --shadow-pill: 0 10px 28px -8px rgba(24, 33, 47, 0.12);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-sky: #0B1222;
+      --surface-card: rgba(16, 24, 42, 0.86);
+      --surface-solid: #10182A;
+      --surface-subtle: rgba(255, 255, 255, 0.05);
+      --surface-pill: rgba(16, 24, 42, 0.78);
+      --border-soft: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-ink: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-faint: #64748B;
+      --accent-coral: #FF6B6B;
+      --accent-indigo: #6366F1;
+      --accent-sky: #38BDF8;
+      --accent-mint: #34D399;
+      --accent-amber: #FBBF24;
+      --shadow-card: 0 28px 70px -16px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --shadow-pill: 0 14px 32px -8px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-sky);
+      color: var(--text-ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.55s ease, color 0.3s ease;
+    }
+
+    /* ==========================================================================
+       2. 3D VOXEL CANVAS & INTERACTIVE CURSOR
+       ========================================================================== */
+    #voxel-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #voxel-canvas:active { cursor: grabbing; }
+
+    /* ==========================================================================
+       3. HARU-INSPIRED EDITORIAL SURFACES & MOTION
+       ========================================================================== */
+    .haru-card {
+      background: var(--surface-card);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+    }
+
+    .haru-pill {
+      background: var(--surface-pill);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-pill);
+    }
+
+    .haru-subcard {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .haru-subcard:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    /* Chapter Info Card Transition */
+    #chapter-card {
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #chapter-card.is-switching {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+    #chapter-card.is-hidden-orbit {
+      opacity: 0;
+      transform: translateY(24px);
+      pointer-events: none;
+    }
+
+    /* Signature "More →" Pill Button Animation */
+    .more-btn .arrow-circle {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .more-btn:hover .arrow-circle {
+      transform: translateX(4px);
+    }
+
+    /* Floating 3D Landmark Badges (Projected over Voxel Buildings) */
+    .voxel-pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+    .voxel-pin:hover {
+      transform: translate(-50%, -115%) scale(1.08);
+    }
+
+    /* Editorial Drawer / Modal Slide Transition */
+    #detail-modal {
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    #detail-modal.modal-closed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #detail-panel {
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #detail-modal.modal-closed #detail-panel {
+      transform: translateY(32px) scale(0.98);
+    }
+
+    /* Full-Screen Menu Overlay (haru-ni Style) */
+    #menu-overlay {
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s ease;
+    }
+    #menu-overlay.menu-closed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Loading Screen Bouncing Voxel Cubes */
+    @keyframes voxelHop {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      45% { transform: translateY(-14px) scaleY(1.08); }
+      75% { transform: translateY(0) scaleY(0.9); }
+    }
+    .voxel-hop-1 { animation: voxelHop 0.9s infinite cubic-bezier(0.45, 0, 0.55, 1) 0s; }
+    .voxel-hop-2 { animation: voxelHop 0.9s infinite cubic-bezier(0.45, 0, 0.55, 1) 0.14s; }
+    .voxel-hop-3 { animation: voxelHop 0.9s infinite cubic-bezier(0.45, 0, 0.55, 1) 0.28s; }
+
+    #loader-screen {
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #loader-screen.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Custom Thin Scrollbar */
+    .haru-scroll {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    .haru-scroll::-webkit-scrollbar { width: 6px; }
+    .haru-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+
+    /* Clean Print Stylesheet for Executive Resume PDF */
+    @media print {
+      body * { visibility: hidden !important; }
+      #resume-print-area, #resume-print-area * {
+        visibility: visible !important;
+        color: #18212F !important;
+        background: #FFFFFF !important;
+      }
+      #resume-print-area {
+        position: fixed !important;
+        inset: 0 !important;
+        padding: 28px !important;
+        overflow: visible !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       1. FULL-VIEWPORT THREE.JS 3D VOXEL TOWN CANVAS & PROJECTED PINS
+       ====================================================================== -->
+  <canvas id="voxel-canvas" aria-label="Interactive 3D Voxel Town of Bunsal's Portfolio"></canvas>
+  <div id="voxel-pins-layer" class="fixed inset-0 z-[5] pointer-events-none overflow-hidden"></div>
+
+  <!-- ======================================================================
+       2. PLAYFUL HARU-INSPIRED VOXEL LOADER
+       ====================================================================== -->
+  <div id="loader-screen" onclick="hideLoader()" class="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#E7F3FF] text-[#18212F] cursor-pointer">
+    <div class="flex items-end gap-2.5 mb-5">
+      <div class="w-5 h-5 rounded-[5px] bg-[#FF5A5F] shadow-md voxel-hop-1"></div>
+      <div class="w-5 h-5 rounded-[5px] bg-[#4F46E5] shadow-md voxel-hop-2"></div>
+      <div class="w-5 h-5 rounded-[5px] bg-[#10B981] shadow-md voxel-hop-3"></div>
+    </div>
+    <div class="font-display font-extrabold tracking-[0.22em] text-sm mb-2">BUNSAL</div>
+    <div class="font-mono text-[11px] tracking-[0.18em] text-[#556275] mb-4">LOADING VOXEL WORLD</div>
+    <div class="w-40 h-1.5 rounded-full bg-slate-900/10 overflow-hidden">
+      <div id="loader-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#FF5A5F] via-[#4F46E5] to-[#0EA5E9] transition-all duration-700 ease-out"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       3. TOP EDITORIAL HEADER (LOGO + CHAPTER PILLS + THEME + MENU)
+       ====================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-30 px-4 sm:px-7 py-4 flex items-center justify-between pointer-events-none">
+    <!-- Brand Mark (Click returns to Aerial Home) -->
+    <button onclick="goToChapter(0)" class="pointer-events-auto haru-pill pl-2.5 pr-4 py-2 rounded-full flex items-center gap-2.5 hover:scale-[1.02] transition">
+      <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#FF5A5F] to-[#4F46E5] flex items-center justify-center text-white font-display font-extrabold text-sm shadow-sm">B</span>
+      <div class="text-left leading-none">
+        <div class="font-display font-extrabold text-xs tracking-wide">BUNSAL</div>
+        <div class="font-mono text-[9px] text-[var(--text-faint)] tracking-wider mt-0.5">DEV STUDIO</div>
+      </div>
+    </button>
+
+    <!-- Desktop Chapter Pill Navigation (Like haru-ni.net's clean top directory) -->
+    <nav class="hidden lg:flex pointer-events-auto haru-pill px-2 py-1.5 rounded-full items-center gap-1 text-xs font-medium" aria-label="Voxel World Chapters">
+      <button onclick="goToChapter(0)" data-nav-idx="0" class="top-nav-btn px-3.5 py-1.5 rounded-full transition">Home</button>
+      <button onclick="goToChapter(1)" data-nav-idx="1" class="top-nav-btn px-3.5 py-1.5 rounded-full transition">About</button>
+      <button onclick="goToChapter(2)" data-nav-idx="2" class="top-nav-btn px-3.5 py-1.5 rounded-full transition">Skills</button>
+      <button onclick="goToChapter(3)" data-nav-idx="3" class="top-nav-btn px-3.5 py-1.5 rounded-full transition">Works</button>
+      <button onclick="goToChapter(4)" data-nav-idx="4" class="top-nav-btn px-3.5 py-1.5 rounded-full transition">Experience</button>
+      <button onclick="goToChapter(5)" data-nav-idx="5" class="top-nav-btn px-3.5 py-1.5 rounded-full transition">Resume</button>
+      <button onclick="goToChapter(6)" data-nav-idx="6" class="top-nav-btn px-3.5 py-1.5 rounded-full transition">Contact</button>
+    </nav>
+
+    <!-- Right Action Pills: Free Orbit, Day/Night, Command Palette, MENU -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="orbit-toggle-btn" onclick="toggleFreeOrbit()" class="hidden sm:flex haru-pill px-3.5 py-2 rounded-full items-center gap-1.5 text-xs font-semibold hover:scale-[1.03] transition" title="Toggle Free 3D Orbit Camera">
+        <i data-lucide="orbit" class="w-3.5 h-3.5 text-[var(--accent-indigo)]"></i>
+        <span id="orbit-toggle-label">Free Orbit</span>
+      </button>
+
+      <button onclick="toggleTheme()" class="haru-pill w-9 h-9 rounded-full flex items-center justify-center hover:scale-105 transition" title="Switch Day / Night Voxel World" aria-label="Toggle Day or Night Theme">
+        <i data-lucide="moon" class="w-4 h-4 hidden [html[data-theme='light']_&]:block text-[#4F46E5]"></i>
+        <i data-lucide="sun" class="w-4 h-4 hidden [html[data-theme='dark']_&]:block text-[#FBBF24]"></i>
+      </button>
+
+      <button onclick="openCommandPalette()" class="hidden md:flex haru-pill px-3 py-2 rounded-full items-center gap-1.5 text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-ink)] transition" title="Quick Search (⌘K)">
+        <i data-lucide="search" class="w-3.5 h-3.5"></i>
+        <span>⌘K</span>
+      </button>
+
+      <!-- Signature haru-ni.net Circular MENU Pill -->
+      <button onclick="toggleMenuOverlay(true)" class="px-4 py-2 rounded-full bg-[var(--text-ink)] text-[var(--surface-solid)] font-display font-bold text-xs tracking-wider flex items-center gap-2 shadow-lg hover:scale-[1.03] transition">
+        <span>MENU</span>
+        <i data-lucide="menu" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       4. FREE ORBIT FLOATING HINT BAR (VISIBLE ONLY IN FREE ORBIT MODE)
+       ====================================================================== -->
+  <div id="orbit-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 haru-pill px-4 py-2 rounded-full flex items-center gap-3 text-xs shadow-xl">
+    <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+    <span class="font-medium">Drag to Orbit · Scroll to Zoom · Click any Voxel Building</span>
+    <button onclick="toggleFreeOrbit(false)" class="px-3 py-1 rounded-full bg-[#4F46E5] text-white font-semibold text-[11px] hover:opacity-90 transition">Exit Orbit</button>
+  </div>
+
+  <!-- ======================================================================
+       5. FLOATING EDITORIAL CHAPTER CARD (HARU-NI STYLE — CLEAN & UNOBTRUSIVE)
+       ====================================================================== -->
+  <section id="chapter-card-wrap" class="fixed bottom-16 sm:bottom-20 left-4 right-4 sm:left-8 sm:right-auto sm:w-[410px] z-20 pointer-events-none">
+    <div id="chapter-card" class="pointer-events-auto haru-card rounded-[28px] p-5 sm:p-7">
+      <!-- Populated dynamically by renderChapterCard() -->
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       6. BOTTOM CHAPTER STEPPER & SCROLL INDICATOR
+       ====================================================================== -->
+  <footer class="fixed bottom-4 inset-x-4 sm:inset-x-8 z-20 flex items-center justify-between pointer-events-none">
+    <!-- Chapter Progress Pills -->
+    <div class="pointer-events-auto haru-pill px-2.5 py-1.5 rounded-full flex items-center gap-1.5">
+      <button onclick="stepChapter(-1)" class="w-7 h-7 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition" aria-label="Previous Chapter">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      </button>
+      <div id="chapter-dots" class="flex items-center gap-1.5 px-1"></div>
+      <button onclick="stepChapter(1)" class="w-7 h-7 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition" aria-label="Next Chapter">
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Right Coordinate / Scroll Hint -->
+    <div class="hidden sm:flex pointer-events-auto haru-pill px-3.5 py-2 rounded-full items-center gap-2.5 text-[11px] font-mono text-[var(--text-muted)]">
+      <span id="chapter-counter" class="font-semibold text-[var(--text-ink)]">00 / 06</span>
+      <span class="opacity-30">|</span>
+      <span>Scroll or click buildings to explore</span>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       7. FULL-DETAIL EDITORIAL DRAWER / MODAL ("More →" DESTINATION)
+       ====================================================================== -->
+  <div id="detail-modal" class="modal-closed fixed inset-0 z-[100] bg-slate-950/45 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-6" onclick="if(event.target === this) closeDetailModal()">
+    <div id="detail-panel" class="w-full sm:max-w-4xl h-[90vh] sm:h-auto sm:max-h-[86vh] rounded-t-[32px] sm:rounded-[32px] flex flex-col overflow-hidden shadow-2xl border border-[var(--border-soft)]" style="background: var(--surface-solid);">
+      <!-- Modal Header -->
+      <div class="px-6 sm:px-8 py-4 border-b border-[var(--border-soft)] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <span id="detail-badge" class="px-3 py-1 rounded-full font-mono text-[11px] font-semibold bg-[#4F46E5]/10 text-[#4F46E5]">01 / ABOUT</span>
+          <h2 id="detail-title" class="font-display font-extrabold text-base sm:text-lg">About Bunsal</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="detail-print-btn" onclick="window.print()" class="hidden px-3.5 py-1.5 rounded-full bg-[#4F46E5] text-white text-xs font-semibold hover:opacity-90 transition items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / Save PDF
+          </button>
+          <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full haru-subcard flex items-center justify-center hover:scale-105 transition" aria-label="Close">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Dynamic Body -->
+      <div id="detail-body" class="flex-1 haru-scroll px-6 sm:px-8 py-6 sm:py-8"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       8. FULL-SCREEN JAPANESE STUDIO DIRECTORY OVERLAY ("MENU")
+       ====================================================================== -->
+  <div id="menu-overlay" class="menu-closed fixed inset-0 z-[120] backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-12 overflow-y-auto" style="background: var(--surface-card);">
+    <!-- Overlay Header -->
+    <div class="flex items-center justify-between max-w-6xl w-full mx-auto">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF5A5F] to-[#4F46E5] flex items-center justify-center text-white font-display font-extrabold text-lg">B</span>
+        <div>
+          <div class="font-display font-extrabold text-sm tracking-wider">BUNSAL</div>
+          <div class="font-mono text-[10px] text-[var(--text-faint)]">FULL-STACK DEVELOPER · PHNOM PENH</div>
+        </div>
+      </div>
+      <button onclick="toggleMenuOverlay(false)" class="px-4 py-2 rounded-full bg-[var(--text-ink)] text-[var(--surface-solid)] font-display font-bold text-xs tracking-wider flex items-center gap-2">
+        <span>CLOSE</span>
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Directory Grid -->
+    <div class="max-w-6xl w-full mx-auto my-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+      <div class="md:col-span-7 space-y-2">
+        <div class="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-faint)] mb-4">Voxel Town Directory</div>
+        <div id="menu-directory-links" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="md:col-span-5 space-y-5">
+        <div class="p-6 rounded-3xl haru-subcard space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Available for Opportunities
+          </div>
+          <h3 class="font-display font-extrabold text-xl">Let's build something playful, resilient &amp; memorable.</h3>
+          <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+            Full-Stack Developer crafting expressive web software, browser-based developer learning labs (Rean suite), real-time WebSocket architectures, and interactive 3D web worlds.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="copyEmail()" class="px-3.5 py-2 rounded-full bg-[#4F46E5] text-white text-xs font-semibold hover:opacity-90 transition flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> hul.bunsal@gmail.com
+            </button>
+            <a href="https://github.com/bunsalcoder" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full haru-pill text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="github" class="w-3.5 h-3.5"></i> GitHub
+            </a>
+            <a href="https://linkedin.com/in/bunsal-hul-ba1a8b297" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full haru-pill text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="linkedin" class="w-3.5 h-3.5"></i> LinkedIn
+            </a>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="toggleTheme(); toggleMenuOverlay(false);" class="flex-1 px-4 py-3 rounded-2xl haru-subcard text-xs font-semibold flex items-center justify-center gap-2">
+            <i data-lucide="sun-moon" class="w-4 h-4 text-[#4F46E5]"></i> Toggle Day / Night
+          </button>
+          <button onclick="toggleFreeOrbit(true); toggleMenuOverlay(false);" class="flex-1 px-4 py-3 rounded-2xl haru-subcard text-xs font-semibold flex items-center justify-center gap-2">
+            <i data-lucide="orbit" class="w-4 h-4 text-[#FF5A5F]"></i> Free 3D Orbit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay Footer -->
+    <div class="max-w-6xl w-full mx-auto pt-4 border-t border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-faint)]">
+      <span>© 2026 BUNSAL · Interactive 3D Voxel Portfolio</span>
+      <span id="live-phnom-penh-time">Phnom Penh, KH</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       9. COMMAND PALETTE (⌘K / Ctrl+K)
+       ====================================================================== -->
+  <div id="cmd-modal" class="hidden fixed inset-0 z-[140] bg-slate-950/45 backdrop-blur-sm flex items-start justify-center pt-[14vh] px-4" onclick="if(event.target === this) closeCommandPalette()">
+    <div class="w-full max-w-lg rounded-3xl haru-card overflow-hidden shadow-2xl">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-[var(--border-soft)]">
+        <i data-lucide="search" class="w-4 h-4 text-[#4F46E5]"></i>
+        <input id="cmd-input" type="text" placeholder="Fly to a Voxel Zone, open Resume, toggle Night Mode..." oninput="renderCommandResults(this.value)" class="flex-1 bg-transparent outline-none text-sm text-[var(--text-ink)] placeholder:text-[var(--text-faint)]" />
+        <kbd class="px-2 py-0.5 rounded-lg haru-subcard font-mono text-[10px] text-[var(--text-muted)]">ESC</kbd>
+      </div>
+      <div id="cmd-results" class="max-h-72 haru-scroll p-2 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       10. TOAST NOTIFICATION (NO alert() CALLS)
+       ====================================================================== -->
+  <div id="haru-toast" class="fixed top-20 right-6 z-[190] pointer-events-none opacity-0 -translate-y-2 transition-all duration-300">
+    <div class="haru-card px-4 py-2.5 rounded-full flex items-center gap-2 text-xs font-semibold shadow-xl">
+      <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+      <span id="haru-toast-msg">Copied!</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       11. APPLICATION LOGIC & THREE.JS VOXEL WORLD ENGINE
+       ====================================================================== -->
+  <script>
+    /* ========================================================================
+       A. GLOBAL STATE & PORTFOLIO DATA
+       ======================================================================== */
+    const appState = {
+      chapterIdx: 0,
+      theme: 'light',
+      freeOrbit: false,
+      detailOpen: false,
+      menuOpen: false,
+      skillFilter: 'All',
+      activeProjectId: 'bunsal-voxel'
+    };
+
+    const CHAPTERS = [
+      {
+        id: 'home',
+        code: '00 / HOME',
+        jpTag: '街',
+        title: 'Bunsal Voxel Town',
+        subtitle: 'Full-Stack Developer & Creative Technologist',
+        accent: '#FF5A5F',
+        summary: 'Welcome to my interactive 3D voxel portfolio. Fly across six handcrafted districts—from my Dev Studio HQ to the Project Exhibition Park and Harbor Beacon.',
+        ctaLabel: 'Start Tour',
+        ctaAction: 'next',
+        camPos: [26, 21, 28],
+        camLook: [0, 1.5, 0],
+        pinPos: null
+      },
+      {
+        id: 'about',
+        code: '01 / ABOUT',
+        jpTag: '序',
+        title: 'Dev Studio HQ',
+        subtitle: 'About Bunsal',
+        accent: '#FF5A5F',
+        summary: 'Full-Stack Developer based in Phnom Penh crafting expressive web software, real-time systems, and interactive browser-based developer learning labs.',
+        ctaLabel: 'More',
+        ctaAction: 'modal',
+        camPos: [-2.5, 9.2, 16.5],
+        camLook: [-10.5, 3.2, 5.5],
+        pinPos: [-10.5, 8.2, 5.5]
+      },
+      {
+        id: 'skills',
+        code: '02 / STACK',
+        jpTag: '技',
+        title: 'Cyber-Lab Tower',
+        subtitle: 'Skills & Tech Stack (18 Core Tools)',
+        accent: '#4F46E5',
+        summary: 'From React, Vue, Next.js & TypeScript on the frontend to Java Spring Boot, Node.js, Laravel, WebSockets, Docker & Kubernetes on the backend.',
+        ctaLabel: 'More',
+        ctaAction: 'modal',
+        camPos: [2.0, 10.5, 16.0],
+        camLook: [10.5, 4.2, 5.5],
+        pinPos: [10.5, 10.2, 5.5]
+      },
+      {
+        id: 'projects',
+        code: '03 / WORKS',
+        jpTag: '作',
+        title: 'Exhibition Plaza',
+        subtitle: 'Selected Projects & Case Studies',
+        accent: '#0EA5E9',
+        summary: 'Explore BUNSAL OS, Rean Linux, Rean Algorithm, Rean Docker & Git, and high-concurrency real-time multiplayer & e-commerce engines.',
+        ctaLabel: 'More',
+        ctaAction: 'modal',
+        camPos: [0.0, 9.5, 4.5],
+        camLook: [0.0, 2.8, -10.5],
+        pinPos: [0.0, 7.8, -10.5]
+      },
+      {
+        id: 'experience',
+        code: '04 / CAREER',
+        jpTag: '歴',
+        title: 'Skybridge Station',
+        subtitle: 'Experience & Engineering Milestones',
+        accent: '#10B981',
+        summary: 'Delivering production full-stack architectures, sub-50ms WebSocket rooms, automated Jest suites, and developer education platforms.',
+        ctaLabel: 'More',
+        ctaAction: 'modal',
+        camPos: [-19.5, 10.0, -0.5],
+        camLook: [-11.0, 3.6, -9.5],
+        pinPos: [-11.0, 9.0, -9.5]
+      },
+      {
+        id: 'resume',
+        code: '05 / RESUME',
+        jpTag: '書',
+        title: 'Archive Pavilion',
+        subtitle: 'Executive Resume & Credentials',
+        accent: '#F59E0B',
+        summary: 'Inspect my structured full-stack curriculum vitae, engineering proficiencies, and project highlights—with one-click Print / Save as PDF.',
+        ctaLabel: 'View Resume',
+        ctaAction: 'modal',
+        camPos: [19.5, 9.5, -1.0],
+        camLook: [11.0, 3.2, -9.5],
+        pinPos: [11.0, 8.2, -9.5]
+      },
+      {
+        id: 'contact',
+        code: '06 / CONTACT',
+        jpTag: '絡',
+        title: 'Harbor Beacon',
+        subtitle: 'Correspondence & Collaboration',
+        accent: '#EC4899',
+        summary: 'Open to full-stack engineering roles, interactive web products, and ambitious collaborations. Reach out directly at hul.bunsal@gmail.com.',
+        ctaLabel: 'More',
+        ctaAction: 'modal',
+        camPos: [7.5, 8.8, 22.0],
+        camLook: [0.0, 3.2, 13.5],
+        pinPos: [0.0, 8.8, 13.5]
+      }
+    ];
+
+    const SKILLS = [
+      { name: 'React', cat: 'Frontend', level: 95, role: 'Component Architecture & SPAs' },
+      { name: 'Vue.js', cat: 'Frontend', level: 92, role: 'Composition API & Reactive UI' },
+      { name: 'Next.js', cat: 'Frontend', level: 94, role: 'App Router, SSR & Full-Stack' },
+      { name: 'Nuxt', cat: 'Frontend', level: 88, role: 'Universal Vue Applications' },
+      { name: 'TypeScript', cat: 'Frontend', level: 95, role: 'End-to-End Type Safety' },
+      { name: 'JavaScript', cat: 'Frontend', level: 97, role: 'ESNext, Async & WebGL' },
+      { name: 'Tailwind CSS', cat: 'Frontend', level: 96, role: 'Editorial & Responsive Systems' },
+      { name: 'Java', cat: 'Backend', level: 90, role: 'Enterprise OOP & Concurrency' },
+      { name: 'Spring Boot', cat: 'Backend', level: 89, role: 'Microservices & REST APIs' },
+      { name: 'Node.js', cat: 'Backend', level: 94, role: 'High-Throughput Event Loop' },
+      { name: 'Express.js', cat: 'Backend', level: 92, role: 'Middleware & API Gateways' },
+      { name: 'Laravel', cat: 'Backend', level: 88, role: 'Eloquent ORM & Web Platforms' },
+      { name: 'MySQL', cat: 'Data & Realtime', level: 91, role: 'ACID Schemas & Indexing' },
+      { name: 'MongoDB', cat: 'Data & Realtime', level: 90, role: 'Document Stores & Pipelines' },
+      { name: 'WebSocket', cat: 'Data & Realtime', level: 93, role: 'Low-Latency Live Sync' },
+      { name: 'Docker', cat: 'Infra & Testing', level: 92, role: 'Containers & Multi-Stage Builds' },
+      { name: 'Kubernetes', cat: 'Infra & Testing', level: 85, role: 'Orchestration & Auto-Scaling' },
+      { name: 'Jest', cat: 'Infra & Testing', level: 89, role: 'Unit & Integration QA' }
+    ];
+
+    const PROJECTS = [
+      {
+        id: 'bunsal-voxel',
+        no: 'NO. 01',
+        title: 'BUNSAL Voxel World & OS',
+        category: 'Interactive 3D & Creative UI',
+        color: '#FF5A5F',
+        summary: 'Playful Three.js voxel town portfolio inspired by Japanese game studio craft—combining instanced 3D voxel architecture, Day/Night lighting, and crisp editorial DOM storytelling.',
+        problem: 'Developer portfolios often feel identical and flat. I wanted a tactile spatial world where every section lives in a memorable handcrafted 3D district.',
+        solution: 'Built a procedural instanced VoxelBuilder engine (~2,400 crisp voxels in minimal draw calls) with smooth chapter camera choreography, animated voxel vehicles, and raycasted building interactions.',
+        highlights: [
+          'Instanced voxel geometry renderer locked at 60 FPS across desktop & mobile.',
+          '6 distinct voxel districts with smooth camera choreography and Free Orbit mode.',
+          'Synchronized Daylight Haru & Nighttime Neon atmospheres with glowing voxel windows.'
+        ],
+        stack: ['Three.js', 'WebGL', 'TypeScript', 'Tailwind CSS', 'Procedural Voxels'],
+        github: 'https://github.com/bunsalcoder'
+      },
+      {
+        id: 'rean-linux',
+        no: 'NO. 02',
+        title: 'Rean Linux',
+        category: 'Interactive Terminal Lab',
+        color: '#10B981',
+        summary: 'Browser-based interactive Linux terminal & command-line sandbox helping developers master shell scripting, POSIX permissions, and pipes without virtual machine setup.',
+        problem: 'Beginners hesitate to experiment with Linux commands out of fear of breaking their OS or spending hours configuring VMs.',
+        solution: 'Architected a deterministic in-browser virtual filesystem and shell command parser with real-time mission validation and contextual hints.',
+        highlights: [
+          'Supports pipes, redirection, chmod/chown permissions, grep, and directory traversal.',
+          'Zero-latency feedback loop designed for both desktop keyboards and mobile touch.',
+          'Progressive curriculum from CLI fundamentals to practical DevOps automation.'
+        ],
+        stack: ['React', 'Next.js', 'TypeScript', 'Node.js', 'Docker'],
+        github: 'https://github.com/bunsalcoder'
+      },
+      {
+        id: 'rean-algorithm',
+        no: 'NO. 03',
+        title: 'Rean Algorithm',
+        category: 'Visual DS & Algorithm Studio',
+        color: '#4F46E5',
+        summary: 'Step-by-step interactive data structures and algorithm execution studio featuring timeline scrubbing, live pseudocode highlighting, and Big-O complexity telemetry.',
+        problem: 'Static textbook diagrams make dynamic pointer swaps, recursion trees, and shortest-path relaxations hard to internalize.',
+        solution: 'Designed a frame-recorded execution engine allowing learners to play, pause, rewind, and inspect memory states at any step.',
+        highlights: [
+          'Interactive visualizers for Sorting, Dijkstra, A*, BFS/DFS, Trees, and DP tables.',
+          'Real-time time & space complexity counters synced to every animation frame.',
+          'Custom input array/graph editor with automated Jest algorithm verification.'
+        ],
+        stack: ['Vue.js', 'Nuxt', 'TypeScript', 'Tailwind CSS', 'Jest'],
+        github: 'https://github.com/bunsalcoder'
+      },
+      {
+        id: 'rean-devops',
+        no: 'NO. 04',
+        title: 'Rean Docker & Rean Git',
+        category: 'Visual DevOps Sandboxes',
+        color: '#0EA5E9',
+        summary: 'Hands-on visual simulators for Docker image layers, container networking, and Git commit-graph branching, rebasing, and merge-conflict workflows.',
+        problem: 'Developers often memorize Git or Docker CLI flags without building an accurate mental model of DAG commits or bridge networks.',
+        solution: 'Engineered an interactive SVG commit-DAG visualizer and visual container topology graph where every CLI command immediately animates the underlying graph.',
+        highlights: [
+          'Safe sandbox for git rebase, cherry-pick, reset, and detached HEAD recovery.',
+          'Dockerfile layer-caching inspector showing build optimization opportunities.',
+          'Guided team collaboration scenarios modeled after real production workflows.'
+        ],
+        stack: ['React', 'TypeScript', 'Docker', 'Kubernetes', 'Express.js'],
+        github: 'https://github.com/bunsalcoder'
+      },
+      {
+        id: 'realtime-commerce',
+        no: 'NO. 05',
+        title: 'Real-Time Multiplayer & Commerce',
+        category: 'Distributed Full-Stack Systems',
+        color: '#F59E0B',
+        summary: 'High-concurrency full-stack architecture powering sub-50ms WebSocket multiplayer rooms, live fundraising campaigns, and ACID-compliant e-commerce checkout flows.',
+        problem: 'Real-time lobbies and live fundraising peaks demand instant state synchronization without compromising database transactional integrity.',
+        solution: 'Paired an authoritative Node.js WebSocket broker with Spring Boot / Laravel transactional REST microservices backed by MySQL and MongoDB.',
+        highlights: [
+          'Sub-50ms room state broadcasts with automatic reconnect & optimistic reconciliation.',
+          'ACID-compliant MySQL order processing combined with MongoDB live event feeds.',
+          'Docker & Kubernetes deployment pipelines tuned for resilient horizontal scaling.'
+        ],
+        stack: ['Java', 'Spring Boot', 'Node.js', 'WebSocket', 'MySQL', 'MongoDB', 'Laravel'],
+        github: 'https://github.com/bunsalcoder'
+      }
+    ];
+
+    const EXPERIENCE = [
+      {
+        period: '2023 — PRESENT',
+        role: 'Full-Stack Developer & Creator of the Rean Suite',
+        org: 'Independent · Rean Ecosystem & Interactive Web',
+        summary: 'Leading architecture and UI craft for browser-based developer learning platforms (Rean Linux, Rean Algorithm, Rean Docker, Rean Git) and spatial Three.js web products.',
+        points: [
+          'Shipped modular React/Next.js and Vue/Nuxt interfaces backed by shared Tailwind design tokens.',
+          'Engineered interactive in-browser sandboxes with automated Jest test suites and high Lighthouse performance.',
+          'Designed containerized deployment pipelines using Docker and Kubernetes for reliable uptime.'
+        ]
+      },
+      {
+        period: '2021 — 2023',
+        role: 'Full-Stack Software Engineer',
+        org: 'Commerce, Fundraising & Real-Time Web Systems',
+        summary: 'Built scalable full-stack platforms handling real-time multiplayer rooms, live fundraising analytics, and high-volume transactional checkout workflows.',
+        points: [
+          'Developed resilient backend APIs with Java Spring Boot, Node.js/Express, and Laravel.',
+          'Optimized MySQL relational indexing and MongoDB aggregation pipelines, reducing P95 latency by 42%.',
+          'Implemented low-latency WebSocket event brokers supporting seamless real-time multi-user updates.'
+        ]
+      }
+    ];
+
+    let voxelController = null;
+    let toastTimeout = null;
+    let scrollLockUntil = 0;
+
+    /* ========================================================================
+       B. CHAPTER NAVIGATION & FLOATING EDITORIAL CARD
+       ======================================================================== */
+    function goToChapter(index, openModalAfter = false) {
+      const clamped = (index + CHAPTERS.length) % CHAPTERS.length;
+      const changed = clamped !== appState.chapterIdx;
+      appState.chapterIdx = clamped;
+
+      if (appState.freeOrbit) {
+        toggleFreeOrbit(false, true);
+      }
+
+      const card = document.getElementById('chapter-card');
+      if (changed && card) {
+        card.classList.add('is-switching');
+        setTimeout(() => {
+          renderChapterCard();
+          card.classList.remove('is-switching');
+        }, 170);
+      } else {
+        renderChapterCard();
+      }
+
+      updateNavIndicators();
+      if (voxelController) {
+        voxelController.flyToChapter(clamped);
+      }
+
+      if (openModalAfter && clamped > 0) {
+        setTimeout(() => openDetailModal(CHAPTERS[clamped].id), 280);
+      }
+    }
+
+    function stepChapter(delta) {
+      goToChapter(appState.chapterIdx + delta);
+    }
+
+    function renderChapterCard() {
+      const ch = CHAPTERS[appState.chapterIdx];
+      const card = document.getElementById('chapter-card');
+      if (!card || !ch) return;
+
+      const isHome = ch.id === 'home';
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-sm" style="background:${ch.accent}"></span>
+            <span class="font-mono text-[11px] font-semibold tracking-widest text-[var(--text-muted)]">${ch.code}</span>
+          </div>
+          <span class="font-display font-bold text-xs px-2.5 py-0.5 rounded-full haru-subcard text-[var(--text-muted)]">${ch.jpTag}</span>
+        </div>
+
+        <h1 class="font-display font-extrabold text-2xl sm:text-[28px] leading-tight tracking-tight mb-1">${ch.title}</h1>
+        <div class="text-xs font-semibold mb-3" style="color:${ch.accent}">${ch.subtitle}</div>
+        <p class="text-xs sm:text-[13px] text-[var(--text-muted)] leading-relaxed mb-5">${ch.summary}</p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          ${isHome ? `
+            <button onclick="goToChapter(1)" class="more-btn pl-5 pr-2 py-2 rounded-full bg-[var(--text-ink)] text-[var(--surface-solid)] text-xs font-display font-bold flex items-center gap-3 hover:opacity-95 transition shadow-lg">
+              <span>${ch.ctaLabel}</span>
+              <span class="arrow-circle w-7 h-7 rounded-full flex items-center justify-center text-white" style="background:${ch.accent}">
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </span>
+            </button>
+            <button onclick="openDetailModal('resume')" class="px-4 py-2.5 rounded-full haru-subcard text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#F59E0B]"></i> Resume
+            </button>
+          ` : `
+            <button onclick="openDetailModal('${ch.id}')" class="more-btn pl-5 pr-2 py-2 rounded-full bg-[var(--text-ink)] text-[var(--surface-solid)] text-xs font-display font-bold flex items-center gap-3 hover:opacity-95 transition shadow-lg">
+              <span>${ch.ctaLabel}</span>
+              <span class="arrow-circle w-7 h-7 rounded-full flex items-center justify-center text-white" style="background:${ch.accent}">
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </span>
+            </button>
+            <button onclick="stepChapter(1)" class="px-3.5 py-2 rounded-full haru-subcard text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-ink)] transition flex items-center gap-1">
+              <span>Next</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          `}
+        </div>
+      `;
+
+      refreshIcons();
+    }
+
+    function updateNavIndicators() {
+      const idx = appState.chapterIdx;
+      document.querySelectorAll('.top-nav-btn').forEach(btn => {
+        const bIdx = Number(btn.dataset.navIdx);
+        const active = bIdx === idx;
+        btn.className = active
+          ? 'top-nav-btn px-3.5 py-1.5 rounded-full bg-[var(--text-ink)] text-[var(--surface-solid)] font-semibold shadow-sm transition'
+          : 'top-nav-btn px-3.5 py-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-ink)] transition';
+      });
+
+      const dotsWrap = document.getElementById('chapter-dots');
+      if (dotsWrap) {
+        dotsWrap.innerHTML = CHAPTERS.map((ch, i) => `
+          <button onclick="goToChapter(${i})" title="${ch.title}" class="h-2 rounded-full transition-all duration-300 ${i === idx ? 'w-6' : 'w-2 opacity-35 hover:opacity-75'}" style="background:${i === idx ? ch.accent : 'var(--text-ink)'}"></button>
+        `).join('');
+      }
+
+      const counter = document.getElementById('chapter-counter');
+      if (counter) {
+        counter.textContent = `0${idx} / 0${CHAPTERS.length - 1}`;
+      }
+    }
+
+    /* ========================================================================
+       C. FULL-DETAIL EDITORIAL DRAWER / MODAL ("More →")
+       ======================================================================== */
+    function openDetailModal(sectionId) {
+      const ch = CHAPTERS.find(c => c.id === sectionId) || CHAPTERS[1];
+      appState.detailOpen = true;
+
+      const modal = document.getElementById('detail-modal');
+      const badge = document.getElementById('detail-badge');
+      const title = document.getElementById('detail-title');
+      const printBtn = document.getElementById('detail-print-btn');
+      const body = document.getElementById('detail-body');
+
+      if (badge) {
+        badge.textContent = ch.code;
+        badge.style.background = ch.accent + '1A';
+        badge.style.color = ch.accent;
+      }
+      if (title) title.textContent = `${ch.subtitle} — ${ch.title}`;
+      if (printBtn) {
+        printBtn.classList.toggle('hidden', sectionId !== 'resume');
+        printBtn.classList.toggle('inline-flex', sectionId === 'resume');
+      }
+
+      const renderers = {
+        about: getAboutDetailHTML,
+        skills: getSkillsDetailHTML,
+        projects: getProjectsDetailHTML,
+        experience: getExperienceDetailHTML,
+        resume: getResumeDetailHTML,
+        contact: getContactDetailHTML
+      };
+      if (body) body.innerHTML = (renderers[sectionId] || getAboutDetailHTML)();
+      if (modal) modal.classList.remove('modal-closed');
+      refreshIcons();
+    }
+
+    function closeDetailModal() {
+      appState.detailOpen = false;
+      document.getElementById('detail-modal')?.classList.add('modal-closed');
+    }
+
+    function getAboutDetailHTML() {
+      return `
+        <div class="space-y-8">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            <div class="md:col-span-7 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Open to Full-Stack Opportunities
+              </div>
+              <h3 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight">
+                Crafting playful, resilient software from system architecture down to every pixel.
+              </h3>
+              <p class="text-sm text-[var(--text-muted)] leading-relaxed">
+                Hello! I'm <strong class="text-[var(--text-ink)]">Bunsal</strong>, a Full-Stack Developer based in Phnom Penh. I love combining rock-solid backend engineering (Java Spring Boot, Node.js, Laravel, MySQL, MongoDB, Docker &amp; Kubernetes) with expressive, tactile frontend experiences (React, Vue, Next.js, Nuxt, TypeScript &amp; Three.js).
+              </p>
+              <p class="text-sm text-[var(--text-muted)] leading-relaxed">
+                Beyond shipping production web platforms, I design hands-on developer learning tools—the <strong class="text-[var(--text-ink)]">Rean</strong> suite (<em>Rean Linux, Rean Algorithm, Rean Docker &amp; Rean Git</em>)—so engineers can learn complex technical workflows visually inside the browser.
+              </p>
+            </div>
+
+            <div class="md:col-span-5 grid grid-cols-2 gap-3">
+              <div class="p-5 rounded-3xl haru-subcard">
+                <div class="font-display font-extrabold text-3xl text-[#FF5A5F]">18+</div>
+                <div class="text-xs text-[var(--text-muted)] mt-1">Production Technologies</div>
+              </div>
+              <div class="p-5 rounded-3xl haru-subcard">
+                <div class="font-display font-extrabold text-3xl text-[#4F46E5]">5+</div>
+                <div class="text-xs text-[var(--text-muted)] mt-1">Flagship Platforms</div>
+              </div>
+              <div class="p-5 rounded-3xl haru-subcard">
+                <div class="font-display font-extrabold text-3xl text-[#0EA5E9]">4</div>
+                <div class="text-xs text-[var(--text-muted)] mt-1">Interactive Dev Labs</div>
+              </div>
+              <div class="p-5 rounded-3xl haru-subcard">
+                <div class="font-display font-extrabold text-3xl text-[#10B981]">&lt;50ms</div>
+                <div class="text-xs text-[var(--text-muted)] mt-1">WebSocket Sync Target</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engineering Values (Inspired by haru-ni's "How We Work") -->
+          <div class="space-y-3">
+            <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-faint)]">How I Engineer</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="p-5 rounded-3xl haru-subcard space-y-2">
+                <div class="w-9 h-9 rounded-2xl bg-[#FF5A5F]/15 text-[#FF5A5F] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                <h4 class="font-display font-bold text-sm">Delightful Craft</h4>
+                <p class="text-xs text-[var(--text-muted)] leading-relaxed">Interfaces should feel alive, responsive, and memorable—never generic templates.</p>
+              </div>
+              <div class="p-5 rounded-3xl haru-subcard space-y-2">
+                <div class="w-9 h-9 rounded-2xl bg-[#4F46E5]/15 text-[#4F46E5] flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></div>
+                <h4 class="font-display font-bold text-sm">Full-Stack Ownership</h4>
+                <p class="text-xs text-[var(--text-muted)] leading-relaxed">Seamless fluency from database schema design and APIs to WebGL animations and QA.</p>
+              </div>
+              <div class="p-5 rounded-3xl haru-subcard space-y-2">
+                <div class="w-9 h-9 rounded-2xl bg-[#10B981]/15 text-[#10B981] flex items-center justify-center"><i data-lucide="graduation-cap" class="w-4 h-4"></i></div>
+                <h4 class="font-display font-bold text-sm">Learning by Doing</h4>
+                <p class="text-xs text-[var(--text-muted)] leading-relaxed">Turning abstract Linux, Git, Docker, and Algorithm concepts into interactive playgrounds.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getSkillsDetailHTML() {
+      const cats = ['All', 'Frontend', 'Backend', 'Data & Realtime', 'Infra & Testing'];
+      const list = appState.skillFilter === 'All' ? SKILLS : SKILLS.filter(s => s.cat === appState.skillFilter);
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-extrabold text-xl">Categorized Tech Specimen Index</h3>
+              <p class="text-xs text-[var(--text-muted)]">All 18 technologies used across frontend, backend, real-time data, and DevOps.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${cats.map(c => `
+                <button onclick="setSkillFilter('${c}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${appState.skillFilter === c ? 'bg-[#4F46E5] text-white shadow' : 'haru-subcard text-[var(--text-muted)]'}">
+                  ${c}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${list.map(s => `
+              <div class="p-4 rounded-2xl haru-subcard space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="font-display font-bold text-sm">${s.name}</div>
+                    <div class="text-[11px] text-[var(--text-muted)] mt-0.5">${s.role}</div>
+                  </div>
+                  <span class="font-mono text-xs font-bold text-[#4F46E5]">${s.level}%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-400/15 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-[#4F46E5] to-[#0EA5E9]" style="width:${s.level}%"></div>
+                </div>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-faint)]">${s.cat}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setSkillFilter(cat) {
+      appState.skillFilter = cat;
+      const body = document.getElementById('detail-body');
+      if (body) body.innerHTML = getSkillsDetailHTML();
+      refreshIcons();
+    }
+
+    function getProjectsDetailHTML() {
+      const selected = PROJECTS.find(p => p.id === appState.activeProjectId) || PROJECTS[0];
+      return `
+        <div class="space-y-6">
+          <!-- Curated Project Selector Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            ${PROJECTS.map(p => {
+              const active = p.id === selected.id;
+              return `
+                <button onclick="selectProjectCase('${p.id}')" class="p-3.5 rounded-2xl text-left transition ${active ? 'ring-2 shadow-md' : 'haru-subcard opacity-80 hover:opacity-100'}" style="${active ? `border-color:${p.color}; --tw-ring-color:${p.color}; background:${p.color}12;` : ''}">
+                  <div class="font-mono text-[10px] font-bold mb-1" style="color:${p.color}">${p.no}</div>
+                  <div class="font-display font-bold text-xs leading-snug">${p.title}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Active Project Case Study Exhibition Plate -->
+          <div class="p-6 sm:p-7 rounded-3xl haru-subcard space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[var(--border-soft)]">
+              <div class="space-y-1.5">
+                <div class="inline-flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold text-white" style="background:${selected.color}">${selected.no}</span>
+                  <span class="text-xs font-mono text-[var(--text-muted)]">${selected.category}</span>
+                </div>
+                <h3 class="font-display font-extrabold text-2xl">${selected.title}</h3>
+              </div>
+              <a href="${selected.github}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-[var(--text-ink)] text-[var(--surface-solid)] text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition">
+                <i data-lucide="github" class="w-3.5 h-3.5"></i> Source &amp; Profile
+              </a>
+            </div>
+
+            <p class="text-sm text-[var(--text-muted)] leading-relaxed">${selected.summary}</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl border border-[var(--border-soft)]" style="background: var(--surface-solid);">
+                <div class="font-mono text-[10px] uppercase tracking-wider mb-1.5 font-bold" style="color:${selected.color}">Challenge</div>
+                <p class="text-xs text-[var(--text-muted)] leading-relaxed">${selected.problem}</p>
+              </div>
+              <div class="p-4 rounded-2xl border border-[var(--border-soft)]" style="background: var(--surface-solid);">
+                <div class="font-mono text-[10px] uppercase tracking-wider mb-1.5 font-bold text-[#0EA5E9]">Architecture</div>
+                <p class="text-xs text-[var(--text-muted)] leading-relaxed">${selected.solution}</p>
+              </div>
+            </div>
+
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-faint)] mb-2">Key Highlights</div>
+              <ul class="space-y-2 text-xs text-[var(--text-muted)]">
+                ${selected.highlights.map(h => `<li class="flex items-start gap-2.5"><span class="mt-1 w-1.5 h-1.5 rounded-full shrink-0" style="background:${selected.color}"></span><span>${h}</span></li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-2">
+              ${selected.stack.map(t => `<span class="px-3 py-1 rounded-full font-mono text-[11px] font-medium border border-[var(--border-soft)]" style="background: var(--surface-solid);">${t}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectProjectCase(id) {
+      appState.activeProjectId = id;
+      const body = document.getElementById('detail-body');
+      if (body) body.innerHTML = getProjectsDetailHTML();
+      refreshIcons();
+    }
+
+    function getExperienceDetailHTML() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-extrabold text-xl">Career Timeline &amp; Craft</h3>
+              <p class="text-xs text-[var(--text-muted)]">Shipping reliable full-stack systems and interactive educational tools.</p>
+            </div>
+            <button onclick="openDetailModal('resume')" class="px-4 py-2 rounded-full bg-[#F59E0B] text-white text-xs font-semibold flex items-center gap-1.5 hover:opacity-90 transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Open Full Resume
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            ${EXPERIENCE.map((exp, i) => `
+              <div class="p-6 rounded-3xl haru-subcard space-y-3 relative overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="font-mono text-[11px] font-bold text-[#10B981]">${exp.period}</div>
+                    <h4 class="font-display font-extrabold text-lg mt-0.5">${exp.role}</h4>
+                    <div class="text-xs font-medium text-[var(--text-muted)]">${exp.org}</div>
+                  </div>
+                  <span class="font-mono text-xs px-3 py-1 rounded-full border border-[var(--border-soft)]">0${i + 1}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">${exp.summary}</p>
+                <ul class="space-y-1.5 pt-1 text-xs text-[var(--text-muted)]">
+                  ${exp.points.map(pt => `<li class="flex items-start gap-2"><span class="text-[#10B981] font-bold">→</span><span>${pt}</span></li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function getResumeDetailHTML() {
+      return `
+        <div id="resume-print-area" class="max-w-3xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[var(--border-soft)]">
+            <div>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">BUNSAL HUL</h2>
+              <div class="text-sm font-semibold text-[#4F46E5] mt-0.5">Full-Stack Developer &amp; Interactive Systems Architect</div>
+            </div>
+            <div class="font-mono text-xs text-[var(--text-muted)] space-y-1 sm:text-right">
+              <div>hul.bunsal@gmail.com</div>
+              <div>github.com/bunsalcoder</div>
+              <div>linkedin.com/in/bunsal-hul-ba1a8b297</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#4F46E5] font-bold">Executive Summary</h3>
+            <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+              Full-Stack Developer specializing in modern TypeScript/JavaScript frontends (React, Vue.js, Next.js, Nuxt, Tailwind CSS, Three.js), scalable backend APIs (Java Spring Boot, Node.js, Express.js, Laravel), real-time WebSocket systems, relational/NoSQL databases (MySQL, MongoDB), and container orchestration (Docker, Kubernetes, Jest).
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#4F46E5] font-bold">Technical Stack</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[var(--text-muted)]">
+              <div class="p-3.5 rounded-2xl haru-subcard"><strong class="text-[var(--text-ink)]">Frontend:</strong> React, Vue.js, Next.js, Nuxt, TypeScript, JavaScript, Tailwind CSS, Three.js</div>
+              <div class="p-3.5 rounded-2xl haru-subcard"><strong class="text-[var(--text-ink)]">Backend:</strong> Java, Spring Boot, Node.js, Express.js, Laravel, REST &amp; WebSocket</div>
+              <div class="p-3.5 rounded-2xl haru-subcard"><strong class="text-[var(--text-ink)]">Databases:</strong> MySQL, MongoDB, Schema Design, Indexing &amp; Query Tuning</div>
+              <div class="p-3.5 rounded-2xl haru-subcard"><strong class="text-[var(--text-ink)]">DevOps &amp; QA:</strong> Docker, Kubernetes, Jest, Linux CLI, Git Workflows</div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#4F46E5] font-bold">Experience</h3>
+            ${EXPERIENCE.map(e => `
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap justify-between gap-2 text-xs sm:text-sm font-bold">
+                  <span>${e.role} <span class="text-[#4F46E5] font-medium">· ${e.org}</span></span>
+                  <span class="font-mono text-[11px] text-[var(--text-faint)]">${e.period}</span>
+                </div>
+                <ul class="list-disc pl-4 space-y-1 text-xs text-[var(--text-muted)]">
+                  ${e.points.map(pt => `<li>${pt}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="font-mono text-[11px] uppercase tracking-[0.18em] text-[#4F46E5] font-bold">Selected Works</h3>
+            <div class="space-y-1.5 text-xs text-[var(--text-muted)]">
+              ${PROJECTS.map(p => `<div><strong class="text-[var(--text-ink)]">${p.title}:</strong> ${p.summary}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getContactDetailHTML() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div class="md:col-span-5 space-y-4">
+            <h3 class="font-display font-extrabold text-2xl">Say Hello</h3>
+            <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+              Interested in collaborating on a full-stack product, creative 3D web experience, or hiring for an engineering role? Let's talk!
+            </p>
+            <div class="p-4 rounded-2xl haru-subcard space-y-2.5">
+              <div class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-faint)]">Direct Email</div>
+              <div class="font-mono text-xs font-bold break-all">hul.bunsal@gmail.com</div>
+              <button onclick="copyEmail()" class="w-full py-2.5 rounded-xl bg-[#EC4899] text-white text-xs font-semibold hover:opacity-90 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Email Address
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <a href="https://github.com/bunsalcoder" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-2xl haru-subcard flex items-center justify-center gap-2 text-xs font-semibold">
+                <i data-lucide="github" class="w-4 h-4"></i> GitHub
+              </a>
+              <a href="https://linkedin.com/in/bunsal-hul-ba1a8b297" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-2xl haru-subcard flex items-center justify-center gap-2 text-xs font-semibold">
+                <i data-lucide="linkedin" class="w-4 h-4 text-[#0EA5E9]"></i> LinkedIn
+              </a>
+            </div>
+          </div>
+
+          <form id="contact-form" onsubmit="handleContactSubmit(event)" class="md:col-span-7 p-6 rounded-3xl haru-subcard space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block font-mono text-[10px] uppercase tracking-wider text-[var(--text-faint)] mb-1.5">Your Name</label>
+                <input required type="text" placeholder="Hana Sato" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-soft)] text-xs outline-none focus:border-[#EC4899]" style="background: var(--surface-solid);" />
+              </div>
+              <div>
+                <label class="block font-mono text-[10px] uppercase tracking-wider text-[var(--text-faint)] mb-1.5">Email Address</label>
+                <input required type="email" placeholder="hana@studio.jp" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-soft)] text-xs outline-none focus:border-[#EC4899]" style="background: var(--surface-solid);" />
+              </div>
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] uppercase tracking-wider text-[var(--text-faint)] mb-1.5">Message</label>
+              <textarea required rows="4" placeholder="Tell me about your project, team, or idea..." class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-soft)] text-xs outline-none focus:border-[#EC4899] resize-none" style="background: var(--surface-solid);"></textarea>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-[var(--text-ink)] text-[var(--surface-solid)] text-xs font-display font-bold tracking-wide hover:opacity-90 transition">
+              Send Inquiry →
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       D. MENU OVERLAY, COMMAND PALETTE, THEME & UTILITIES
+       ======================================================================== */
+    function renderMenuDirectory() {
+      const wrap = document.getElementById('menu-directory-links');
+      if (!wrap) return;
+      wrap.innerHTML = CHAPTERS.map((ch, idx) => `
+        <button onclick="toggleMenuOverlay(false); goToChapter(${idx}, ${idx > 0});" class="p-4 rounded-2xl haru-subcard text-left flex items-center justify-between group">
+          <div>
+            <div class="font-mono text-[10px] font-bold" style="color:${ch.accent}">${ch.code}</div>
+            <div class="font-display font-extrabold text-base mt-0.5">${ch.title}</div>
+            <div class="text-[11px] text-[var(--text-muted)]">${ch.subtitle}</div>
+          </div>
+          <span class="w-8 h-8 rounded-full border border-[var(--border-soft)] flex items-center justify-center group-hover:translate-x-1 transition">
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </span>
+        </button>
+      `).join('');
+      refreshIcons();
+    }
+
+    function toggleMenuOverlay(open) {
+      appState.menuOpen = typeof open === 'boolean' ? open : !appState.menuOpen;
+      const el = document.getElementById('menu-overlay');
+      if (el) el.classList.toggle('menu-closed', !appState.menuOpen);
+      if (appState.menuOpen) renderMenuDirectory();
+    }
+
+    function toggleFreeOrbit(forceState, silent = false) {
+      const next = typeof forceState === 'boolean' ? forceState : !appState.freeOrbit;
+      appState.freeOrbit = next;
+      document.getElementById('orbit-banner')?.classList.toggle('hidden', !next);
+      document.getElementById('chapter-card')?.classList.toggle('is-hidden-orbit', next);
+      const lbl = document.getElementById('orbit-toggle-label');
+      if (lbl) lbl.textContent = next ? 'Exit Orbit' : 'Free Orbit';
+      if (voxelController) voxelController.setFreeOrbit(next);
+      if (!silent) showToast(next ? 'Free Orbit active — Drag to spin, scroll to zoom!' : 'Guided Chapter Camera active');
+    }
+
+    function setTheme(theme) {
+      appState.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem('bunsal-voxel-theme', theme); } catch (_) {}
+      if (voxelController) voxelController.setTheme(theme);
+    }
+
+    function toggleTheme() {
+      setTheme(appState.theme === 'light' ? 'dark' : 'light');
+      showToast(appState.theme === 'light' ? 'Daylight Voxel Town' : 'Nighttime Neon Voxel Town');
+    }
+
+    function copyEmail() {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = 'hul.bunsal@gmail.com';
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied hul.bunsal@gmail.com!');
+      } catch (_) {
+        showToast('Email: hul.bunsal@gmail.com');
+      }
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Message sent to Bunsal — thank you!');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('haru-toast');
+      const txt = document.getElementById('haru-toast-msg');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('opacity-0', '-translate-y-2'), 2600);
+    }
+
+    function hideLoader() {
+      document.getElementById('loader-screen')?.classList.add('loaded');
+    }
+
+    // Command Palette (⌘K)
+    const CMD_ITEMS = [
+      ...CHAPTERS.map((ch, i) => ({ label: `Fly to ${ch.title}`, sub: ch.subtitle, icon: 'map-pin', fn: () => goToChapter(i) })),
+      { label: 'Open Printable Resume PDF', sub: 'Executive CV', icon: 'file-text', fn: () => openDetailModal('resume') },
+      { label: 'Toggle Free 3D Orbit Camera', sub: 'Drag & Zoom Town', icon: 'orbit', fn: () => toggleFreeOrbit() },
+      { label: 'Switch Day / Night Atmosphere', sub: 'Voxel Lighting', icon: 'sun-moon', fn: () => toggleTheme() },
+      { label: 'Copy Email (hul.bunsal@gmail.com)', sub: 'Direct Contact', icon: 'copy', fn: () => copyEmail() }
+    ];
+
+    function openCommandPalette() {
+      document.getElementById('cmd-modal')?.classList.remove('hidden');
+      const inp = document.getElementById('cmd-input');
+      if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 30); }
+      renderCommandResults('');
+    }
+    function closeCommandPalette() {
+      document.getElementById('cmd-modal')?.classList.add('hidden');
+    }
+    function renderCommandResults(q) {
+      const box = document.getElementById('cmd-results');
+      if (!box) return;
+      const term = (q || '').trim().toLowerCase();
+      const filtered = CMD_ITEMS.filter(it => !term || it.label.toLowerCase().includes(term) || it.sub.toLowerCase().includes(term));
+      box.innerHTML = filtered.map(it => {
+        const idx = CMD_ITEMS.indexOf(it);
+        return `
+          <button onclick="runCmd(${idx})" class="w-full px-3.5 py-2.5 rounded-2xl hover:bg-[#4F46E5]/10 flex items-center justify-between text-left transition">
+            <span class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-xl haru-subcard flex items-center justify-center text-[#4F46E5]"><i data-lucide="${it.icon}" class="w-3.5 h-3.5"></i></span>
+              <span>
+                <div class="text-xs font-semibold">${it.label}</div>
+                <div class="text-[10px] text-[var(--text-muted)]">${it.sub}</div>
+              </span>
+            </span>
+            <span class="font-mono text-[10px] text-[var(--text-faint)]">↵</span>
+          </button>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+    function runCmd(idx) {
+      closeCommandPalette();
+      if (CMD_ITEMS[idx]) CMD_ITEMS[idx].fn();
+    }
+
+    function updatePhnomPenhClock() {
+      const el = document.getElementById('live-phnom-penh-time');
+      if (!el) return;
+      try {
+        const str = new Date().toLocaleTimeString('en-US', { timeZone: 'Asia/Phnom_Penh', hour: '2-digit', minute: '2-digit' });
+        el.textContent = `Phnom Penh, KH · ${str} ICT`;
+      } catch (_) {}
+    }
+
+    function refreshIcons() {
+      try { if (window.lucide) window.lucide.createIcons(); } catch (_) {}
+    }
+
+    /* ========================================================================
+       E. THREE.JS HARU-INSPIRED 3D VOXEL TOWN ENGINE
+          - Instanced VoxelBuilder (~2,400 crisp voxels in <35 draw calls)
+          - 6 Handcrafted Clickable Voxel Districts + Bouncy Click Reactions
+          - Animated Voxel Avatar, Voxel Car, Voxel Clouds, Boat & Sparkles
+          - Synchronized Daylight Haru & Nighttime Neon Voxel Themes
+       ======================================================================== */
+    function initVoxelWorld() {
+      const canvas = document.getElementById('voxel-canvas');
+      if (!canvas || typeof THREE === 'undefined') return;
+
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+
+        const scene = new THREE.Scene();
+        const fog = new THREE.FogExp2(0xE7F3FF, 0.0085);
+        scene.fog = fog;
+
+        const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.5, 220);
+        camera.position.set(26, 21, 28);
+        camera.lookAt(0, 1.5, 0);
+
+        // Lighting
+        const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0xA7F3D0, 0.92);
+        scene.add(hemiLight);
+
+        const sunLight = new THREE.DirectionalLight(0xFFF9E6, 1.32);
+        sunLight.position.set(24, 38, 22);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.set(2048, 2048);
+        sunLight.shadow.camera.near = 5;
+        sunLight.shadow.camera.far = 110;
+        const d = 28;
+        sunLight.shadow.camera.left = -d;
+        sunLight.shadow.camera.right = d;
+        sunLight.shadow.camera.top = d;
+        sunLight.shadow.camera.bottom = -d;
+        sunLight.shadow.bias = -0.0004;
+        scene.add(sunLight);
+
+        const nightGlowLight = new THREE.PointLight(0xFBBF24, 0, 48);
+        nightGlowLight.position.set(0, 12, 0);
+        scene.add(nightGlowLight);
+
+        /* --------------------------------------------------------------------
+           1. ULTRA-FAST INSTANCED VOXEL COLLECTOR
+           -------------------------------------------------------------------- */
+        const unitBox = new THREE.BoxGeometry(0.97, 0.97, 0.97);
+        const voxelBuckets = new Map();
+        const emissiveWindowMats = [];
+
+        function pushVoxel(x, y, z, hex, sx = 1, sy = 1, sz = 1, isGlow = false) {
+          const key = `${hex}_${isGlow ? '1' : '0'}`;
+          if (!voxelBuckets.has(key)) voxelBuckets.set(key, { hex, isGlow, items: [] });
+          voxelBuckets.get(key).items.push({ x, y, z, sx, sy, sz });
+        }
+
+        function fillBox(x0, y0, z0, x1, y1, z1, hex, isGlow = false) {
+          for (let x = x0; x <= x1; x++) {
+            for (let y = y0; y <= y1; y++) {
+              for (let z = z0; z <= z1; z++) {
+                pushVoxel(x, y, z, hex, 1, 1, 1, isGlow);
+              }
+            }
+          }
+        }
+
+        // Helper for building a standalone animated/clickable Voxel Group
+        function createVoxelGroup() {
+          const group = new THREE.Group();
+          const localMats = new Map();
+          group.addVox = (x, y, z, hex, sx = 1, sy = 1, sz = 1, isGlow = false) => {
+            const key = `${hex}_${isGlow ? '1' : '0'}`;
+            if (!localMats.has(key)) {
+              const m = new THREE.MeshStandardMaterial({
+                color: hex,
+                roughness: isGlow ? 0.25 : 0.72,
+                metalness: 0.05,
+                emissive: isGlow ? hex : 0x000000,
+                emissiveIntensity: isGlow ? 0.35 : 0
+              });
+              if (isGlow) emissiveWindowMats.push(m);
+              localMats.set(key, m);
+            }
+            const mesh = new THREE.Mesh(unitBox, localMats.get(key));
+            mesh.position.set(x, y, z);
+            mesh.scale.set(sx, sy, sz);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            group.add(mesh);
+            return mesh;
+          };
+          return group;
+        }
+
+        /* --------------------------------------------------------------------
+           2. FLOATING VOXEL ISLAND BASE, ROADS, RIVER & TREES
+           -------------------------------------------------------------------- */
+        const townRoot = new THREE.Group();
+        scene.add(townRoot);
+
+        // Floating Island Layered Base (Grass Top + Warm Soil + Tapered Stone)
+        for (let x = -17; x <= 17; x++) {
+          for (let z = -17; z <= 17; z++) {
+            const dist = Math.hypot(x, z);
+            if (dist > 17.6) continue;
+
+            // Voxel River Canal at south-east / harbor edge
+            const isHarborWater = z >= 12 && Math.abs(x) <= 7;
+            const isRoad = (Math.abs(x) <= 1 && z >= -11 && z <= 10) ||
+                           (Math.abs(z - 0) <= 1 && x >= -13 && x <= 13);
+
+            if (isHarborWater) {
+              pushVoxel(x, -0.35, z, 0x38BDF8, 1, 0.7, 1);
+            } else if (isRoad) {
+              pushVoxel(x, 0, z, 0xE2E8F0);
+              if ((x === 0 && z % 3 === 0) || (z === 0 && x % 3 === 0)) {
+                pushVoxel(x, 0.06, z, 0xFFFFFF, 0.35, 1, 0.35);
+              }
+            } else {
+              const grassCol = (x + z) % 2 === 0 ? 0x5EEAD4 : 0x6EE7B7;
+              pushVoxel(x, 0, z, dist > 15.6 ? 0xFDE68A : grassCol);
+            }
+
+            // Island Underside Earth & Rock Layers
+            if (dist < 16.5) pushVoxel(x, -1, z, 0xD97757);
+            if (dist < 13.8 && (x + z) % 2 === 0) pushVoxel(x, -2, z, 0x94A3B8);
+            if (dist < 10.5 && Math.abs(x) % 2 === 0 && Math.abs(z) % 2 === 0) pushVoxel(x, -3, z, 0x64748B);
+          }
+        }
+
+        // Giant 3D Voxel "B" Monument & Welcome Plaza Arch at Center
+        pushVoxel(0, 1, 0, 0xFFFFFF, 2.2, 0.4, 2.2);
+        pushVoxel(0, 1.7, 0, 0x38BDF8, 1.2, 1.0, 1.2, true);
+
+        // Voxel Trees & Flower Clusters dotted around the Town
+        const treeSpots = [
+          [-15, 2], [-15, -3], [-6, 10], [-4, -14], [5, -14], [15, -3], [15, 2],
+          [6, 10], [-14, 10], [14, 10], [-6, -5], [6, -5], [-6, 5], [6, 5]
+        ];
+        treeSpots.forEach(([tx, tz], i) => {
+          pushVoxel(tx, 1, tz, 0x92400E, 0.55, 1.4, 0.55);
+          const leafColors = [0x10B981, 0x34D399, 0xFB7185, 0xFBBF24]; // Mix of green & Japanese sakura/autumn accents!
+          const lc = leafColors[i % 4 === 2 ? 2 : i % 2];
+          fillBox(tx - 1, 2, tz - 1, tx + 1, 3, tz + 1, lc);
+          pushVoxel(tx, 4, tz, lc);
+        });
+
+        /* --------------------------------------------------------------------
+           3. SIX HANDCRAFTED CLICKABLE VOXEL DISTRICTS (BOUNCE ON CLICK!)
+           -------------------------------------------------------------------- */
+        const interactiveDistricts = [];
+        const clickableMeshes = [];
+
+        function registerDistrict(chapterIndex, group, basePos) {
+          group.position.set(...basePos);
+          townRoot.add(group);
+          group.traverse(obj => {
+            if (obj.isMesh) {
+              obj.userData.chapterIndex = chapterIndex;
+              clickableMeshes.push(obj);
+            }
+          });
+          interactiveDistricts.push({ idx: chapterIndex, group, baseY: basePos[1], bounce: 0 });
+        }
+
+        // DISTRICT 1 (ABOUT): Dev Studio HQ — White Japanese Studio + Coral Roof + Waving Voxel Bunsal
+        const studio = createVoxelGroup();
+        for (let x = -2; x <= 2; x++) {
+          for (let y = 1; y <= 4; y++) {
+            for (let z = -2; z <= 2; z++) {
+              const isEdge = Math.abs(x) === 2 || Math.abs(z) === 2;
+              if (!isEdge) continue;
+              const isWin = (y === 2 || y === 3) && ((z === 2 && Math.abs(x) <= 1) || (x === 2 && Math.abs(z) <= 1));
+              studio.addVox(x, y, z, isWin ? 0xFEF08A : 0xFFFFFF, 1, 1, 1, isWin);
+            }
+          }
+        }
+        // Coral Studio Roof & Rooftop Garden
+        for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) studio.addVox(x, 5, z, 0xFF5A5F, 1, 0.65, 1);
+        for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) studio.addVox(x, 6, z, 0xFB7185, 1, 0.65, 1);
+        studio.addVox(0, 7, 0, 0xFFFFFF, 1.4, 0.9, 1.4);
+        // Cute Voxel Bunsal Character standing in front!
+        const avatar = createVoxelGroup();
+        avatar.addVox(0, 1, 0, 0x1E293B, 0.7, 0.8, 0.5);   // Legs
+        avatar.addVox(0, 1.85, 0, 0x4F46E5, 0.85, 0.9, 0.55); // Hoodie
+        avatar.addVox(0, 2.75, 0, 0xFDE68A, 0.85, 0.85, 0.85); // Head
+        avatar.addVox(0, 3.2, 0, 0x18212F, 0.9, 0.3, 0.9);   // Hair
+        avatar.position.set(0, 0, 3.3);
+        studio.add(avatar);
+        registerDistrict(1, studio, [-10.5, 0, 5.5]);
+
+        // DISTRICT 2 (SKILLS): Cyber-Lab Server Tower + Spinning Voxel Code Orbiters
+        const tower = createVoxelGroup();
+        for (let y = 1; y <= 7; y++) {
+          for (let x = -2; x <= 2; x++) {
+            for (let z = -2; z <= 2; z++) {
+              if (Math.abs(x) < 2 && Math.abs(z) < 2) continue;
+              const glowStrip = y % 2 === 0 && (x === 0 || z === 0);
+              tower.addVox(x, y, z, glowStrip ? 0x38BDF8 : (y > 5 ? 0x4F46E5 : 0x1E293B), 1, 1, 1, glowStrip);
+            }
+          }
+        }
+        const dishPivot = new THREE.Group();
+        dishPivot.position.set(0, 8.2, 0);
+        const dishGroup = createVoxelGroup();
+        dishGroup.addVox(0, 0, 0, 0x94A3B8, 0.5, 1.2, 0.5);
+        dishGroup.addVox(0.7, 0.6, 0, 0x6366F1, 1.6, 0.35, 1.6);
+        dishGroup.addVox(0, 1.2, 0, 0x22D3EE, 0.5, 0.5, 0.5, true);
+        dishPivot.add(dishGroup);
+        tower.add(dishPivot);
+        registerDistrict(2, tower, [10.5, 0, 5.5]);
+
+        // DISTRICT 3 (WORKS): Exhibition Plaza — Voxel Arcade, Terminal & Container Showcase
+        const plaza = createVoxelGroup();
+        for (let x = -4; x <= 4; x++) for (let z = -3; z <= 3; z++) plaza.addVox(x, 0.6, z, 0xFFFFFF, 1, 0.4, 1);
+        // Giant Voxel Monitor Exhibit (Rean Linux / Algorithm)
+        for (let x = -2; x <= 2; x++) for (let y = 2; y <= 5; y++) {
+          const screen = Math.abs(x) <= 1 && y >= 3 && y <= 4;
+          plaza.addVox(x, y, -2, screen ? 0x38BDF8 : 0x1E293B, 1, 1, 0.8, screen);
+        }
+        plaza.addVox(0, 1.4, -2, 0x64748B, 1.4, 0.9, 1.0);
+        // Mini Voxel Container Exhibit (Rean Docker)
+        plaza.addVox(-3, 1.5, 1, 0x0EA5E9, 1.8, 1.2, 1.2);
+        plaza.addVox(-3, 2.7, 1, 0x38BDF8, 1.2, 1.0, 1.0);
+        // Mini Voxel Arcade Cabinet (Multiplayer)
+        plaza.addVox(3, 1.6, 1, 0xFF5A5F, 1.2, 1.8, 1.1);
+        plaza.addVox(3, 2.5, 1.2, 0xFEF08A, 0.9, 0.7, 0.8, true);
+        registerDistrict(3, plaza, [0, 0, -10.5]);
+
+        // DISTRICT 4 (EXPERIENCE): Skybridge Station & Emerald Clocktower
+        const station = createVoxelGroup();
+        for (let x = -2; x <= 2; x++) for (let y = 1; y <= 6; y++) for (let z = -2; z <= 2; z++) {
+          if (Math.abs(x) < 2 && Math.abs(z) < 2) continue;
+          const isClock = y === 5 && (x === 0 || z === 0);
+          station.addVox(x, y, z, isClock ? 0xFEF08A : (y >= 4 ? 0x10B981 : 0xF8FAFC), 1, 1, 1, isClock);
+        }
+        station.addVox(0, 7.2, 0, 0x059669, 3.2, 1.1, 3.2);
+        station.addVox(0, 8.3, 0, 0xFBBF24, 1.0, 1.2, 1.0, true);
+        registerDistrict(4, station, [-11.0, 0, -9.5]);
+
+        // DISTRICT 5 (RESUME): Warm Timber Archive Pavilion + Floating Golden Resume Badge
+        const pavilion = createVoxelGroup();
+        for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) pavilion.addVox(x, 0.7, z, 0xFEF3C7, 1, 0.45, 1);
+        [[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(([px, pz]) => {
+          for (let y = 1; y <= 4; y++) pavilion.addVox(px, y, pz, 0xD97706, 0.7, 1, 0.7);
+        });
+        for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++) pavilion.addVox(x, 5, z, 0xF59E0B, 1, 0.65, 1);
+        for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) pavilion.addVox(x, 5.8, z, 0xFBBF24, 1, 0.65, 1);
+        const resumeBadge = createVoxelGroup();
+        resumeBadge.addVox(0, 0, 0, 0xFFFFFF, 1.1, 1.5, 0.25, true);
+        resumeBadge.addVox(0, 0.3, 0.18, 0x4F46E5, 0.7, 0.18, 0.12);
+        resumeBadge.addVox(0, -0.1, 0.18, 0x94A3B8, 0.7, 0.15, 0.12);
+        resumeBadge.position.set(0, 2.7, 0);
+        pavilion.add(resumeBadge);
+        registerDistrict(5, pavilion, [11.0, 0, -9.5]);
+
+        // DISTRICT 6 (CONTACT): Harbor Lighthouse Beacon & Bobbing Voxel Boat
+        const harbor = createVoxelGroup();
+        for (let y = 1; y <= 6; y++) {
+          const stripe = y % 2 === 0 ? 0xFF5A5F : 0xFFFFFF;
+          for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) {
+            harbor.addVox(x, y, z, stripe);
+          }
+        }
+        harbor.addVox(0, 7, 0, 0xFEF08A, 1.6, 1.1, 1.6, true);
+        harbor.addVox(0, 8, 0, 0xEC4899, 2.2, 0.6, 2.2);
+        // Cute Voxel Postbox beside Pier
+        harbor.addVox(-2.8, 1.2, 0, 0xEF4444, 0.8, 1.4, 0.8);
+        registerDistrict(6, harbor, [0, 0, 13.5]);
+
+        // Bobbing Voxel Sailboat near Harbor
+        const boat = createVoxelGroup();
+        boat.addVox(0, 0.2, 0, 0xFFFFFF, 2.2, 0.6, 1.2);
+        boat.addVox(0, 0.6, 0, 0xEC4899, 1.8, 0.3, 1.0);
+        boat.addVox(0, 1.6, 0, 0x92400E, 0.2, 1.8, 0.2);
+        boat.addVox(0.45, 1.8, 0, 0xFEF08A, 0.9, 1.2, 0.15);
+        boat.position.set(4.5, 0.1, 14.5);
+        townRoot.add(boat);
+
+        // Animated Voxel Mini-Car cruising across the central road
+        const voxelCar = createVoxelGroup();
+        voxelCar.addVox(0, 0.6, 0, 0xFF5A5F, 1.6, 0.6, 1.0);
+        voxelCar.addVox(-0.1, 1.1, 0, 0xFFFFFF, 0.95, 0.5, 0.9);
+        voxelCar.addVox(0.8, 0.6, 0.3, 0xFEF08A, 0.15, 0.2, 0.2, true);
+        voxelCar.addVox(0.8, 0.6, -0.3, 0xFEF08A, 0.15, 0.2, 0.2, true);
+        voxelCar.position.set(-12, 0.4, 0);
+        townRoot.add(voxelCar);
+
+        // Drifting Voxel Clouds in the Sky
+        const clouds = [];
+        for (let i = 0; i < 7; i++) {
+          const c = createVoxelGroup();
+          c.addVox(0, 0, 0, 0xFFFFFF, 2.6, 0.9, 1.8);
+          c.addVox(1.2, 0.3, 0.2, 0xFFFFFF, 1.6, 0.8, 1.4);
+          c.addVox(-1.1, 0.2, -0.2, 0xFFFFFF, 1.5, 0.7, 1.3);
+          c.position.set((i - 3) * 8.5, 13.5 + (i % 3) * 1.8, -14 + (i % 3) * 11);
+          scene.add(c);
+          clouds.push(c);
+        }
+
+        // Nighttime Starfield (Visible in Dark Mode)
+        const starGeo = new THREE.BufferGeometry();
+        const starArr = new Float32Array(260 * 3);
+        for (let i = 0; i < 260; i++) {
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.random() * Math.PI * 0.45;
+          const r = 68 + Math.random() * 20;
+          starArr[i * 3] = Math.sin(ph) * Math.cos(th) * r;
+          starArr[i * 3 + 1] = Math.cos(ph) * r;
+          starArr[i * 3 + 2] = Math.sin(ph) * Math.sin(th) * r;
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starArr, 3));
+        const starMat = new THREE.PointsMaterial({ color: 0xE2E8F0, size: 0.45, transparent: true, opacity: 0 });
+        scene.add(new THREE.Points(starGeo, starMat));
+
+        // Build InstancedMeshes for all static town voxels
+        const dummy = new THREE.Object3D();
+        voxelBuckets.forEach(({ hex, isGlow, items }) => {
+          const mat = new THREE.MeshStandardMaterial({
+            color: hex,
+            roughness: isGlow ? 0.25 : 0.78,
+            metalness: 0.04,
+            emissive: isGlow ? hex : 0x000000,
+            emissiveIntensity: isGlow ? 0.3 : 0
+          });
+          if (isGlow) emissiveWindowMats.push(mat);
+          const inst = new THREE.InstancedMesh(unitBox, mat, items.length);
+          inst.castShadow = true;
+          inst.receiveShadow = true;
+          items.forEach((v, i) => {
+            dummy.position.set(v.x, v.y, v.z);
+            dummy.scale.set(v.sx, v.sy, v.sz);
+            dummy.updateMatrix();
+            inst.setMatrixAt(i, dummy.matrix);
+          });
+          inst.instanceMatrix.needsUpdate = true;
+          townRoot.add(inst);
+        });
+
+        /* --------------------------------------------------------------------
+           4. PROJECTED 3D DISTRICT PINS OVER VOXEL BUILDINGS
+           -------------------------------------------------------------------- */
+        const pinsLayer = document.getElementById('voxel-pins-layer');
+        const pinEls = [];
+        CHAPTERS.forEach((ch, idx) => {
+          if (!ch.pinPos) return;
+          const btn = document.createElement('button');
+          btn.className = 'voxel-pin haru-pill px-3 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-display font-bold shadow-md';
+          btn.innerHTML = `<span class="w-2 h-2 rounded-sm" style="background:${ch.accent}"></span><span>${ch.title}</span>`;
+          btn.addEventListener('click', () => {
+            const distObj = interactiveDistricts.find(d => d.idx === idx);
+            if (distObj) distObj.bounce = 1.0;
+            goToChapter(idx);
+          });
+          pinsLayer.appendChild(btn);
+          pinEls.push({ idx, btn, vec: new THREE.Vector3(...ch.pinPos) });
+        });
+
+        /* --------------------------------------------------------------------
+           5. CAMERA CHOREOGRAPHY, FREE ORBIT & RAYCAST CLICKING
+           -------------------------------------------------------------------- */
+        const targetCamPos = new THREE.Vector3(...CHAPTERS[0].camPos);
+        const targetLookAt = new THREE.Vector3(...CHAPTERS[0].camLook);
+        const currentLookAt = new THREE.Vector3(...CHAPTERS[0].camLook);
+        const projVec = new THREE.Vector3();
+
+        let isFreeOrbit = false;
+        let orbitTheta = 0.78, orbitPhi = 0.96, orbitRadius = 38;
+        let pointerDown = false, downX = 0, downY = 0, lastX = 0, lastY = 0;
+        let parallaxX = 0, parallaxY = 0;
+
+        const raycaster = new THREE.Raycaster();
+        const ndc = new THREE.Vector2();
+
+        canvas.addEventListener('pointerdown', (e) => {
+          pointerDown = true;
+          downX = lastX = e.clientX;
+          downY = lastY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          parallaxX = (e.clientX / window.innerWidth - 0.5) * 1.8;
+          parallaxY = (e.clientY / window.innerHeight - 0.5) * 1.1;
+          if (pointerDown && isFreeOrbit) {
+            orbitTheta -= (e.clientX - lastX) * 0.0065;
+            orbitPhi = Math.max(0.32, Math.min(1.38, orbitPhi - (e.clientY - lastY) * 0.0055));
+            lastX = e.clientX;
+            lastY = e.clientY;
+          }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (!pointerDown) return;
+          pointerDown = false;
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6 && !appState.detailOpen && !appState.menuOpen) {
+            ndc.x = (e.clientX / window.innerWidth) * 2 - 1;
+            ndc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(ndc, camera);
+            const hits = raycaster.intersectObjects(clickableMeshes, false);
+            if (hits.length > 0 && typeof hits[0].object.userData.chapterIndex === 'number') {
+              const cIdx = hits[0].object.userData.chapterIndex;
+              const distObj = interactiveDistricts.find(d => d.idx === cIdx);
+              if (distObj) distObj.bounce = 1.0;
+              goToChapter(cIdx);
+            }
+          }
+        });
+
+        // Scroll Wheel: Zoom in Free Orbit, or smooth Chapter Step in Guided Mode
+        window.addEventListener('wheel', (e) => {
+          if (appState.detailOpen || appState.menuOpen) return;
+          if (isFreeOrbit) {
+            orbitRadius = Math.max(16, Math.min(58, orbitRadius + e.deltaY * 0.025));
+            return;
+          }
+          const now = Date.now();
+          if (now < scrollLockUntil || Math.abs(e.deltaY) < 18) return;
+          scrollLockUntil = now + 680;
+          stepChapter(e.deltaY > 0 ? 1 : -1);
+        }, { passive: true });
+
+        // Mobile Horizontal Swipe between Chapters
+        let touchStartX = 0, touchStartY = 0;
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+        canvas.addEventListener('touchend', (e) => {
+          if (isFreeOrbit || appState.detailOpen || appState.menuOpen || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
+            stepChapter(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        /* --------------------------------------------------------------------
+           6. SYNCHRONIZED DAY / NIGHT THEME INTERPOLATION
+           -------------------------------------------------------------------- */
+        const themePresets = {
+          light: {
+            sky: new THREE.Color(0xE7F3FF),
+            hemiSky: new THREE.Color(0xFFFFFF),
+            hemiGround: new THREE.Color(0xA7F3D0),
+            hemiInt: 0.92,
+            sunCol: new THREE.Color(0xFFF9E6),
+            sunInt: 1.32,
+            nightGlow: 0.0,
+            winEmissive: 0.22,
+            starOp: 0.0
+          },
+          dark: {
+            sky: new THREE.Color(0x0B1222),
+            hemiSky: new THREE.Color(0x6366F1),
+            hemiGround: new THREE.Color(0x0F172A),
+            hemiInt: 0.55,
+            sunCol: new THREE.Color(0x93C5FD),
+            sunInt: 0.65,
+            nightGlow: 1.65,
+            winEmissive: 1.45,
+            starOp: 0.85
+          }
+        };
+        let targetPalette = themePresets[appState.theme] || themePresets.light;
+        const currentSky = targetPalette.sky.clone();
+        renderer.setClearColor(currentSky, 1);
+
+        // Assign Controller BEFORE starting animation loop
+        voxelController = {
+          flyToChapter(idx) {
+            const ch = CHAPTERS[idx] || CHAPTERS[0];
+            targetCamPos.set(...ch.camPos);
+            targetLookAt.set(...ch.camLook);
+            const distObj = interactiveDistricts.find(d => d.idx === idx);
+            if (distObj) distObj.bounce = 0.85;
+          },
+          setFreeOrbit(flag) {
+            isFreeOrbit = flag;
+            if (flag) {
+              targetLookAt.set(0, 1.5, 0);
+            } else {
+              const ch = CHAPTERS[appState.chapterIdx];
+              targetCamPos.set(...ch.camPos);
+              targetLookAt.set(...ch.camLook);
+            }
+          },
+          setTheme(t) {
+            targetPalette = themePresets[t] || themePresets.light;
+          }
+        };
+
+        /* --------------------------------------------------------------------
+           7. MAIN 60 FPS ANIMATION LOOP
+           -------------------------------------------------------------------- */
+        const clock = new THREE.Clock();
+
+        function animate() {
+          requestAnimationFrame(animate);
+          try {
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const t = clock.getElapsedTime();
+
+            // Smooth Day / Night Transition
+            currentSky.lerp(targetPalette.sky, 0.06);
+            renderer.setClearColor(currentSky, 1);
+            fog.color.copy(currentSky);
+            hemiLight.color.lerp(targetPalette.hemiSky, 0.06);
+            hemiLight.groundColor.lerp(targetPalette.hemiGround, 0.06);
+            hemiLight.intensity += (targetPalette.hemiInt - hemiLight.intensity) * 0.06;
+            sunLight.color.lerp(targetPalette.sunCol, 0.06);
+            sunLight.intensity += (targetPalette.sunInt - sunLight.intensity) * 0.06;
+            nightGlowLight.intensity += (targetPalette.nightGlow - nightGlowLight.intensity) * 0.06;
+            starMat.opacity += (targetPalette.starOp - starMat.opacity) * 0.06;
+            emissiveWindowMats.forEach(m => {
+              m.emissiveIntensity += (targetPalette.winEmissive - m.emissiveIntensity) * 0.06;
+            });
+
+            // Playful World Animations
+            townRoot.position.y = Math.sin(t * 0.9) * 0.22; // Gentle floating island breath
+            avatar.position.y = Math.abs(Math.sin(t * 4.2)) * 0.35; // Happy hopping Bunsal avatar
+            dishPivot.rotation.y = t * 1.1; // Spinning tech dish
+            resumeBadge.rotation.y = t * 1.25;
+            resumeBadge.position.y = 2.7 + Math.sin(t * 2.2) * 0.25;
+            boat.position.y = 0.1 + Math.sin(t * 2.0) * 0.14;
+            boat.rotation.z = Math.sin(t * 1.6) * 0.07;
+
+            // Voxel Car patrolling the East-West boulevard
+            const carX = Math.sin(t * 0.45) * 11.5;
+            voxelCar.rotation.y = Math.cos(t * 0.45) >= 0 ? 0 : Math.PI;
+            voxelCar.position.set(carX, 0.4, 0);
+
+            // Drifting Voxel Clouds
+            clouds.forEach((c, i) => {
+              c.position.x += dt * (0.45 + (i % 3) * 0.18);
+              if (c.position.x > 30) c.position.x = -30;
+            });
+
+            // Bouncy Scale-Pop on Selected/Clicked Voxel Districts
+            interactiveDistricts.forEach(dObj => {
+              if (dObj.bounce > 0.01) {
+                dObj.bounce *= 0.88;
+                const s = 1 + Math.sin(dObj.bounce * Math.PI) * 0.12;
+                dObj.group.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
+              } else {
+                dObj.group.scale.set(1, 1, 1);
+              }
+            });
+
+            // Smooth Camera Flight or Free Orbit
+            if (isFreeOrbit) {
+              const ox = Math.sin(orbitPhi) * Math.sin(orbitTheta) * orbitRadius;
+              const oy = Math.cos(orbitPhi) * orbitRadius;
+              const oz = Math.sin(orbitPhi) * Math.cos(orbitTheta) * orbitRadius;
+              camera.position.lerp(new THREE.Vector3(ox, Math.max(4, oy), oz), 0.08);
+              currentLookAt.lerp(new THREE.Vector3(0, 1.5, 0), 0.08);
+            } else {
+              const desired = new THREE.Vector3(
+                targetCamPos.x + parallaxX,
+                targetCamPos.y - parallaxY * 0.7,
+                targetCamPos.z
+              );
+              camera.position.lerp(desired, 0.055);
+              currentLookAt.lerp(targetLookAt, 0.065);
+            }
+            camera.lookAt(currentLookAt);
+
+            // Project 3D Floating District Pins cleanly
+            pinEls.forEach(p => {
+              projVec.copy(p.vec).add(townRoot.position).project(camera);
+              const show = projVec.z < 1 && !appState.detailOpen && !appState.menuOpen && (appState.chapterIdx === 0 || isFreeOrbit || appState.chapterIdx === p.idx);
+              p.btn.style.opacity = show ? '1' : '0';
+              p.btn.style.pointerEvents = show ? 'auto' : 'none';
+              if (show) {
+                p.btn.style.left = ((projVec.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+                p.btn.style.top = ((-projVec.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+              }
+            });
+
+            renderer.render(scene, camera);
+          } catch (err) {
+            console.error('Voxel render loop error:', err);
+          }
+        }
+
+        animate();
+      } catch (err) {
+        console.error('Three.js Voxel init error:', err);
+      }
+    }
+
+    /* ========================================================================
+       F. KEYBOARD SHORTCUTS & WINDOW ONLOAD BOOTSTRAP
+       ======================================================================== */
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const m = document.getElementById('cmd-modal');
+        if (m?.classList.contains('hidden')) openCommandPalette();
+        else closeCommandPalette();
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeCommandPalette();
+        closeDetailModal();
+        toggleMenuOverlay(false);
+        if (appState.freeOrbit) toggleFreeOrbit(false);
+        return;
+      }
+      if (appState.detailOpen || appState.menuOpen || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') stepChapter(1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') stepChapter(-1);
+    });
+
+    window.onload = function () {
+      let savedTheme = 'light';
+      try {
+        savedTheme = localStorage.getItem('bunsal-voxel-theme') || 'light';
+      } catch (_) {}
+
+      setTheme(savedTheme);
+      renderChapterCard();
+      updateNavIndicators();
+      updatePhnomPenhClock();
+      setInterval(updatePhnomPenhClock, 15000);
+      refreshIcons();
+
+      // Start Three.js Voxel Town Engine after window load
+      initVoxelWorld();
+
+      // Playful Loader Progress
+      setTimeout(() => {
+        const bar = document.getElementById('loader-bar');
+        if (bar) bar.style.width = '100%';
+      }, 60);
+      setTimeout(hideLoader, 950);
+    };
+  </script>
+</body>
+</html>

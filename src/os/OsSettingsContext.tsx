@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -32,11 +33,11 @@ import {
   isWallpaperId,
   type WallpaperId,
 } from './wallpapers'
-import { useTheme, type Theme } from '../hooks/useTheme'
+import { useTheme, type Theme, type ThemeChangeSource } from '../hooks/useTheme'
 
 type OsSettingsValue = {
   themePreference: ThemePreference
-  setThemePreference: (pref: ThemePreference) => void
+  setThemePreference: (pref: ThemePreference, origin?: ThemeChangeSource) => void
   accent: AccentId
   setAccent: (id: AccentId) => void
   controls: OsControls
@@ -247,10 +248,13 @@ export function OsSettingsProvider({ children }: { children: ReactNode }) {
     applyAccent(accent, theme)
   }, [accent, theme])
 
+  const themeBooted = useRef(false)
   useEffect(() => {
+    if (themeBooted.current) return
+    themeBooted.current = true
     const resolved = resolvePref(themePreference)
-    if (resolved !== theme) setTheme(resolved)
-  }, [themePreference, theme, setTheme])
+    if (resolved !== theme) setTheme(resolved, { animate: false })
+  }, [theme, themePreference, setTheme])
 
   useEffect(() => {
     if (themePreference !== 'auto') return
@@ -296,10 +300,15 @@ export function OsSettingsProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(CONTROLS_KEY, JSON.stringify(controls))
   }, [controls])
 
-  const setThemePreference = useCallback((pref: ThemePreference) => {
-    localStorage.setItem(THEME_PREF_KEY, pref)
-    setThemePreferenceState(pref)
-  }, [])
+  const setThemePreference = useCallback(
+    (pref: ThemePreference, origin?: ThemeChangeSource) => {
+      localStorage.setItem(THEME_PREF_KEY, pref)
+      const resolved = resolvePref(pref)
+      setTheme(resolved, { origin })
+      setThemePreferenceState(pref)
+    },
+    [setTheme],
+  )
 
   const setAccent = useCallback((id: AccentId) => {
     localStorage.setItem(ACCENT_KEY, id)
@@ -346,9 +355,10 @@ export function OsSettingsProvider({ children }: { children: ReactNode }) {
       if (pairedTheme) {
         localStorage.setItem(THEME_PREF_KEY, pairedTheme)
         setThemePreferenceState(pairedTheme)
+        setTheme(pairedTheme)
       }
     },
-    [],
+    [setTheme],
   )
 
   const value = useMemo(

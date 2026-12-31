@@ -58,7 +58,8 @@ export function createScene(canvas: HTMLCanvasElement, { pins, speech, marker }:
   const inverse = new T.Matrix4(), localRay = new T.Ray()
   let view: View = { chapter: 0, orbit: false, night: false, paused: false }
   let width = 0, height = 0, span = 0, offset = 0, vertical = 0
-  let night = 0, updated = true, hover = 0, orbitZoom = 0
+  let night = 0, nightFrom = 0, nightGoal = 0, nightStarted = 0, nightReady = false
+  let updated = true, hover = 0, orbitZoom = 0
   let transition = 1, flightZoom = 1
   let last = 0, frame = 0, elapsed = 0
   let intro: HTMLElement | null = null, banner: HTMLElement | null = null
@@ -152,7 +153,12 @@ export function createScene(canvas: HTMLCanvasElement, { pins, speech, marker }:
     const prevY = camera.view?.offsetY ?? -y * height
     camera.setViewOffset(width, height, T.MathUtils.lerp(prevX, -x * width, lerp),
       T.MathUtils.lerp(prevY, -y * height, lerp), width, height)
-    night += (Number(view.night) - night) * lerp
+    if (instant) night = nightGoal
+    else if (nightStarted) {
+      const t = Math.min(1, (now - nightStarted) / 1100)
+      night = nightFrom + (nightGoal - nightFrom) * (t * t * (3 - 2 * t))
+      if (t >= 1) nightStarted = 0
+    }
     landmarks.forEach((building, i) => {
       const active = !view.orbit && view.chapter === i + 1
       const scale = active ? (wide ? 1.16 : 1.085) : hover === i + 1 && !reduced.matches ? 1.048 : 1
@@ -295,6 +301,15 @@ export function createScene(canvas: HTMLCanvasElement, { pins, speech, marker }:
         canvas.style.cursor = 'grab'
       }
       orbit.enabled = next.orbit
+      const goal = Number(next.night)
+      if (!nightReady) {
+        night = nightFrom = nightGoal = goal
+        nightReady = true
+      } else if (goal !== nightGoal) {
+        nightFrom = night
+        nightGoal = goal
+        nightStarted = performance.now()
+      }
       view = next
       if (intro !== card || banner !== ribbon) {
         intro = card

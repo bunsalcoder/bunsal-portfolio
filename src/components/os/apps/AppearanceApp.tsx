@@ -405,7 +405,7 @@ export default function AppearanceApp() {
                   key={theme.id}
                   type="button"
                   aria-pressed={themePreference === theme.id}
-                  onClick={() => setThemePreference(theme.id)}
+                  onClick={(event) => setThemePreference(theme.id, event)}
                   className={`settings-theme-card ${
                     themePreference === theme.id
                       ? 'settings-theme-card--active'

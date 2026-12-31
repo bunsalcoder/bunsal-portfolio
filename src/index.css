@@ -233,7 +233,9 @@
   --duration-normal: 200ms;
   --duration-smooth: 280ms;
   --duration-theme: 300ms;
+  --duration-theme-reveal: 1100ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-theme-reveal: cubic-bezier(0.33, 0, 0.2, 1);
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --theme-duration: var(--duration-theme);
@@ -491,6 +493,51 @@
 
   ::view-transition-new(root) {
     z-index: 9999;
+  }
+
+  html.theme-revealing,
+  html.theme-revealing *,
+  html.theme-revealing *::before,
+  html.theme-revealing *::after {
+    transition: none !important;
+  }
+
+  html.theme-revealing .os-angkor {
+    --fade: 0s;
+  }
+
+  .os-theme-toggle {
+    display: block;
+    width: 14px;
+    height: 14px;
+    overflow: visible;
+  }
+
+  .os-theme-toggle__rays,
+  .os-theme-toggle__core,
+  .os-theme-toggle__bite {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform var(--duration-theme-reveal) var(--ease-theme-reveal),
+      opacity var(--duration-theme-reveal) var(--ease-theme-reveal);
+  }
+
+  .os-theme-toggle__bite {
+    transform: translate(-7px, 6px) scale(0.2);
+  }
+
+  .os-theme-toggle--night .os-theme-toggle__rays {
+    opacity: 0;
+    transform: rotate(-48deg) scale(0.35);
+  }
+
+  .os-theme-toggle--night .os-theme-toggle__core {
+    transform: scale(1.16);
+  }
+
+  .os-theme-toggle--night .os-theme-toggle__bite {
+    transform: none;
   }
 
   #root {
@@ -10446,9 +10493,9 @@
   .theme-transition *::after {
     transition-property:
       background-color, border-color, color, fill, stroke, box-shadow,
-      outline-color;
-    transition-duration: var(--theme-duration);
-    transition-timing-function: var(--ease-out);
+      outline-color, opacity;
+    transition-duration: var(--duration-theme-reveal);
+    transition-timing-function: var(--ease-theme-reveal);
   }
 
   .profile-photo {
@@ -13298,7 +13345,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  --fade: 2.2s;
+  --fade: var(--duration-theme-reveal);
 }
 
 .os-angkor-stage {

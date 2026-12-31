@@ -2,10 +2,8 @@ import { faBluetooth } from '@fortawesome/free-brands-svg-icons'
 import {
   faBell,
   faLayerGroup,
-  faMoon,
   faPlus,
   faSliders,
-  faSun,
   faTableCells,
   faWifi,
 } from '@fortawesome/free-solid-svg-icons'
@@ -25,6 +23,7 @@ import {
   type ShellPanelId,
 } from '../../../os/ShellPanelsContext'
 import { useWindowManager } from '../../../os/WindowManagerContext'
+import ThemeToggleIcon from '../icons/ThemeToggleIcon'
 import UiIcon from '../icons/UiIcon'
 import ControlCenter from './ControlCenter'
 import NotificationCenter from './NotificationCenter'
@@ -163,7 +162,11 @@ export default function MenuBar() {
     {
       label: 'View',
       items: [
-        { label: themeLabel, run: () => setThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark') },
+        {
+          label: themeLabel,
+          run: () =>
+            setThemePreference(resolvedTheme === 'dark' ? 'light' : 'dark'),
+        },
         { label: 'Appearance Settings…', run: () => openApp('appearance') },
       ],
     },
@@ -187,7 +190,6 @@ export default function MenuBar() {
     },
   ]
   const activeName = frontmost ? APP_BY_ID[frontmost].title : 'Desktop'
-  const themeIcon = resolvedTheme === 'dark' ? faSun : faMoon
 
   return (
     <header
@@ -360,7 +362,7 @@ export default function MenuBar() {
               onClick={() => togglePanel('theme')}
               className="os-menubar-icon-btn"
             >
-              <UiIcon icon={themeIcon} size="sm" />
+              <ThemeToggleIcon night={resolvedTheme === 'dark'} />
             </button>
             {openPanel === 'theme' ? (
               <MenubarPanel
@@ -373,8 +375,8 @@ export default function MenuBar() {
                     <button
                       key={pref}
                       type="button"
-                      onClick={() => {
-                        setThemePreference(pref)
+                      onClick={(event) => {
+                        setThemePreference(pref, event)
                         setOpenPanel(null)
                       }}
                       className={`type-label flex-1 rounded-lg px-2 py-2 capitalize transition-colors duration-[var(--duration-fast)] ${
