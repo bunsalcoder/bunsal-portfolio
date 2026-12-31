@@ -48,7 +48,7 @@ export function makeIsland() {
     if (!shapes.has(key)) shapes.set(key, new T.CylinderGeometry(taper, 1, 1, sides))
     return shape(g, shapes.get(key)!, color, x, y, z, r, h, r)
   }
-  function batch(root: T.Group) {
+  function batch(root: T.Group, castShadow = true) {
     const batches = new Map<string, T.Mesh[]>()
     root.updateMatrixWorld()
     root.traverse(m => {
@@ -64,17 +64,55 @@ export function makeIsland() {
         mesh.setMatrixAt(i, m.matrixWorld)
         mesh.setColorAt(i, new T.Color(m.userData.tint))
       })
-      mesh.castShadow = mesh.receiveShadow = true
+      mesh.castShadow = castShadow
+      mesh.receiveShadow = true
       root.add(mesh)
     }
   }
 
-  // Undulating sandbank, shallow lagoon and a thin surf line.
+  const segments = 128
+  function shoreline(a: number) {
+    return 1 + .046 * Math.sin(5 * a) + .027 * Math.cos(8 * a) + .015 * Math.cos(13 * a)
+  }
+
+  // Narrow the beach at the pier so its outer posts stand in the water.
+  function beachPoint(a: number, t: number) {
+    const width = 1 - .78 * Math.max(0, Math.cos(a + .96)) ** 26
+    const r = shoreline(a)
+    return new T.Vector3(
+      (8.22 + 1.77 * t * width) * r * Math.cos(a),
+      .23 - .35 * t,
+      -(6.24 + 1.56 * t * width) * r * Math.sin(a),
+    )
+  }
+
+  // A single sand surface ends at sea level, with no outer wall.
+  const beach = new T.RingGeometry(0, 1, segments, 2)
+  const positions = beach.getAttribute('position')
+  for (let i = 0; i <= segments; i++) {
+    const a = i * tau / segments
+    positions.setXYZ(i, 0, .23, 0)
+    for (const t of [0, 1]) {
+      const { x, y, z } = beachPoint(a, t)
+      positions.setXYZ((t + 1) * (segments + 1) + i, x, y, z)
+    }
+  }
+  beach.computeVertexNormals()
+  shape(world, beach, 0xffd38a, 0, 0, 0, 1, 1, 1)
+  // Scatter a few patches of coarse sand without changing the island's random seed.
+  for (let i = 0; i < 64; i++) {
+    const a = i * 2.4
+    const { x, y, z } = beachPoint(a, .56 + .29 * Math.sin(i * 7.3))
+    const color = i % 3 ? 0xeeb567 : ivory
+    ball(world, color, x, y + .012, z, .074, .023, .045)
+    ball(world, color, x + .12, y + .018, z - .06, .039, .018, .03)
+  }
+
   function coast(rx: number, rz: number, y: number, color: number) {
     const outline = new T.Shape()
-    for (let i = 0; i < 128; i++) {
-      const a = i * tau / 128
-      const r = 1 + .046 * Math.sin(5 * a) + .027 * Math.cos(8 * a) + .015 * Math.cos(13 * a)
+    for (let i = 0; i < segments; i++) {
+      const a = i * tau / segments
+      const r = shoreline(a)
       const x = rx * r * Math.cos(a), z = rz * r * Math.sin(a)
       if (!i) outline.moveTo(x, z)
       else outline.lineTo(x, z)
@@ -84,11 +122,6 @@ export function makeIsland() {
     }), color, 0, y - .4, 0, 1, 1, 1)
     m.rotation.x = -Math.PI / 2
   }
-  coast(9.99, 7.8, -.18, 0x43d5d6)
-  coast(9.72, 7.51, -.15, 0x70ebde)
-  coast(9.38, 7.24, -.12, 0xb2f8e3)
-  coast(9.07, 7.02, -.08, 0xfffbed)
-  coast(8.92, 6.87, .13, 0xffdf99)
   coast(8.35, 6.33, .38, 0xe8ad60)
   coast(8.22, 6.24, .52, 0x88c947)
   const land = group(world, 0, .52, 0)
@@ -534,6 +567,97 @@ export function makeIsland() {
   }
   batch(shuttle)
 
+  function makeFish(coat: { body: number; stripe: number; fin: number }) {
+    const fish = new T.Group()
+    ball(fish, coat.body, 0, 0, 0, .39, .21, .15)
+    ball(fish, coat.stripe, .115, 0, 0, .076, .212, .154)
+    ball(fish, coat.stripe, -.195, 0, 0, .058, .192, .139)
+    ball(fish, coat.body, -.055, .186, 0, .139, .087, .038)
+    for (const s of [-1, 1]) {
+      ball(fish, blue, .265, .042, s * .109, .04)
+      ball(fish, coat.fin, -.067, -.04, s * .14, .11, .05, .04).rotation.z = .45
+      ball(fish, coat.body, -.445, s * .076, 0, .165, .078, .05).rotation.z = -s * .56
+    }
+    batch(fish, false)
+    return fish
+  }
+  function makeSplash() {
+    const splash = new T.InstancedMesh(sphere, clay, 18)
+    splash.frustumCulled = false
+    splash.visible = false
+    for (let i = 0; i < splash.count; i++) splash.setColorAt(i, new T.Color(i % 3 ? white : 0x96fcff))
+    world.add(splash)
+    return splash
+  }
+  const pointScale = new T.Vector3()
+
+  // Jumping fish around the island, with a pair that sometimes breaches together.
+  const jumpers = [
+    { coat: { body: 0xff681e, stripe: ivory, fin: gold }, size: 1, jumps: [
+      { start: 2.2, x: -9, z: 8.5, dx: 2.65, dz: 1 },
+      { start: 13.4, x: 9.7, z: 6.4, dx: -2.2, dz: 1.7 },
+      { start: 24.6, x: -6.2, z: 9.6, dx: -2.8, dz: -2.3 },
+    ]},
+    { coat: { body: 0x3ec4d8, stripe: 0xe8fbff, fin: 0xffd56a }, size: .84, jumps: [
+      { start: 2.55, x: 10.15, z: 5.15, dx: -1.55, dz: 1.85 },
+      { start: 16.7, x: -10.25, z: 5.35, dx: 2.15, dz: 1.45 },
+      { start: 27.3, x: 7.55, z: 8.7, dx: -2.35, dz: -.85 },
+    ]},
+    { coat: { body: 0xffc14a, stripe: ivory, fin: 0xff7a3a }, size: .76, jumps: [
+      { start: 6.5, x: -9.55, z: 7.05, dx: 2.25, dz: 1.45 },
+      { start: 19.1, x: 10.35, z: 7.15, dx: -2.45, dz: -.35 },
+      { start: 30.1, x: -.85, z: 10.45, dx: 2.55, dz: .28 },
+    ]},
+    { coat: { body: 0xff6d8c, stripe: ivory, fin: gold }, size: .9, jumps: [
+      { start: 9.35, x: 8.95, z: 8.15, dx: -2.05, dz: 1.15 },
+      { start: 21.6, x: -10.4, z: 6.75, dx: 2.35, dz: .92 },
+    ]},
+  ].map(({ coat, size, jumps }) => {
+    const fish = makeFish(coat)
+    world.add(fish)
+    fish.visible = false
+    return { fish, splash: makeSplash(), size, jumps }
+  })
+
+  function paintSplash(splash: T.InstancedMesh, x: number, z: number, p: number) {
+    splash.visible = true
+    splash.position.set(x, -.12, z)
+    for (let i = 0; i < splash.count; i++) {
+      const drop = i >= 12
+      const angle = tau * i / (drop ? 6 : 12)
+      const radius = .15 + p * (drop ? .62 : .88)
+      const h = drop ? Math.max(0, 4 * p * (.74 - p)) * (.7 + i % 3 * .35) : 0
+      const size = drop ? .075 * Math.min(1, h * 6) : .07 * (1 - p)
+      matrix.makeRotationY(-angle).scale(pointScale.set(size, size, drop ? size : size * 3.2))
+      matrix.setPosition(radius * Math.cos(angle), h, radius * Math.sin(angle))
+      splash.setMatrixAt(i, matrix)
+    }
+    splash.instanceMatrix.needsUpdate = true
+  }
+
+  function animateFish(t: number) {
+    const time = t % 32
+    const flight = 1.15
+    for (const { fish, splash, size, jumps } of jumpers) {
+      fish.visible = splash.visible = false
+      const jump = jumps.find(({ start }) => time >= start && time < start + flight + .8)
+      if (!jump) continue
+      const { start, x, z, dx, dz } = jump
+      const u = (time - start) / flight
+      if (u < 1) {
+        fish.visible = true
+        fish.position.set(x + dx * u, -.12 + 5 * u * (1 - u), z + dz * u)
+        // Pitch along the tangent of the arc, nose first on re-entry.
+        fish.rotation.set(.2 * Math.sin(u * tau * 3), -Math.atan2(dz, dx),
+          Math.atan2(5 * (1 - 2 * u), Math.hypot(dx, dz)), 'YZX')
+        fish.scale.setScalar(size * T.MathUtils.smoothstep(Math.min(u, 1 - u), 0, .1))
+      }
+      // Reuse the same foam ring and spray for takeoff and landing.
+      const landing = u >= 1
+      const p = (time - start - (landing ? flight : 0)) / .8
+      if (p < 1) paintSplash(splash, landing ? x + dx : x, landing ? z + dz : z, p)
+    }
+  }
   // A small flock follows the coast, banking and alternating flaps with glides.
   const gulls = Array.from({ length: 3 }, () => {
     const bird = new T.Group()
@@ -555,6 +679,7 @@ export function makeIsland() {
     return { bird, wings }
   })
   function animateWildlife(t: number) {
+    animateFish(t)
     joints.forEach(({ head, tail, cat }, i) => {
       const look = t * 1.55 + i * 2
       head.rotation.set(.06 * Math.cos(look), .36 * Math.sin(look), .14 * Math.sin(look * .71))

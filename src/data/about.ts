@@ -1,5 +1,5 @@
 export const aboutIntro =
-  "I'm Bunsal, a full-stack developer in Phnom Penh. I work on backend services and the interfaces in front of them — web applications, realtime features, and business systems such as fundraising, e-commerce, and entertainment apps."
+  "I'm Bunsal, a full-stack engineer in Phnom Penh. I work on backend services and the interfaces in front of them — web applications, realtime features, and business systems such as fundraising, e-commerce, and entertainment apps."
 
 export const aboutApproach =
   'I try to understand the constraint before writing much code: what the feature must do, what happens when it fails, and how someone else will change it later. I then ship in small slices, with clear boundaries and tests on the paths that matter.'
