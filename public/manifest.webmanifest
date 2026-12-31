@@ -1,12 +1,12 @@
 {
-  "name": "BUNSAL OS",
-  "short_name": "BUNSAL OS",
-  "description": "Bunsal's interactive desktop portfolio — software engineer and full-stack developer in Phnom Penh, Cambodia.",
+  "name": "Bunsal",
+  "short_name": "Bunsal",
+  "description": "Bunsal's interactive island portfolio — software engineer and full-stack developer in Phnom Penh, Cambodia.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#090E1B",
-  "theme_color": "#090E1B",
+  "background_color": "#cceffd",
+  "theme_color": "#bce8ff",
   "icons": [
     {
       "src": "icons/icon-192.png",

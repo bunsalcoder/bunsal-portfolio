@@ -1,5 +1,5 @@
-import { contactFormLimits } from '../../data/contact'
-import type { ContactPayload } from '../../services/contactSubmission'
+import { contactFormLimits } from '../data/contact'
+import type { ContactPayload } from '../services/contactSubmission'
 
 export type ContactFormValues = ContactPayload
 export type ContactFieldErrors = Partial<Record<keyof ContactFormValues, string>>
@@ -22,7 +22,7 @@ export function trimContactValues(values: ContactFormValues): ContactFormValues 
   }
 }
 
-/** Shared contact form validation used by desktop and mobile Contact UIs. */
+/** Shared contact form validation used by the portfolio Contact panel. */
 export function validateContactForm(values: ContactFormValues): ContactFieldErrors {
   const next: ContactFieldErrors = {}
   const { name, email, subject, message } = trimContactValues(values)

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowUpRight, BookOpen, BriefcaseBusiness, Check, ChevronRight, CodeXml, Copy, Download,
-  FileText, GraduationCap, Languages, Layers, Mail, MapPin, Menu, Monitor, Search, Send, X,
+  FileText, GraduationCap, Languages, Layers, Mail, MapPin, Menu, Search, Send, X,
 } from 'lucide-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faGithub, faLinkedinIn } from '@fortawesome/free-brands-svg-icons'
@@ -12,8 +12,8 @@ import { experience } from '../data/experience'
 import { professionalWork, projects } from '../data/projects'
 import { education, site } from '../data/site'
 import { techCategories, technologies } from '../data/skills'
-import { trimContactValues, validateContactForm } from '../os/contact/validateContactForm'
-import { probeResumeDocument } from '../os/resume/probeResumeDocument'
+import { trimContactValues, validateContactForm } from '../lib/validateContactForm'
+import { probeResumeDocument } from '../lib/probeResumeDocument'
 import { getContactConfigurationStatus, submitContactMessage } from '../services/contactSubmission'
 import { chapters } from './chapters'
 import './details.css'
@@ -39,7 +39,6 @@ function Directory({ open }: { open: (i: number) => void }) {
     </label>
     <div className="directory">
       {matches.map(({ i, icon: Icon, label }) => <button key={i} onClick={() => open(i)}><Icon/>{label}<ChevronRight/></button>)}
-      {!query && <a href="?view=os"><Monitor/>Bunsal OS<ArrowUpRight/></a>}
       {!matches.length && <p>No results. Try “Rean” or “React”.</p>}
     </div>
   </>

@@ -1,4 +1,4 @@
-import { publicUrl } from '../os/publicUrl'
+import { publicUrl } from '../lib/publicUrl'
 
 export type ExperienceLogo = {
   /** Local public path — never a remote URL at runtime */
@@ -35,10 +35,6 @@ export type ExperienceItem = {
   achievements: string[]
   technologies: string[]
 }
-
-export const experienceEyebrow = 'CAREER HISTORY'
-
-export const experienceHeading = 'Experience'
 
 export const experienceSubtitle =
   'Full-stack roles across web applications, APIs, realtime features, and business systems.'

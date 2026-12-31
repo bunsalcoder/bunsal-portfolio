@@ -1,5 +1,4 @@
-import { publicUrl } from '../os/publicUrl'
-import type { AppId } from '../os/types'
+import { publicUrl } from '../lib/publicUrl'
 
 export const site = {
   name: 'Bunsal',
@@ -13,7 +12,7 @@ export const site = {
   resumeUrl: publicUrl('/docs/HUL Bunsal - Full-Stack Application.pdf'),
   resumeFileName: 'HUL Bunsal - Full-Stack Application.pdf',
   /**
-   * Short first-impression line for desktop greeting / identity surfaces.
+   * Short first-impression line for identity surfaces.
    * Keep factual — no tenure, metrics, or seniority claims.
    */
   tagline:
@@ -22,7 +21,7 @@ export const site = {
     'Full-stack developer in Phnom Penh. Work covers Java and Spring Boot services, Node.js and Laravel APIs, and product UI in React, Next.js, Vue, and Nuxt — including WebSocket multiplayer, scheduled jobs, and payment or third-party integrations.',
   /**
    * Professional profile destinations. Only non-empty values are shown in UI.
-   * LinkedIn URL supplied by owner (BUN-011); share/utm query params stripped.
+   * LinkedIn share/utm query params stripped.
    */
   social: {
     github: 'https://github.com/bunsalcoder',
@@ -30,39 +29,6 @@ export const site = {
     email: 'mailto:hul.bunsal@gmail.com',
   },
 } as const
-
-/** Focus areas shown in About. Each opens the app that holds the evidence. */
-export const focusAreas: {
-  id: string
-  title: string
-  note: string
-  appId: AppId
-}[] = [
-  {
-    id: 'services',
-    title: 'Backend services',
-    note: 'APIs, business logic, scheduled jobs, and integrations',
-    appId: 'experience',
-  },
-  {
-    id: 'interfaces',
-    title: 'Product interfaces',
-    note: 'React, Next.js, Vue, and Nuxt applications',
-    appId: 'skills',
-  },
-  {
-    id: 'products',
-    title: 'Business and realtime products',
-    note: 'Mini-games, fundraising, and e-commerce workflows',
-    appId: 'projects',
-  },
-  {
-    id: 'learning',
-    title: 'Public learning apps',
-    note: 'Algorithms, Linux, Docker, and Git — live and on GitHub',
-    appId: 'projects',
-  },
-]
 
 export const education = [
   {
